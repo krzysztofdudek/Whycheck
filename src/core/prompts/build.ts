@@ -1,9 +1,29 @@
 import type { Area } from '../graph/areas.ts';
+import { jsonIn } from './answer.ts';
 import { FENCE_RULE, fence } from './fence.ts';
 import { areaText } from './graph-text.ts';
 
 export function buildPrompt(area: Area): string {
   return `${areaText(area)}\n\n${FENCE_RULE}\n\nWrite one JavaScript ES module that exports the functions of the contract and does what the sentences say. Pure functions, no imports, no input or output. Answer with the whole module in one code block.`;
+}
+
+// A proven program of the area as it was, to be changed only where the sentences changed.
+export function editPrompt(before: Area, after: Area, code: string): string {
+  const was = new Map(before.own.map(({ name, text }) => [name, text]));
+  const now = new Map(after.own.map(({ name, text }) => [name, text]));
+  const changed = [...new Set([...was.keys(), ...now.keys()])].filter((name) => was.get(name) !== now.get(name));
+  const list = changed.map((name) => `[${name}]\nwas: ${was.get(name) ?? '(nothing)'}\nis:  ${now.get(name) ?? '(taken away)'}`).join('\n\n');
+  return `${areaText(after)}\n\n${FENCE_RULE}\n\nThis program does what the sentences said before a change:\n${fence(code)}\n\nWhat changed:\n${list}\n\nChange the program so that it does what the sentences say now, and touch nothing else. Answer with this JSON array alone: [{"find":"text of the program, copied exactly, that stands in it once","replace":"what comes in its place"}]`;
+}
+
+// Null when an edit does not fit the program.
+export function applyEdits(code: string, answer: string): string | null {
+  const edits = jsonIn(answer, '[');
+  if (!Array.isArray(edits)) return null;
+  return (edits as { find?: unknown; replace?: unknown }[]).reduce<string | null>((text, { find, replace }) => {
+    if (text === null || typeof find !== 'string' || typeof replace !== 'string' || text.split(find).length !== 2) return null;
+    return text.split(find).join(replace);
+  }, code);
 }
 
 export function inputsPrompt(area: Area, names: readonly string[]): string {

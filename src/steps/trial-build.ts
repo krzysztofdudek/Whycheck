@@ -10,7 +10,7 @@ const BUILDS = 2;
 export async function trialBuild(outside: Outside, work: Work): Promise<(Result | null)[]> {
   const [one, other] = await runBuilds(outside, work, BUILDS);
   return work.calls.map((_, index) => {
-    const [a, b] = [one?.[index] ?? null, other?.[index] ?? null];
+    const [a, b] = [one?.results[index] ?? null, other?.results[index] ?? null];
     return a !== null && b !== null && resultText(a) === resultText(b) ? a : null;
   });
 }

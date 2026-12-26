@@ -8,7 +8,7 @@ import { Stopped } from '../core/report/fault.ts';
 import { shortHash } from '../core/text/hash.ts';
 import type { Outside } from '../ports/outside.ts';
 import type { World } from './open-world.ts';
-import { runBuilds } from './builds.ts';
+import { keepProven, runBuilds } from './builds.ts';
 
 const BUILDS = 3;
 const AT_ONCE = 6;
@@ -35,6 +35,10 @@ export function placeIn(area: Area, name: string): Place | null {
 export function settle(results: readonly (Result | null)[]): Result | null {
   const texts = results.map((one) => (one === null ? null : resultText(one)));
   return results.find((_, index) => texts[index] !== null && texts.indexOf(texts[index] ?? null) !== index) ?? null;
+}
+
+function textOf(result: Result | null): string {
+  return result === null ? 'did not run' : resultText(result);
 }
 
 async function inputs({ models }: Outside, { settings }: World, area: Area, wanting: Area['own']): Promise<Wanted[]> {
@@ -66,12 +70,15 @@ export async function makeExamples(outside: Outside, world: World, area: Area): 
   if (builds.length < 2) throw new Stopped({ kind: 'examples', where: area.name, why: 'fewer than two builds could be run', next: `look at .whycheck/contracts/${area.name}.md, then run whycheck examples again` });
   const made: Made = { examples: [], twoReadings: [], noExample: [], calls: wanted.length };
   wanted.forEach((call, index) => {
-    const results = builds.map((one) => one[index] ?? null);
+    const results = builds.map((one) => one.results[index] ?? null);
     const settled = settle(results);
-    const texts = results.map((one) => (one === null ? 'did not run' : resultText(one)));
+    const texts = results.map(textOf);
     if (settled === null) made.noExample.push({ of: call.of, call: callText(call) });
     else made.examples.push({ ...call, area: area.name, graph: area.hash, result: settled });
     if (settled !== null && new Set(texts).size > 1) made.twoReadings.push({ of: call.of, call: callText(call), results: texts });
   });
+  const key = new Map(made.examples.map((one) => [callKey(one), resultText(one.result)]));
+  const proven = builds.find(({ results }) => wanted.every((call, index) => key.get(callKey(call)) === undefined || key.get(callKey(call)) === textOf(results[index] ?? null)));
+  if (proven !== undefined) keepProven(outside, area, proven);
   return made;
 }

@@ -53,7 +53,7 @@ export async function clash(outside: Outside, { words, talk, message }: ClashOpt
   if (world.graph.size === 0) return { text: message ? '' : 'whycheck: the graph is empty, so there is nothing to hold these words against\n', exit: 0 };
   const system = clashSystem(world.graph, world.sources, world.areas);
   if (message && !(await worthAClash(outside.models, world.settings, words, talk))) return { text: '', exit: 0 };
-  const answer = await outside.models.ask({ model: world.settings.models.talk, effort: 'medium', system, prompt: clashPrompt(words, talk) });
+  const answer = await outside.models.ask({ model: world.settings.models.talk, effort: 'low', system, prompt: clashPrompt(words, talk) });
   const reading = answer === null ? null : readClash(answer);
   if (reading === null) {
     return { text: faultText({ kind: 'clash', where: 'the words', why: 'the model did not answer', next: 'say that the effects are not known, change nothing, and run whycheck clash again' }), exit: 2 };

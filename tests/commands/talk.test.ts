@@ -29,6 +29,17 @@ test('clash counts now and then by running', async () => {
   assert.equal(world.tree['src/fee.js'], carPark()['src/fee.js']);
 });
 
+test('a trial changes the build that gave the examples', async () => {
+  const functions = { 'src/fee.js#fee': () => 600, 'build#fee': () => 600 };
+  const answer = (question: Question): string => (question.prompt.includes('touch nothing else') ? '[{"find":"fee() {}","replace":"fee() { return 5; }"}]' : talker(question));
+  const world = outside({ now: carPark(CONTRACT), functions, answer });
+  await examples(world, []);
+  await clash(world, { words: 'a', talk: '', message: false });
+  const edited = Object.values(world.tree).filter((text) => text.includes('return 5;'));
+  assert.equal(edited.length, 2);
+  assert.match(world.asked.at(-1)?.prompt ?? '', /was: The first hour costs 6\.00 zł\.\nis: +The first hour costs 5\.00 zł\./);
+});
+
 test('two trial builds that disagree count nothing', async () => {
   let next = 0;
   const { text } = await clash(outside({ now: carPark(CONTRACT), functions: { 'src/fee.js#fee': () => 600, 'build#fee': () => next++ }, answer: talker }), { words: 'a', talk: '', message: false });

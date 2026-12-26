@@ -47,11 +47,11 @@ small talk passes:
   agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 54d72f45}
 
 results are counted:
-  text: In an answer of clash, every result that comes from the running product was given by running the product, and every result after the change by running a trial build. A result after the change counts when two trial builds agree on it. What could not be run is marked as not counted.
+  text: In an answer of clash, every result that comes from the running product was given by running the product, and every result after the change by running a trial build. A result after the change counts when two trial builds agree on it. A trial build changes a build that gave every example of the area, or is made from nothing when there is none. What could not be run is marked as not counted.
   from: [effects are told]
-  chosen: A program counts, because a model that counted invented sums.
+  chosen: A program counts, because a model that counted invented sums. A proven build is changed because the person waits for the answer.
   at: src/steps/count-effects.ts#countEffects
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: b64e1d2e}
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 51dd2b92}
 
 a trial is no change:
   text: A trial build lies outside the product's files and is never committed.

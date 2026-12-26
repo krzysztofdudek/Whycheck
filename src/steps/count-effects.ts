@@ -38,7 +38,7 @@ export async function countEffects(outside: Outside, world: World, reading: Read
   const counted = await Promise.all(world.areas.map(async (area) => {
     const calls = callable.filter((one) => one !== null).filter((one) => one.area === area.name);
     const later = after.find(({ name }) => name === area.name);
-    const [now, then] = await Promise.all([outside.product.run('', calls, world.settings), later === undefined ? [] : trialBuild(outside, { settings: world.settings, area: later, calls })]);
+    const [now, then] = await Promise.all([outside.product.run('', calls, world.settings), later === undefined ? [] : trialBuild(outside, { settings: world.settings, area: later, calls, before: area })]);
     return calls.map((call, index) => ({ call: callText(call), now: now[index] ?? null, then: then[index] ?? null }));
   }));
   return [...counted.flat(), ...lost];
