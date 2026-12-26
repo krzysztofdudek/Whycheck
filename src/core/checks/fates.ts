@@ -2,7 +2,7 @@ import { parse } from 'yaml';
 import type { Quote, Sentence, Source } from '../graph/sentence.ts';
 import type { Fault } from '../report/fault.ts';
 import { Stopped } from '../report/fault.ts';
-import { cut, flat } from '../text/words.ts';
+import { cut, flat, placesOfQuote } from '../text/words.ts';
 
 export interface Cut {
   source: string;
@@ -58,7 +58,7 @@ export function unreadFragments(source: Source, sentences: readonly Sentence[], 
   for (const quote of taken.map((one) => flat(one.quote)).filter((one) => one !== '')) {
     // A word or two may stand in many places and mean something else in each, so they count for one place.
     const often = quote.split(' ').length >= LEAST_WORDS;
-    for (let at = words.indexOf(quote); at !== -1; at = often ? words.indexOf(quote, at + 1) : -1) read.fill(true, at, at + quote.length);
+    for (const at of placesOfQuote(quote, words).slice(0, often ? undefined : 1)) read.fill(true, at, at + quote.length);
   }
   const left = words.split('').map((letter, index) => (read[index] === true ? '\n' : letter)).join('');
   return left.split(/\n+/).flatMap(pieces).map((one) => ({

@@ -26,3 +26,13 @@ export function nearest(name: string, names: readonly string[], most: number): s
     .slice(0, most)
     .map(({ other }) => other);
 }
+
+// Where a quote stands in the words. It begins and ends where words do.
+export function placesOfQuote(quote: string, words: string): number[] {
+  const inWord = (one: string | undefined, other: string | undefined): boolean => /[\p{L}\d]{2}/u.test(`${one ?? ' '}${other ?? ' '}`);
+  const found: number[] = [];
+  for (let at = quote === '' ? -1 : words.indexOf(quote); at !== -1; at = words.indexOf(quote, at + 1)) {
+    if (!inWord(words[at - 1], quote[0]) && !inWord(quote.at(-1), words[at + quote.length])) found.push(at);
+  }
+  return found;
+}

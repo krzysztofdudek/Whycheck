@@ -92,3 +92,9 @@ test('patterns', () => {
   assert.ok(!matches('src/a.test.ts', ['src/**', '!**/*.test.ts']));
   assert.ok(!matches('src/a/b.ts', ['src/*.ts']));
 });
+
+test('an answer of one letter reads no letter inside another word', () => {
+  const source = readSource('s', 'Who: A\nWhen: b\nWhere: c\n\nThink deeply about the design. d');
+  const sentences = [...graph('x:\n  text: t\n  from:\n    - { source: s, quote: d }\n').values()];
+  assert.deepEqual(unreadFragments(source, sentences, []).map(({ why }) => why), ['nothing was done with "Think deeply about the design."']);
+});
