@@ -13,11 +13,11 @@ stories:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: c548e9da}
 
 accepted stories guard:
-  text: A story to which nobody objected is kept with the source that holds the person's yes, and check runs it with every later change. Another result, or none, is a fault, until a person accepts a new story in its place.
+  text: A story to which nobody objected is kept with the source that holds the person's yes, and check runs it with every later change. Another result, or none, is a fault, until a person accepts a new story in its place. A story about a sentence that was changed knowingly, or that follows from one, goes when new examples are made and it ends otherwise by now, and the output names it.
   from: [stories, nobody asked]
   chosen: The whole sentence.
   at: [src/commands/stories.ts#accept, src/steps/run-examples.ts#brokenStories]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 001cf5f4}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d33edf6c}
 
 what waits:
   text: The command open lists what waits in the graph or in one area. It lists questions, choices and stories without a yes, sentences without a place or not built, wishes, unread fragments and code without a sentence, twenty of each at most, and says which areas need work.

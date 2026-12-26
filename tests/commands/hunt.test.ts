@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { check } from '../../src/commands/check.ts';
+import { examples } from '../../src/commands/examples.ts';
 import { holes } from '../../src/commands/holes.ts';
 import { accept, stories } from '../../src/commands/stories.ts';
 import { areasOf } from '../../src/core/graph/areas.ts';
@@ -86,4 +87,16 @@ test('the answers of an assistant are judged by the sentences', async () => {
   const functions = { 'src/fee.js#fee': () => 'It is free.' };
   assert.match((await check(outside({ now, functions, answer: only('The assistant answered', '{"breaks":true,"why":"an hour costs 6"}') }), all)).text, /answer +parking\n +why: +asked "How much\?": an hour costs 6/);
   assert.equal((await check(outside({ now, functions, answer: only('The assistant answered', '{"breaks":false,"why":""}') }), all)).exit, 0);
+});
+
+test('a story goes with the sentence that was changed knowingly, and the others stay', async () => {
+  const story = (of: string, hours: number, gives: number): string => `${JSON.stringify({ of, story: `${hours} hours.`, at: 'src/fee.js#fee', args: [hours], gives, yes: 'letter' })}\n`;
+  const graph = `${GRAPH}long:\n  text: Ten hours cost 50 zł.\n  from:\n    - { source: letter, quote: The first hour costs 6 zł. }\n  at: src/fee.js#fee\n`;
+  const before = ready({ '.whycheck/graph/parking.yaml': graph, '.whycheck/stories/parking.jsonl': story('price', 1, 600) + story('long', 10, 5000) });
+  const now = { ...before, '.whycheck/graph/parking.yaml': graph.replace('6.00', '7.00') };
+  const functions: Functions = { 'build#fee': (hours: number) => (hours === 10 ? 4000 : hours * 700) };
+  const answer = ({ prompt }: Question): string => (prompt.includes('give 8 calls') ? '[{"of":"price","name":"fee","args":[1]},{"of":"long","name":"fee","args":[10]}]' : prompt.includes('Write one JavaScript ES module') ? '```js\nexport const fee = 1;\n```' : '[]');
+  const world = outside({ now, before, functions, answer });
+  assert.match((await examples(world, [])).text, /stories taken out, because their sentence changed\n +price +1 hours\./);
+  assert.equal(world.tree['.whycheck/stories/parking.jsonl'], story('long', 10, 5000));
 });

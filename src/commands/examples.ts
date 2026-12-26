@@ -1,11 +1,13 @@
 import { staleExamples } from '../core/checks/examples.ts';
 import type { Unsettled } from '../core/examples/example.ts';
 import { callText, examplesText } from '../core/examples/example.ts';
+import type { Story } from '../core/examples/story.ts';
 import type { Answer } from '../core/report/fault.ts';
 import { Stopped, columns } from '../core/report/fault.ts';
 import { cut, nearest } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import { makeExamples } from '../steps/make-examples.ts';
+import { retireStories } from '../steps/retire-stories.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
 
 const MOST = 6;
@@ -34,6 +36,7 @@ export async function examples(outside: Outside, names: readonly string[]): Prom
   const asked = world.areas.filter(({ name }) => names.length === 0 || names.includes(name));
   const lines: string[][] = [];
   const all: Made[] = [];
+  const retired: Story[] = [];
   for (const area of asked) {
     if (staleExamples([area], world.examples).length === 0) {
       lines.push([area.name, 'fresh']);
@@ -43,8 +46,9 @@ export async function examples(outside: Outside, names: readonly string[]): Prom
     outside.files.write(`.whycheck/examples/${area.name}.jsonl`, examplesText([...made.examples, ...made.noExample.map((one) => ({ ...one, result: null }))]));
     lines.push([area.name, `${made.calls} calls, three builds agree on ${made.examples.length - made.twoReadings.length}, two of three on ${made.twoReadings.length}; broken on purpose at ${made.broken} of ${area.own.length} sentences, ${made.added} calls added`]);
     all.push(made);
+    retired.push(...(await retireStories(outside, area)));
   }
   if (lines.length === 0) return { text: 'whycheck: no area has a contract, so there are no examples to make\n', exit: 0 };
   const open = openWorld(outside.files, TOP).unsettled.filter(({ area }) => asked.some(({ name }) => name === area));
-  return { text: `${columns(lines)}\n${report(all, open)}`, exit: open.length > 0 ? 1 : 0 };
+  return { text: `${columns(lines)}\n${report(all, open)}${retired.length === 0 ? '' : `stories taken out, because their sentence changed\n${columns(retired.map(({ of, story }) => [of, story]))}\n`}`, exit: open.length > 0 ? 1 : 0 };
 }

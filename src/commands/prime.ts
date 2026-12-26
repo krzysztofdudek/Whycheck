@@ -23,7 +23,7 @@ When they have decided, in this order
 1. Keep their words, exactly, in .whycheck/sources/<date> <who>, <matter>.md, with Who:, When: and Where: on top. Never edit a source; new words are a new file.
 2. Change the sentences: one decision each, with its number, its limit and what happens at the limit. Quote the source under from. Read the whole graph for what else changes. What you decided yourself goes under chosen. Words that lead to no sentence go to .whycheck/cuts/. whycheck check --graph reads what you wrote.
 3. Show the person what you chose. After their yes: whycheck agree "<who>" "<their words>" <sentence>... For something new, whycheck stories <area> shows it as events; then whycheck accept.
-4. whycheck examples. Two readings mean that a sentence is not exact yet. whycheck holes finds what is open.
+4. whycheck examples. Two readings mean that a sentence is not exact yet. When it takes out stories, tell the person what ends otherwise now. whycheck holes finds what is open.
 5. Change the code at the places under at, and nothing else.
 6. whycheck diff shows what comes out differently; whycheck check judges. Mend until it passes.
 7. Commit all of it together. No ticket numbers and no names of sentences in the code.

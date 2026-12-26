@@ -170,6 +170,8 @@ no example
   lost ticket  fee({"lost":true,"minutes":-1})  no two builds agree; say in the sentence what happens
 ```
 
+When a sentence was changed knowingly, accepted stories about it that end otherwise by now are taken out and named under `stories taken out, because their sentence changed`.
+
 Such a call stays in the file with `"unsettled":true` and stops `check` until its sentence is exact.
 
 It exits with 1 when a call has no example for that reason, and with 2 when fewer than two builds could be run.
