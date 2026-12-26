@@ -1,0 +1,63 @@
+anybody may ask:
+  text: A person who is not technical changes the product by talking to an agent in its repository.
+  from:
+    - { source: "2026-12-26 Krzysztof, sparing partner", quote: "nawet PO może pracować z agentami które zmieniają kod" }
+
+effects are told:
+  text: Before anything changes, the agent tells the person what their words will cause, also the worst effect, also when nobody asked.
+  from:
+    - { source: "2026-12-26 Krzysztof, sparing partner", quote: "agent wprost powie co spowodują słowa takiej osoby" }
+    - anybody may ask
+
+three ways out:
+  text: Whatever comes from outside meets the graph and ends in one of three ways. It agrees with the graph, the graph changes, or it is not taken.
+  from:
+    - { source: "2026-12-26 Krzysztof, cel", quote: "Cokolwiek wpada z zewnątrz zderza się z grafem i trzeba albo zgodzić się z nim, zmienić go albo nie brać danego źródła czymkolwiek ono jest. Nie ma innej opcji." }
+
+decisions are asked for:
+  text: What does not fit the graph, or contradicts it, needs a decision of a person. Until it is given, no sentence and no code changes.
+  from:
+    - { source: "2026-12-26 Krzysztof, sparing partner", quote: "konfrontować wszysko co nie da się zintegrować albo sprzeczne wymagając decyzji" }
+    - three ways out
+
+talk needs a strong model:
+  text: The model that talks with the person, and the one that holds their words against the graph, is Sonnet or stronger. Haiku never does either.
+  from:
+    - { source: "2026-12-26 Krzysztof, rozmowa z Sonnetem", quote: "Rozmowy zawsze przez conajmniej sonnet" }
+
+clash:
+  text: The command clash holds a person's words against every sentence of the graph in one reading. It says what already works so, what would change, what it contradicts and who agreed that, who gets something else, how it could be abused, and what was not said, with a proposed value.
+  from: [three ways out, effects are told]
+  chosen: The six questions, and that they are asked in one reading.
+  at: src/commands/clash.ts#clash
+
+clash runs by itself:
+  text: The words of every message of the person are held against the graph before the agent answers. The agent does not have to remember it.
+  from: [clash]
+  chosen: It is a hook, because an agent that had to remember the step once skipped it and invented a price.
+  at: plugin/hooks/whycheck-hook.ts#onMessage
+
+small talk passes:
+  text: A message that says nothing about how the product works is not held against the graph.
+  from: [clash runs by itself]
+  chosen: A cheap question decides it, so that "thanks" costs no reading of the graph. A message it cannot place is held against the graph.
+  at: src/steps/worth-a-clash.ts#worthAClash
+
+results are counted:
+  text: In an answer of clash, every result that comes from the running product was given by running the product, and every result after the change by running a trial build. What could not be run is marked as not counted.
+  from: [effects are told]
+  chosen: A program counts, because a model that counted invented sums.
+  at: src/steps/count-effects.ts#countEffects
+
+a trial is no change:
+  text: A trial build lies outside the product's files and is never committed.
+  from: [results are counted, only what is approved]
+  chosen: Code without a yes may exist only to show what would happen.
+  at: src/steps/trial-build.ts#trialBuild
+
+the answer:
+  text: The agent answers in plain words, in the language of the person, in at most 90 words. First what changes for people, on an example with a number. Then the worst effect. Then what it proposes for what was not said. Then one question that a short answer settles.
+  from:
+    - { source: "2026-12-26 Krzysztof, sparing partner", quote: "Ratatoskr pilnuje takiej osobie języka" }
+    - effects are told
+  chosen: The order and the 90 words.

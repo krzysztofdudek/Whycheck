@@ -1,0 +1,77 @@
+only what is approved:
+  text: There is no code that an approved sentence does not justify.
+  from:
+    - { source: "2026-12-26 Krzysztof, żadnego kodu bez wymagania", quote: "Nie może być absolutnie żadnego kodu którego nie da się uzasadnić wymaganiem, które nie było zatwierdzone." }
+
+quality is a requirement:
+  text: Speed, protection and the fix of a hard bug are sentences like any other. Without one they are not in the code.
+  from:
+    - { source: "2026-12-26 Krzysztof, szybkość to też wymaganie", quote: "to ma być wymaganie bo jak nie to nie ma być tego w kodzie" }
+
+who approves:
+  text: Anybody on the team may approve.
+  from:
+    - { source: "2026-12-19 Krzysztof, wizja", quote: "To kto zatwierdza integrację (inkorporację) i jej jest dowolna osoba w zespole." }
+
+what counts as a yes:
+  text: A sentence is approved when nothing in it is the agent's own, or when agreed names a source that holds a person's yes to what stands under chosen. A commit is no yes.
+  from: [who approves, only what is approved]
+  chosen: The whole sentence. Agents commit under a person's name, so a commit proves nothing.
+  at: src/core/checks/consent.ts#withoutConsent
+
+a yes is for this text:
+  text: When the text or the chosen of a sentence changes, the yes given before no longer counts.
+  from: [what counts as a yes]
+  chosen: agreed carries a short hash of what was approved.
+  at: src/core/checks/consent.ts#approvedHash
+
+a place:
+  text: The place of a sentence is a file and a name in it, such as a function, a selector or an element. One file may hold the places of many sentences.
+  from:
+    - { source: "2026-12-26 Krzysztof, miejsca i warstwy", quote: "trzeba wziąć pod uwagę że w jednym pliku może być wiele funkcji" }
+    - { source: "2026-12-25 Krzysztof, fragmenty kodu", quote: "Czy nawet fragmenty kodu" }
+  at: src/core/places/place.ts#parsePlace
+
+no place yet:
+  text: A sentence whose place is not in the code is to be built. A place that was in the code at the base and is gone is a fault.
+  from: [a place]
+  chosen: The whole sentence.
+  at: src/core/checks/places.ts#missingPlaces
+
+every name has a reason:
+  text: In the files the graph answers for, every declared name is the place of a sentence or is used by a name that is. Any other name is a fault.
+  from: [only what is approved, a place]
+  chosen: A helper belongs to what uses it and needs no sentence.
+  at: src/core/checks/places.ts#unaskedNames
+
+the inside has a reason:
+  text: A model reads every changed place beside its sentences and names what the code does beyond them. Each finding is a fault until a sentence is written or the code goes.
+  from: [only what is approved, quality is a requirement]
+  chosen: Haiku reads.
+  at: src/steps/read-insides.ts#readInsides
+
+no trace in the code:
+  text: The code holds no ticket number and no name of a sentence.
+  from:
+    - { source: "2026-12-13 Krzysztof, numery w kodzie", quote: "W kodzie nie powinny się też pojawiać numery ticektow." }
+  chosen: The name of a sentence too. A reviewer sees it, check does not look for it in the first version.
+
+old code is debt:
+  text: In a product that existed before its graph, code without a sentence is counted as debt and stops nothing. A name that a change adds needs its sentence.
+  from: [every name has a reason, only what is touched]
+  chosen: The whole sentence. Otherwise no existing product could begin.
+  at: src/core/checks/debt.ts#splitDebt
+
+weak models build:
+  text: Examples come from three builds by Haiku that see only the graph. The result that at least two of them give is the example.
+  from:
+    - { source: "2026-12-26 Krzysztof, słabe modele budują", quote: "A jak jest jasne co jest do zrobienia to może nie trzeba używać mocnych modeli wgl poza projektowaniem." }
+    - { source: "2026-12-26 Krzysztof, cel", quote: "mogę odpalić jednego albo 50 agentów i efekt ma być identyczny" }
+  chosen: Three, and the majority. One build in six was broken in the trials, the majority never.
+  at: src/steps/make-examples.ts#makeExamples
+
+builds that disagree:
+  text: A call on which no two builds agree is no example. It is shown, because its sentence can be read in two ways.
+  from: [weak models build]
+  chosen: The whole sentence.
+  at: src/steps/make-examples.ts#settle

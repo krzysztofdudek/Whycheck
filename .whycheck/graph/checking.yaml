@@ -1,0 +1,97 @@
+one program:
+  text: Every command is run by one program, whycheck. It alone reads the arguments, prints and sets the exit code.
+  from: [check, clash]
+  chosen: The whole sentence.
+  at: src/cli.ts#main
+
+check:
+  text: The command check says where the code or the graph is not as agreed, and what to do about it. It exits with 0 when nothing stops, 1 when something does and 2 when it could not check.
+  from:
+    - { source: "2026-12-26 Krzysztof, cel", quote: "Jasna definicja co ma być a jak nie jest tak jak ma być to CLI mówi że zjebane i popraw." }
+  chosen: The three exit codes, the same as in Lawcheck.
+  at: src/commands/check.ts#check
+
+only what is touched:
+  text: check looks at what the change touches, from the main branch on. With --full it looks at everything.
+  from:
+    - { source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Pilnuje tylko tego co ruszone. Nie sprawdzamy by default tego co nie ruszone." }
+  chosen: The option --full, as in Lawcheck.
+  at: src/steps/find-change.ts#findChange
+
+a change goes down:
+  text: A changed sentence touches every sentence that follows from it, and all their places.
+  from:
+    - { source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Zmiana dowolnego miejsca w grafie powoduje potrzebę reweryfikacji i od razu widać który kod powinien być zaimpaktowny." }
+  at: src/core/graph/touched.ts#touchedBy
+
+examples hold:
+  text: Every example of a touched sentence is run, and a result other than the example's is a fault that names the sentence, the call, what came and what should come.
+  from: [check, weak models build]
+  at: src/core/checks/examples.ts#brokenExamples
+
+examples are fresh:
+  text: An example made before its sentence changed is not run. check asks for new ones.
+  from: [examples hold, a change goes down]
+  chosen: The whole sentence.
+  at: src/core/checks/examples.ts#staleExamples
+
+nobody asked:
+  text: When a call gives another result than at the base and no sentence behind it changed, that is a fault.
+  from:
+    - { source: "2026-12-25 Krzysztof, zmiana wymaga zgody", quote: "Zmiana zachowania wymaga akceptacji zamawiającego." }
+  at: src/core/checks/unasked.ts#unaskedDifferences
+
+checked once:
+  text: What a model has judged and nobody touched is not asked again. The verdict is committed, one line for each pass.
+  from:
+    - { source: "2026-12-25 Krzysztof, werdykty", quote: "werdykty tak jak w lawcheck dla tego co już sprawdzone" }
+  at: src/core/verdicts/verdicts.ts#isJudged
+
+no answer is no pass:
+  text: When a model did not answer, check exits with 2 and says what was not judged.
+  from: [checked once, check]
+  chosen: The whole sentence.
+  at: src/steps/read-insides.ts#unanswered
+
+cheap:
+  text: A check of a change that no model has to judge asks no model.
+  from:
+    - { source: "2026-12-25 Krzysztof, tanie sprawdzanie", quote: "te checki wymagań muszą być tanie ogólnie" }
+  chosen: How "cheap" is read.
+
+explain:
+  text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences.
+  from:
+    - { source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Żeby każdy kod można było uzasadnić i w drugą stronę" }
+  at: src/commands/explain.ts#explain
+
+diff:
+  text: The command diff runs every known call at the base and now, and shows those that give another result.
+  from: [nobody asked, effects are told]
+  chosen: A command of its own, so that the agent can show a change before it is saved.
+  at: src/commands/diff.ts#diff
+
+examples:
+  text: The command examples makes the examples of every sentence that has none or whose examples are not fresh.
+  from: [weak models build, examples are fresh]
+  chosen: A command of its own, because it asks models and check mostly does not.
+  at: src/commands/examples.ts#examples
+
+agree:
+  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them.
+  from: [what counts as a yes, a yes is for this text]
+  chosen: A command, so that the hash is written by a program.
+  at: src/commands/agree.ts#agree
+
+prime:
+  text: At the start of a session the agent is told how to work with the graph and in what order.
+  from:
+    - { source: "2026-12-26 Krzysztof, cel", quote: "Skill pomaga to koordynować w dobrej kolejności." }
+  at: src/commands/prime.ts#prime
+
+any language:
+  text: The graph and the commands know no programming language. What runs an example of a file is set in config.yaml, and JavaScript and TypeScript run without a setting.
+  from:
+    - { source: "2026-12-25 Krzysztof, żaden konkretny język", quote: "Ale nie zakładaj żadnego konkretnego języka. To ma być uniwersalny skill." }
+  chosen: The setting, and that JavaScript and TypeScript come first.
+  at: src/core/settings/runner-for.ts#runnerFor

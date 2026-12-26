@@ -1,0 +1,78 @@
+lawcheck: 0.2.0
+
+required: ["src/**", "plugin/hooks/**", "tests/**"]
+
+rules:
+  outside-through-adapters:
+    why: A second door to the disk, git or a model makes a test of a command touch the real thing or pay for it (design/architecture.md).
+  inside-is-pure:
+    why: The same graph and code give the same answer on every machine and at every hour (design/architecture.md).
+  models-are-settings:
+    why: A model named in the middle of the code escapes the check that no talk is led by one weaker than Sonnet (design/architecture.md).
+  catches-say-why:
+    why: A dropped failure of a model or of a run would read as a pass (design/architecture.md).
+  functions-stay-small:
+    why: A function is the place a sentence leads to, and a long one is the place of too many (design/architecture.md).
+  files-stay-small:
+    why: A file past 400 lines holds more than one job (design/architecture.md).
+  no-import-cycles:
+    why: Modules that import each other's values load in an order nobody chose (design/architecture.md).
+  document-names-the-law:
+    why: Whoever builds reads the architecture page, and a type or rule missing there is one they do not know (design/architecture.md).
+
+types:
+  source:
+    about: All code of the program. A file outside the folders below may use nothing.
+    paths: ["src/**"]
+    may_use: []
+    rules: [outside-through-adapters, catches-say-why, functions-stay-small, files-stay-small, no-import-cycles, models-are-settings]
+    types:
+      program:
+        about: Reads the arguments and the environment, opens the adapters, runs one command, prints and exits.
+        paths: ["src/cli.ts"]
+        may_use: [command, adapter, port, core]
+      command:
+        about: One command. It calls steps and returns a text and an exit code.
+        paths: ["src/commands/*.ts"]
+        may_use: [step, port, core]
+        rules: [inside-is-pure]
+      step:
+        about: One thing that needs the outside, done through ports.
+        paths: ["src/steps/*.ts"]
+        may_use: [step, port, core]
+        rules: [inside-is-pure]
+      port:
+        about: The shape of one thing outside. It declares and does nothing.
+        paths: ["src/ports/*.ts"]
+        may_use: [port, core]
+        rules: [inside-is-pure]
+      core:
+        about: Decisions from data alone. No disk, no git, no process, no model, no clock.
+        paths: ["src/core/*/*.ts"]
+        may_use: [core]
+        rules: [inside-is-pure]
+      adapter:
+        about: The only door to one thing outside, behind its port.
+        paths: ["src/adapters/*/*.ts"]
+        may_use: [adapter, port, core]
+      runner:
+        about: The separate process that runs calls of the product and prints their results.
+        paths: ["src/runner/*.ts"]
+        may_use: [runner]
+  hook:
+    about: Takes a message from the harness, starts the program and hands back its output.
+    paths: ["plugin/hooks/*.ts"]
+    may_use: [hook]
+    rules: [catches-say-why, functions-stay-small, files-stay-small, no-import-cycles, models-are-settings]
+  skill:
+    about: What the plugin tells the agent.
+    paths: ["plugin/skills/**/*.md"]
+  test:
+    about: Tests, and the doubles of the ports. They touch nothing real and call no model.
+    paths: ["tests/**"]
+    may_use: [test, source, hook]
+    rules: [files-stay-small, catches-say-why]
+  law-document:
+    about: The architecture page and the law, which name the same types and rules.
+    paths: ["design/architecture.md", ".lawcheck/law.yaml"]
+    rules: [document-names-the-law]

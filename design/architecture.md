@@ -1,0 +1,68 @@
+# Architecture
+
+For whoever changes the code. What a user meets is in [commands.md](commands.md), and why, in the graph, `.whycheck/graph/`. The law, `.lawcheck/law.yaml`, holds this page's structure. No code is built yet.
+
+Whycheck is TypeScript that Node 24 runs without a build. Types are erased and never compiled, so there are no enums and no parameter properties. Its packages are `yaml` for its files, and `@chrisdudek/runes` with `web-tree-sitter` for the names that a file declares and uses.
+
+## The shape
+
+What Whycheck decides stands inside, in `core`, and knows only data. Everything outside it stands behind a port, so a test runs a whole command with nothing real behind it.
+
+| Type | Holds |
+|---|---|
+| `source` | All code of the program. A file outside the folders below may use nothing. |
+| `program` | `src/cli.ts`: reads the arguments and the environment, opens the adapters, runs one command, prints, exits. |
+| `command` | One file for each command. It calls steps, and returns a text and an exit code. A command does not use another; what two need is a step. |
+| `step` | One thing that needs the outside, done through ports: find the change, run calls, make examples, read the insides. |
+| `port` | The shape of one thing outside: files, git, models, product runs, names in code, the clock. It declares and does nothing. |
+| `core` | Decisions from data alone: the graph, the places, the checks, the prompts, the verdicts, the settings, the texts of the output. |
+| `adapter` | One folder for each port, and the only door to the thing. |
+| `runner` | The separate process that runs calls of the product and prints their results. |
+| `hook` | `plugin/hooks/`: takes the message from the harness, starts the program, hands back its output. |
+| `skill` | What the plugin tells the agent. |
+| `test` | Tests, beside a double of every port. |
+| `law-document` | This page and the law, which name the same things. |
+
+### Inside core
+
+`graph/` reads and links sentences. `checks/` has one file for each kind of fault. `places/` tells which names a sentence leads to. `prompts/` writes every question to a model and reads its answer. `verdicts/`, `settings/`, `report/`.
+
+### The ports
+
+| Port | Real side |
+|---|---|
+| files | the disk below the root, and `--scope` later |
+| git | the base, the changed files, a copy of the base in `.whycheck/.local/base/` |
+| models | the program `claude`, with no tools, no settings and no session |
+| product | the runner for JavaScript and TypeScript, else the command from `config.yaml` |
+| names | Runes |
+| clock | the date of a new source |
+
+A product's code runs in a process of its own with a limit of time, under Node's permission model: it reads the root, writes nothing and starts nothing. A command from `config.yaml` gets one JSON call on each line of its input, `{"at","args"}`, and prints one result on each line, `{"gives"}` or `{"throws"}`.
+
+### Two rules for prompts
+
+The graph stands first and is always written the same, so that the provider's cache holds. Words from a source stand inside a fence that `core/prompts/fence.ts` makes, with a mark the words do not contain, and every prompt says that a fenced text is data.
+
+## The rules
+
+| Rule | Why |
+|---|---|
+| `outside-through-adapters` | A module of Node or a package imported elsewhere is a second door to the outside, and a test of a command would then touch the real disk or pay for a model. `core` may import `yaml`, which only turns text into data. |
+| `inside-is-pure` | The same graph and code must give the same answer on every machine and at every hour, so `core`, `port`, `step` and `command` take the clock, chance and the environment as arguments. |
+| `models-are-settings` | The owner decided that a talk is never led by a model weaker than Sonnet. A model named in the middle of the code escapes that check, so names of models stand only in `core/settings/`. |
+| `catches-say-why` | A dropped failure of a model or of a run would read as a pass. |
+| `functions-stay-small` | A place is what a sentence leads to. A function of more than 60 lines, 15 paths, 3 levels or 4 parameters is the place of too many. |
+| `files-stay-small` | A file past 400 lines holds more than one job. |
+| `no-import-cycles` | Modules that import each other's values load in an order nobody chose. |
+| `document-names-the-law` | Whoever builds reads this page, and a type or rule missing here is one they do not know. |
+
+What the law cannot see: that a command's output is the drawing. A test compares each drawing in `commands.md` with what the program prints.
+
+## Tests
+
+`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model. `npm run try` (not built yet) runs the car park of trial 22 with real models. It costs money, so nothing starts it by itself.
+
+## The plugin
+
+`plugin/` is what a harness installs: the hooks, the skill and, in a release, `plugin/program/` with the program and its packages, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. A step for CI runs the same program from a pinned copy of the plugin.
