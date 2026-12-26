@@ -170,14 +170,14 @@ a model only answers:
   agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 7c1b86af}
 
 names are read:
-  text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, in other languages by the name alone. In a stylesheet a name is a selector, in HTML an id.
+  text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, in other languages by the name alone. In a stylesheet a name is a selector, in HTML an id. The grammar of a language is loaded once in a run.
   from:
     - {source: "2026-12-26 Krzysztof, miejsca i warstwy", quote: "trzeba by pewnie Runes użyć"}
     - {source: "2026-12-26 Krzysztof, wygląd i chaotyczne zgłoszenie", quote: "Czyta HTML i CSS"}
     - every name has a reason
   chosen: How far a use is followed.
   at: [src/adapters/names/names.ts#openNames, src/core/places/reached.ts#usesBetween]
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 93ce8679}
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 36c61494}
 
 read last:
   text: check reads insides only when a program found no fault, because reading costs money and a mended file is read anew.

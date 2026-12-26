@@ -75,6 +75,11 @@ types:
     paths: ["tests/**"]
     may_use: [test, source, hook]
     rules: [files-stay-small, catches-say-why]
+  script:
+    about: What whoever works on Whycheck runs by hand.
+    paths: ["scripts/*.ts"]
+    may_use: [script, source]
+    rules: [functions-stay-small, files-stay-small, catches-say-why, models-are-settings]
   law-document:
     about: The architecture page and the law, which name the same types and rules.
     paths: ["design/architecture.md", ".lawcheck/law.yaml"]

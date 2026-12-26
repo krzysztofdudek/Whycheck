@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "plugin/hooks/*.ts", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "plugin/hooks/*.ts", "tests/**/*.ts", "scripts/*.ts"]
 }

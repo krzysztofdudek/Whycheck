@@ -1,6 +1,6 @@
 # Architecture
 
-For whoever changes the code. What a user meets is in [commands.md](commands.md), and why, in the graph, `.whycheck/graph/`. The law, `.lawcheck/law.yaml`, holds this page's structure. No code is built yet.
+For whoever changes the code. What a user meets is in [commands.md](commands.md), and why, in the graph, `.whycheck/graph/`. The law, `.lawcheck/law.yaml`, holds this page's structure.
 
 Whycheck is TypeScript that Node 24 runs without a build. Types are erased and never compiled, so there are no enums and no parameter properties. Its packages are `yaml` for its files, and `@chrisdudek/runes` with `web-tree-sitter` for the names that a file declares and uses.
 
@@ -22,6 +22,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `hook-list` | `plugin/hooks/hooks.json`: which hook the harness starts, and when. |
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
+| `script` | `scripts/`: what whoever works on Whycheck runs by hand. |
 | `law-document` | This page and the law, which name the same things. |
 
 ### Inside core
@@ -32,7 +33,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 
 | Port | Real side |
 |---|---|
-| files | the disk below the root, and `--scope` later |
+| files | the disk below the root, and `--scope` (not built yet) |
 | git | the base, the changed files, a copy of the base in `.whycheck/.local/base/` |
 | models | the program `claude`, with no tools, no settings and no session |
 | product | the runner for JavaScript and TypeScript, else the command from `config.yaml` |
@@ -58,7 +59,7 @@ The graph stands first and is always written the same, so that the provider's ca
 | `no-import-cycles` | Modules that import each other's values load in an order nobody chose. |
 | `document-names-the-law` | Whoever builds reads this page, and a type or rule missing here is one they do not know. |
 
-What the law cannot see: that a command's output is the drawing. A test compares each drawing in `commands.md` with what the program prints.
+What the law cannot see: that a command's output is the drawing. The tests hold the parts of each output that an agent acts on; comparing every drawing in `commands.md` with the program is not built yet.
 
 ## Tests
 
@@ -66,4 +67,4 @@ What the law cannot see: that a command's output is the drawing. A test compares
 
 ## The plugin
 
-`plugin/` is what a harness installs: the hooks, the skill and, in a release, `plugin/program/` with the program and its packages, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. A step for CI runs the same program from a pinned copy of the plugin.
+`npm run pack` makes `dist/plugin/`, which is what a harness installs: the hooks, the skill, the program with its packages in `program/`, and `bin/whycheck`, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. A step for CI (not built yet) runs the same program from a pinned copy of the plugin.

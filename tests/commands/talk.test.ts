@@ -56,6 +56,11 @@ test('examples are what two of three builds give', async () => {
   assert.match(text, /two readings\n +price +fee\(2\) +1200 \| 1200 \| 1/);
   assert.equal(world.tree['.whycheck/examples/parking.jsonl']?.split('\n').length, 3);
   assert.match((await examples(world, ['parking'])).text, /parking +fresh/);
+  const inputs = (): Question[] => world.asked.filter(({ prompt }) => prompt.includes('give 8 calls'));
+  world.tree['.whycheck/graph/parking.yaml'] = `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n  at: src/fee.js#fee\n`;
+  await examples(world, []);
+  assert.equal(inputs().length, 2);
+  assert.match(inputs().at(-1)?.prompt ?? '', /For each of these sentences: \[lost\]\n/);
 });
 
 test('a call on which no two builds agree is no example', async () => {

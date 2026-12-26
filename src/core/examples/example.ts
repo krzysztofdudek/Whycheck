@@ -12,6 +12,8 @@ export interface Call {
 export interface Example extends Call {
   area: string;
   of: string;
+  // The hash of the sentence the call was made for. The call is kept while that text stands.
+  said: string;
   graph: string;
   result: Result;
 }
@@ -42,8 +44,8 @@ export function callKey({ at, args }: Call): string {
 export function readExamples(area: string, text: string): Example[] {
   return text.split('\n').filter((line) => line.trim() !== '').map((line, index) => {
     try {
-      const { of, graph, at, args, ...rest } = JSON.parse(line) as { of: string; graph: string; at: string; args: unknown[] } & Result;
-      return { area, of, graph, at: parsePlace(at), args, result: 'throws' in rest ? { throws: rest.throws } : { gives: rest.gives } };
+      const { of, said, graph, at, args, ...rest } = JSON.parse(line) as { of: string; said: string; graph: string; at: string; args: unknown[] } & Result;
+      return { area, of, said, graph, at: parsePlace(at), args, result: 'throws' in rest ? { throws: rest.throws } : { gives: rest.gives } };
     } catch (error) {
       throw new Stopped({ kind: 'examples', where: `${area}.jsonl`, why: `line ${index + 1}: ${String(error)}`, next: `whycheck examples ${area}` });
     }
@@ -51,5 +53,5 @@ export function readExamples(area: string, text: string): Example[] {
 }
 
 export function examplesText(examples: readonly Example[]): string {
-  return examples.map(({ of, graph, at, args, result }) => `${JSON.stringify({ of, graph, at: placeText(at), args, ...result })}\n`).join('');
+  return examples.map(({ of, said, graph, at, args, result }) => `${JSON.stringify({ of, said, graph, at: placeText(at), args, ...result })}\n`).join('');
 }

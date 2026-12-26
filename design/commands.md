@@ -1,6 +1,6 @@
 # What the user meets
 
-Nothing here is built yet. Every output below is a drawing: the builder makes the program print this, and changes the drawing first when it cannot. Why a thing works as it does is in the graph, `.whycheck/graph/`.
+Every output below is a drawing, and the program prints this. Whoever changes an output changes its drawing first. Why a thing works as it does is in the graph, `.whycheck/graph/`.
 
 The person talks to an agent and never types a command. The agent does, and the outputs are written for it.
 
@@ -65,10 +65,10 @@ Any other key is an error, and so is a name used twice in the graph.
 
 An area is one file of the graph, and `contracts/<area>.md` says in plain text how its places are called. The independent builds see the sentences of the area, what those follow from, and the contract. An area without a contract has no examples.
 
-An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence, and `graph` is the hash of everything the builds saw, so an example is fresh until a sentence of its area, one above it, or the contract changes.
+An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence and `said` is the hash of its text: when the text changes, its calls are made anew, and the calls of the other sentences stay. `graph` is the hash of everything the builds saw, so an example is fresh until a sentence of its area, one above it, or the contract changes.
 
 ```json
-{"of":"lost ticket","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
+{"of":"lost ticket","said":"b1c044e2","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
 ```
 
 A call that throws has `throws`, the message, in place of `gives`.
@@ -78,23 +78,23 @@ A call that throws has `throws`, the message, in place of `gives`.
 ```
 $ whycheck clash "A lost ticket is 80 zł, full stop."
 changes
-  lost ticket       A lost ticket costs the whole stay and 80.00 zł on top.
-                    agreed: Director, 2026-10-05
+  lost ticket  now:  A lost ticket costs the whole stay and 80.00 zł on top. (Director, 2026-10-05)
+      then: A lost ticket costs 80.00 zł, however long the stay.
 against
-  lost ticket       "The stay is always paid."  Director, 2026-10-05
+  lost ticket  The stay is always paid, so that hiding a ticket never pays. (Director, 2026-10-05)
 comes out differently
-  fee({ minutes: 180, lost: true })      now 95.00   then 80.00   counted
-  fee({ minutes: 12960, lost: true })    now 431.00  then 80.00   counted
+  fee({"lost":true,"minutes":180})    now {"amount":9500}   then {"amount":8000}  counted
+  fee({"lost":true,"minutes":12960})  now {"amount":43100}  then {"amount":8000}  counted
 abuse
   After nine days it pays to hide the ticket: 80.00 in place of 351.00.
 not said
-  Discounts with a lost ticket.          proposed: none, as today
+  Discounts with a lost ticket.  proposed: none, as today
 
 whycheck: read 24 sentences and changed nothing
 ```
 
 - A part with nothing in it is left out. When the words are already the case, the first part is `already so` with those sentences, and often the only one.
-- `now` and `then` come from runs. A call that could not be run says `not counted` in place of `counted`, and shows no `then`.
+- `now` and `then` come from runs. A call that could not be run says `not counted`, and one whose trial builds disagree says `then not counted`.
 - `--talk <file>` gives the last messages of the talk, so that "yes, do that" can be understood.
 - `--message` is for the hook: words that say nothing about the product print nothing.
 - `then` is shown when two trial builds agree on it.
@@ -129,24 +129,24 @@ An unknown name exits with 1 and names the three nearest ones.
 
 ```
 $ whycheck diff
-14 of 163 calls give another result than at origin/main
-  fee({ minutes: 180, lost: true })      95.00 -> 65.00   lost ticket
-  fee({ minutes: 30, lost: true })       80.00 -> 50.00   lost ticket
+14 of 163 calls give another result than at 3703f4d2
+  fee({"lost":true,"minutes":180})  {"amount":9500} -> {"amount":6500}  lost ticket
+  fee({"lost":true,"minutes":30})   {"amount":8000} -> {"amount":5000}  lost ticket
   and 12 more, with --all
 ```
 
-The last column is the changed sentence behind the call, or `nobody asked`. No difference: `whycheck: 163 calls give the same as at origin/main`. It exits with 0 in both cases; only `check` judges.
+The last column is the changed sentence behind the call, or `nobody asked`. No difference: `whycheck: 163 calls give the same as at 3703f4d2`. It exits with 0 in both cases; only `check` judges.
 
 ## whycheck examples [<area>...]
 
 ```
 $ whycheck examples
-parking     163 examples, three builds agree on 161
-subscriptions   fresh
+  parking        163 calls, three builds agree on 161, two of three on 1
+  subscriptions  fresh
 two readings
-  lost ticket      fee({ minutes: 20, lost: true })   50.00, 50.00 and 56.00
+  lost ticket  fee({"lost":true,"minutes":20})  {"amount":5000} | {"amount":5000} | {"amount":5600}
 no example
-  lost ticket      fee({ minutes: -1, lost: true })   three builds, three results; say in the sentence what happens
+  lost ticket  fee({"lost":true,"minutes":-1})  no two builds agree; say in the sentence what happens
 ```
 
 It exits with 1 when a call has no example for that reason, and with 2 when fewer than two builds could be run.
@@ -166,7 +166,7 @@ The same words of the same person are kept once. It refuses a sentence with noth
 ```
 $ whycheck check
 broken      lost ticket
-   why:  fee({ minutes: 180, lost: true }) gives 95.00, and the graph says 65.00
+   why:  fee({"lost":true,"minutes":180}) gives {"amount":9500}, and the graph says {"amount":6500}
    next: mend src/parking.mjs#fee
 
 no yes      card with receipts
@@ -177,12 +177,14 @@ unasked     src/parking.mjs#roundUp
    why:  no sentence leads here, and nothing that has one uses it
    next: write the sentence with its source, or take the code out
 
-unasked     src/parking.mjs#fee   line 41
-   why:  keeps results in a cache; no sentence asks for speed
+unasked     src/parking.mjs:41
+   why:  keeps results in a cache; no sentence asks for it
    next: write the sentence with its source, or take the code out
 
 whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 files read; debt 12 names
 ```
+
+The insides of files are read last, when nothing else is wrong, so the last fault above would come alone. Until then the line says `insides read once these are mended`.
 
 | First word | When |
 |---|---|
@@ -196,6 +198,7 @@ whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 files read; debt 12 names
 | `broken` | an example gives another result |
 | `not fresh` | an area with a contract has no examples, or they were made before its sentences changed |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
+| `not read` | a model did not answer, so nobody knows; exit 2 |
 | `unasked` | a name, or something inside a place, that no sentence asks for |
 
 A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 files read; debt 12 names`. A sentence that is `to be built` is counted on that line and stops nothing.

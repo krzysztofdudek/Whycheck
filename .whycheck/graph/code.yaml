@@ -77,13 +77,13 @@ a contract:
   agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 0d95231d}
 
 weak models build:
-  text: Examples come from three builds by Haiku that see only the graph. A stronger model names the calls, eight for a sentence and six sentences in one question, and the calls of older examples stay. The result that at least two builds give is the example. A build in which no call gives a result is made again, twice at most.
+  text: Examples come from three builds by Haiku that see only the graph. A stronger model names the calls, eight for a sentence and six sentences in one question, and the calls stay until their sentence changes. The result that at least two builds give is the example. A build in which no call gives a result is made again, twice at most.
   from:
     - {source: "2026-12-26 Krzysztof, słabe modele budują", quote: "A jak jest jasne co jest do zrobienia to może nie trzeba używać mocnych modeli wgl poza projektowaniem."}
     - {source: "2026-12-26 Krzysztof, cel", quote: "mogę odpalić jednego albo 50 agentów i efekt ma być identyczny"}
   chosen: Three, and the majority. One build in six was broken in the trials, the majority never.
   at: src/steps/make-examples.ts#makeExamples
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 819e65d8}
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 1414d9e0}
 
 builds that disagree:
   text: A call on which no two builds agree is no example. It is shown, because its sentence can be read in two ways. A call on which one build differs from the other two is shown for the same reason.
