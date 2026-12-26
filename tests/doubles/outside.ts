@@ -1,6 +1,7 @@
 import { openNames } from '../../src/adapters/names/names.ts';
 import type { Result } from '../../src/core/examples/example.ts';
 import type { Outside } from '../../src/ports/outside.ts';
+import type { Picture } from '../../src/ports/screens.ts';
 import type { Question } from '../../src/ports/models.ts';
 
 export type Tree = Record<string, string>;
@@ -12,11 +13,13 @@ export interface World {
   // What a function of a file gives: by "file#name" now, by "base/file#name" at the base, and by "build#name" in every build.
   functions?: Functions;
   answer?: (question: Question) => string | null;
+  sieve?: (name: string) => number;
+  pictures?: Record<string, Picture>;
 }
 
 const names = openNames();
 
-export function outside({ now, before, functions = {}, answer = () => null }: World): Outside & { asked: Question[]; tree: Tree } {
+export function outside({ now, before, functions = {}, answer = () => null, sieve, pictures = {} }: World): Outside & { asked: Question[]; tree: Tree } {
   const tree: Tree = { ...now, ...Object.fromEntries(Object.entries(before ?? {}).map(([path, text]) => [`base/${path}`, text])) };
   const asked: Question[] = [];
   const run = (key: string, args: readonly unknown[]): Result | null => {
@@ -48,6 +51,9 @@ export function outside({ now, before, functions = {}, answer = () => null }: Wo
       run: async (root, calls) => calls.map(({ at, args }) => run(at.file.startsWith('.whycheck/.local/') ? `build#${at.name}` : `${root === '' ? '' : `${root}/`}${at.file}#${at.name}`, args)),
     },
     names,
+    sieve: { ask: async (_, __, questions) => (sieve === undefined ? null : Object.fromEntries(Object.keys(questions).map((name) => [name, sieve(name)]))) },
+    screens: { draw: async (page) => pictures[page] ?? null },
+    graphGit: null,
     clock: { today: () => '2026-12-26' },
   };
 }

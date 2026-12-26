@@ -1,0 +1,35 @@
+graph elsewhere:
+  text: With --scope or WHYCHECK_SCOPE the whole graph lies in another folder, and the repository of the product holds no trace of it. The sentences are then compared with the last commit of the repository that keeps that folder.
+  from:
+    - {source: "2026-12-13 Krzysztof, numbers in the code", quote: "The repository with the code has no idea at all that we use Minions. ZERO, that is the goal."}
+  chosen: That the same holds for Whycheck, and the way.
+  at: [src/adapters/disk/disk.ts#realPaths, src/steps/find-change.ts#graphBefore]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 27bcc8b6}
+
+in CI:
+  text: With --no-models check asks no model and reads the committed verdicts. What nobody has judged is named, and it exits with 2.
+  from: [checked once, no answer is no pass]
+  chosen: The option.
+  at: src/cli.ts#openOutside
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1ee45d73}
+
+init:
+  text: The command init writes the first settings, for all of src or for the files that are named, and never over settings that are there. It also tells git to join the verdicts of two branches.
+  from: [settings]
+  chosen: The whole sentence.
+  at: src/commands/init.ts#init
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d701f825}
+
+doctor:
+  text: The command doctor tries everything outside that Whycheck needs and says what is missing without it. It exits with 2 when no model answers or a needed browser is missing.
+  from: [errors help]
+  chosen: The whole sentence.
+  at: src/commands/doctor.ts#doctor
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7d0611d1}
+
+docs:
+  text: The command docs prints the page about the commands, or the part about one of them.
+  from: [errors help]
+  chosen: The whole sentence.
+  at: src/commands/docs.ts#docs
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7afca587}

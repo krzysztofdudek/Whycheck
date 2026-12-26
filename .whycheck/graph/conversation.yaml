@@ -1,90 +1,90 @@
 anybody may ask:
   text: A person who is not technical changes the product by talking to an agent in its repository.
   from:
-    - {source: "2026-12-26 Krzysztof, sparing partner", quote: "nawet PO może pracować z agentami które zmieniają kod"}
+    - {source: "2026-12-26 Krzysztof, sparring partner", quote: "even a product owner can work with agents that change the code"}
 
 effects are told:
   text: Before anything changes, the agent tells the person what their words will cause, also the worst effect, also when nobody asked.
   from:
-    - {source: "2026-12-26 Krzysztof, sparing partner", quote: "agent wprost powie co spowodują słowa takiej osoby"}
+    - {source: "2026-12-26 Krzysztof, sparring partner", quote: "the agent says straight out what the words of such a person will cause"}
     - anybody may ask
 
 three ways out:
   text: Whatever comes from outside meets the graph and ends in one of three ways. It agrees with the graph, the graph changes, or it is not taken.
   from:
-    - {source: "2026-12-26 Krzysztof, cel", quote: "Cokolwiek wpada z zewnątrz zderza się z grafem i trzeba albo zgodzić się z nim, zmienić go albo nie brać danego źródła czymkolwiek ono jest. Nie ma innej opcji."}
+    - {source: "2026-12-26 Krzysztof, the goal", quote: "Whatever comes from outside collides with the graph, and one has to agree with it, change it, or not take the source, whatever it is. There is no other option."}
 
 decisions are asked for:
   text: What does not fit the graph, or contradicts it, needs a decision of a person. Until it is given, no sentence and no code changes.
   from:
-    - {source: "2026-12-26 Krzysztof, sparing partner", quote: "konfrontować wszysko co nie da się zintegrować albo sprzeczne wymagając decyzji"}
+    - {source: "2026-12-26 Krzysztof, sparring partner", quote: "confront everything that cannot be integrated or contradicts, requiring a decision"}
     - three ways out
 
 talk needs a strong model:
   text: The model that talks with the person, and the one that holds their words against the graph, is Sonnet or stronger. Haiku never does either.
   from:
-    - {source: "2026-12-26 Krzysztof, rozmowa z Sonnetem", quote: "Rozmowy zawsze przez conajmniej sonnet"}
+    - {source: "2026-12-26 Krzysztof, talks with Sonnet", quote: "Talks always through at least Sonnet."}
 
 clash:
-  text: The command clash holds a person's words against every sentence of the graph in one reading. It says what already works so, what would change, what it contradicts and who agreed that, who gets something else, how it could be abused, and what was not said, with a proposed value. With an empty graph it says that there is nothing to hold the words against. The words come from the command line or, for long ones, from its input.
+  text: The command clash holds a person's words against every sentence of the graph in one reading. It says what already works so, what would change, what it contradicts and who agreed that, who gets something else, how it could be abused, and what was not said, with a proposed value. With an empty graph it says that there is nothing to hold the words against, and to a hook it says nothing. The words come from the command line or, for long ones, from its input.
   from: [three ways out, effects are told]
   chosen: The six questions, and that they are asked in one reading.
   at: src/commands/clash.ts#clash
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 14fb195f}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 8f69ce64}
 
 clash runs by itself:
   text: The words of every message of the person are held against the graph before the agent answers. The agent does not have to remember it.
   from: [clash]
   chosen: It is a hook, because an agent that had to remember the step once skipped it and invented a price.
   at: plugin/hooks/whycheck-hook.ts#onMessage
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 2fae9059}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2fae9059}
 
 small talk passes:
   text: A message that says nothing about how the product works is not held against the graph.
   from: [clash runs by itself]
   chosen: A cheap question decides it, so that "thanks" costs no reading of the graph. A message it cannot place is held against the graph.
   at: src/steps/worth-a-clash.ts#worthAClash
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 54d72f45}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 54d72f45}
 
 results are counted:
   text: In an answer of clash, every result that comes from the running product was given by running the product, and every result after the change by running a trial build. A result after the change counts when two trial builds agree on it. A trial build changes a build that gave every example of the area, or is made from nothing when there is none. What could not be run is marked as not counted.
   from: [effects are told]
   chosen: A program counts, because a model that counted invented sums. A proven build is changed because the person waits for the answer.
   at: src/steps/count-effects.ts#countEffects
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 51dd2b92}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 51dd2b92}
 
 a trial is no change:
   text: A trial build lies outside the product's files and is never committed.
   from: [results are counted, only what is approved]
   chosen: Code without a yes may exist only to show what would happen.
   at: src/steps/trial-build.ts#trialBuild
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: f0b6667f}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f0b6667f}
 
 the talk is known:
   text: The last eight messages of the talk, cut at 1500 characters each, are read together with the person's words, so that a short yes is understood.
   from: [clash runs by itself]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#talkIn
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: d8ed995c}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d8ed995c}
 
 commands of the harness pass:
   text: A message that begins with a slash is a command of the harness and is not held against the graph.
   from: [clash runs by itself]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#onMessage
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 288a07c1}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 288a07c1}
 
 no question about a question:
   text: The hook stays silent inside the questions that Whycheck itself asks a model.
   from: [clash runs by itself]
   chosen: The whole sentence. Otherwise every question would ask another without an end.
   at: plugin/hooks/whycheck-hook.ts#onMessage
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 3ce526b7}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 3ce526b7}
 
 the answer:
   text: The agent answers in plain words, in the language of the person, in at most 90 words. First what changes for people, on an example with a number. Then the worst effect. Then what it proposes for what was not said. Then one question that a short answer settles.
   from:
-    - {source: "2026-12-26 Krzysztof, sparing partner", quote: "Ratatoskr pilnuje takiej osobie języka"}
+    - {source: "2026-12-26 Krzysztof, sparring partner", quote: "Ratatoskr watches the language for such a person."}
     - effects are told
   chosen: The order and the 90 words.
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 28c3611b}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 28c3611b}

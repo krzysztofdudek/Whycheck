@@ -1,0 +1,24 @@
+import type { Answer } from '../core/report/fault.ts';
+import { Stopped } from '../core/report/fault.ts';
+import type { Outside } from '../ports/outside.ts';
+
+const CONFIG = (covers: readonly string[]): string => `# The files the graph answers for. Every name in them needs a sentence.
+covers: ${JSON.stringify(covers)}
+
+# What runs a call of a function, when the file is not JavaScript or TypeScript. The program gets one JSON line for each call,
+# {"at":"file#name","args":[...]}, and prints one line for each result, {"gives":...} or {"throws":"message"}.
+# run: { "**/*.py": "python3 tools/run_calls.py" }
+
+# Pages that have an approved drawing in drawings/<name>.html.
+# screens: { month: { page: "http://localhost:3000/month", width: 390, height: 844 } }
+
+# The words of the sources never go to the decision model. For a client's product.
+# private: true
+`;
+
+export async function init({ files }: Outside, covers: readonly string[]): Promise<Answer> {
+  if (files.read('.whycheck/config.yaml') !== null) throw new Stopped({ kind: 'init', where: '.whycheck/config.yaml', why: 'it is already there', next: 'change it by hand' });
+  files.write('.whycheck/.gitattributes', 'verdicts merge=union\n');
+  files.write('.whycheck/config.yaml', CONFIG(covers.length === 0 ? ['src/**'] : covers));
+  return { text: 'made      .whycheck/config.yaml\nnow       look at covers, then whycheck add the first source and write its sentences in .whycheck/graph/<area>.yaml\n', exit: 0 };
+}

@@ -1,0 +1,23 @@
+# A workflow to copy into .github/workflows/whycheck.yml. The plugin is packed once (npm run pack) and kept, pinned, in tools/whycheck/.
+name: whycheck
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Is the product what was agreed?
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: tools/whycheck/bin/whycheck check --no-models --base "$BASE"

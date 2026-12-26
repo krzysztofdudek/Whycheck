@@ -1,0 +1,5 @@
+Who: Krzysztof Dudek
+When: 2026-12-26
+Where: a talk with an agent, translated from Polish
+
+My goal is a graph that defines how the code in the repository has to work. Whatever comes from outside collides with the graph, and one has to agree with it, change it, or not take the source, whatever it is. There is no other option. I simply want to consult the graph about changes of the product, and the law about its structure. The skill helps to coordinate this in the right order. A project that lives long is easier to maintain. There is no need for code reviewers that scan everything and may or may not find something. A clear definition of what has to be, and when it is not as it has to be, the CLI says that it is broken and to fix it. In the same way I can tell an agent to look for bugs, but nothing goes in, because I would have to agree to the edge case and to how to cover it. I mean conscious engineering. On a prepared structure and requirements I can start one agent or 50, and the effect has to be identical.

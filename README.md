@@ -10,9 +10,10 @@ It needs Node 24, git and Claude Code. `npm ci && npm run pack` makes `dist/plug
 
 What each command prints is in [design/commands.md](design/commands.md), and how Whycheck is made in [design/architecture.md](design/architecture.md). Its own graph is in [.whycheck/graph](.whycheck/graph).
 
-## What it does not do yet
+Two settings of the environment help: `WHYCHECK_MODEL_URL`, the gateway of the decision model, without which a stronger and dearer model judges every sentence, and `WHYCHECK_BROWSER`, when Chrome is not found by itself. `whycheck doctor` says what is missing.
 
-- It does not check by itself that a sentence says no more and no less than the words it quotes. The agent and the person do.
-- It shows no stories with results to the person, and it makes no random worlds.
-- It does not compare screens with drawings.
-- It has no step for CI, though `whycheck check` can run there.
+## What it cannot promise
+
+- A model reads the inside of functions, so something nobody asked for can slip through.
+- A core where many events meet needs a simulator of its own. In the trials exact sentences showed a third of the real defects of such a core.
+- Speed under load, networks and a real database are not tried.

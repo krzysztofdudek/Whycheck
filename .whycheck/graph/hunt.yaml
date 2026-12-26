@@ -1,0 +1,48 @@
+odd situations:
+  text: The product and a build that gave every example meet the same few hundred odd situations, drawn by a generator that was written from the graph alone. Another result is a fault. No model runs.
+  from: [examples hold]
+  chosen: The whole sentence. A fault that shows only where two or three circumstances meet is seldom in an example.
+  at: src/steps/worlds.ts#meetWorlds
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 665ecc8b}
+
+examples are tried:
+  text: When examples are made, a build that gave them all is broken on purpose at every sentence, with a second try where the first break shows nothing. A break that no example notices adds a call that shows it, and the output says at how many sentences it could be broken.
+  from: [examples]
+  chosen: The whole sentence.
+  at: src/steps/spoil.ts#unnoticed
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: dee67bd6}
+
+own builds stay here:
+  text: The generator of situations and the build that gave every example lie among Whycheck's own files and are not committed. Where they are missing, the odd situations are left out and doctor says so.
+  from: [own files, odd situations]
+  chosen: The whole sentence. They are code that no person has read.
+  at: src/commands/doctor.ts#doctor
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 214c0507}
+
+a change is read:
+  text: A model reads each changed file before and after the change and names up to eight calls that give another result. They are run at the base and now, and only a real difference counts. It is a fault when no sentence behind it changed and builds from the graph do not give the new result either.
+  from: [nobody asked]
+  chosen: The whole sentence. A finding that cannot be run does not exist.
+  at: src/steps/read-changes.ts#readChanges
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 97e0602d}
+
+what no run shows:
+  text: A stronger model reads each changed file beside the sentences that have a place in it, above all for two people at once, locks, the order of writes, a stop in the middle and failures. A finding counts when a second reading that follows it step by step confirms that it happens in ordinary use and that somebody would mind.
+  from: [check, quality is a requirement]
+  chosen: The whole sentence.
+  at: src/steps/read-changes.ts#readKept
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ee1484c1}
+
+where a model answers:
+  text: Where a language model of the product answers, its answers are never the same twice. In place of examples there are hard questions for its place, and a judge holds each answer against the sentences of the area.
+  from: [examples hold]
+  chosen: The whole sentence.
+  at: src/steps/ask-assistant.ts#askAssistant
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f99940f1}
+
+holes:
+  text: The command holes measures how closed an area is. A genie looks from three sides, six edits from each, and changes a program that keeps every sentence so that somebody gets something else. An area where it could not be asked or nothing could be run is named as not judged. The change is run, and a hole is a real difference that the sentences do not decide and that an ordinary person can meet in an ordinary situation.
+  from: [nothing is left open]
+  chosen: The whole sentence.
+  at: [src/commands/holes.ts#holes, src/steps/holes.ts#findHoles]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19b56ce9}

@@ -13,6 +13,7 @@
   "scripts": {
     "types": "tsc -p .",
     "pack": "node scripts/pack.ts",
+    "learn": "node scripts/learn.ts",
     "test": "tsc -p . && node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {

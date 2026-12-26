@@ -30,7 +30,7 @@ types:
       program:
         about: Reads the arguments and the environment, opens the adapters, runs one command, prints and exits.
         paths: ["src/cli.ts"]
-        may_use: [command, adapter, port, core]
+        may_use: [command, adapter, port, core, command-page]
       command:
         about: One command. It calls steps and returns a text and an exit code.
         paths: ["src/commands/*.ts"]
@@ -80,6 +80,12 @@ types:
     paths: ["scripts/*.ts"]
     may_use: [script, source]
     rules: [functions-stay-small, files-stay-small, catches-say-why, models-are-settings]
+  learning-set:
+    about: Labelled steps from which the weights of the decision model are learnt.
+    paths: ["scripts/*.jsonl"]
+  command-page:
+    about: What the user meets. The command docs prints it.
+    paths: ["design/commands.md"]
   law-document:
     about: The architecture page and the law, which name the same types and rules.
     paths: ["design/architecture.md", ".lawcheck/law.yaml"]

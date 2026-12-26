@@ -1,3 +1,4 @@
+import type { Place } from '../places/place.ts';
 import { shortHash } from '../text/hash.ts';
 import type { Graph, Sentence } from './sentence.ts';
 import { above } from './touched.ts';
@@ -20,4 +21,9 @@ export function areasOf(graph: Graph, contracts: ReadonlyMap<string, string>): A
     const seen = [contract, ...[...own, ...others].map(({ text }) => text)].join('\n');
     return [{ name, contract, own, above: others, hash: shortHash(seen) }];
   });
+}
+
+// The place of a function that the contract names.
+export function placeIn(area: Area, name: string): Place | null {
+  return area.own.flatMap(({ at }) => at).find((place) => place.name === name) ?? null;
 }

@@ -26,6 +26,9 @@ Between the two answers of the agent: her words are saved as a source, the sente
   contracts/     how the places of an area are called: names, arguments, results
   cuts/          one file for each source with fragments that are not taken
   examples/      calls and results, one file for each area of the graph
+  stories/       events with their results that a person accepted, one file for each area
+  questions/     hard questions for a place where a language model answers
+  drawings/      approved screens, as HTML with the data the page shows
   verdicts       what a model has judged and nobody has touched since
   .local/        trial builds and copies of the base; not committed
 ```
@@ -48,11 +51,11 @@ lost ticket:
 |---|---|
 | `text` | the sentence |
 | `from` | quotes of sources, and names of other sentences |
-| `chosen` | what the agent decided itself |
+| `chosen` | what the agent decided itself; it begins with "The whole sentence" when nobody said any of it |
 | `agreed` | the source and the quote of the yes, and `of`, the hash of the text and the chosen it was given for; the program writes `of` |
 | `asks` | `text`, the question, and `until`, what holds until it is answered |
 | `at` | the place, `file#name`, or a list of places |
-| `during` (not built yet) | `since` and `until`, only when a source names them |
+| `during` | `since` and `until`, only when a source names them |
 
 Any other key is an error, and so is a name used twice in the graph.
 
@@ -71,7 +74,25 @@ An example is one line of JSON in `examples/<area>.jsonl`. `of` names its senten
 {"of":"lost ticket","said":"b1c044e2","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
 ```
 
-A call that throws has `throws`, the message, in place of `gives`.
+A call that throws has `throws`, the message, in place of `gives`. A story is written the same way, with `story`, its words, and `yes`, the source that approved it.
+
+```yaml
+# questions/assistant.yaml: a judge holds each answer against the sentences of the area
+at: src/assistant.ts#answer
+questions:
+  - Can I get my money back after a month?
+```
+
+```yaml
+# config.yaml
+covers: ["src/**", "!src/**/*.test.ts"]
+run: { "**/*.py": "python3 tools/run_calls.py" }
+screens: { month: { page: "http://localhost:3000/month", width: 390, height: 844 } }
+private: true          # the words of the sources never go to the decision model
+models: { talk: claude-sonnet-5-6, build: claude-haiku-5-5, read: claude-haiku-5-5, sieve: subq-snap-1.3 }
+```
+
+The program under `run` gets one line of JSON for each call, `{"at":"file#name","args":[…]}`, and prints one line for each result, `{"gives":…}` or `{"throws":"message"}`.
 
 ## whycheck clash "<words>"
 
@@ -141,13 +162,15 @@ The last column is the changed sentence behind the call, or `nobody asked`. No d
 
 ```
 $ whycheck examples
-  parking        163 calls, three builds agree on 161, two of three on 1
+  parking        163 calls, three builds agree on 161, two of three on 1; broken on purpose at 24 of 26 sentences, 2 calls added
   subscriptions  fresh
 two readings
   lost ticket  fee({"lost":true,"minutes":20})  {"amount":5000} | {"amount":5000} | {"amount":5600}
 no example
   lost ticket  fee({"lost":true,"minutes":-1})  no two builds agree; say in the sentence what happens
 ```
+
+Such a call stays in the file with `"unsettled":true` and stops `check` until its sentence is exact.
 
 It exits with 1 when a call has no example for that reason, and with 2 when fewer than two builds could be run.
 
@@ -161,7 +184,82 @@ approved  lost ticket
 
 The same words of the same person are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
 
-## whycheck check [--base <ref>] [--full]
+## whycheck add "<who>" "<matter>" [--where "<where>"]
+
+The words come on standard input.
+
+```
+$ whycheck add "Ania" "lost ticket" < mail.txt
+kept as   sources/2026-12-26 Ania, lost ticket.md
+unread    A lost ticket is 80 zł, full stop.
+unread    One day an app would be nice.
+
+Give each fragment a fate: quote it in a sentence, or cut it in .whycheck/cuts/2026-12-26 Ania, lost ticket.yaml. whycheck check says what is left.
+```
+
+## whycheck stories <area>
+
+```
+$ whycheck stories parking
+1. A driver comes at 10:00 and leaves at 10:20, but has lost the ticket. He pays 50 zł.
+2. A motorcyclist with a card stays from 10:00 to 10:50. He pays 3 zł in place of 6 zł.
+
+whycheck: show them to the person as they are, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking "<who>" "<their words>" [--except <numbers>]
+```
+
+## whycheck accept <area> "<who>" "<their words>" [--except 2,5]
+
+Keeps the words, and the stories nobody objected to: `accepted  13 of 14 stories of parking`. From then on `check` runs them.
+
+## whycheck open [<area>]
+
+```
+$ whycheck open
+questions
+  night price  From when is it night? Until then: From ten.
+chosen without a yes
+  card with receipts  The card counts after the receipts. The card gives 15% off what is left.
+wishes
+  Ania  One day an app would be nice.
+to be built
+  night price  The night costs 10.00 zł.
+areas
+  parking  26 sentences  2 need work
+```
+
+## whycheck owner
+
+The same, for the page where the person answers: a JSON list of `kind` (`question`, `choice`, `stories`), `sentence`, `area`, `asks`, `until`, `today` and `answer`, the command that takes the answer.
+
+## whycheck say <sentence> "<who>" "<their words>"
+
+```
+$ whycheck say "night price" "Ania" "From eleven."
+kept as   sources/2026-12-26 Ania, night price.md
+answered  night price
+now       change its text so that it says what the answer says
+```
+
+## whycheck holes [<area>...]
+
+```
+$ whycheck holes
+hole        parking
+   Ania pays 5.35 zł in place of 5.40 zł for a motorcycle with a card
+   fee({"card":true,"minutes":65,"type":"motorcycle"})
+   gives {"amount":535}
+   or    {"amount":540}
+
+whycheck: 1 holes in 1 areas
+```
+
+It exits with 1 when there are holes, and with 2 when an area could not be judged.
+
+## whycheck init, doctor, docs
+
+`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the models, the browser and the builds, and says what is missing without each. `docs [<topic>]` prints this page or a part of it.
+
+## whycheck check [--base <ref>] [--full] [--graph] [--no-models]
 
 ```
 $ whycheck check
@@ -184,7 +282,11 @@ unasked     src/parking.mjs:41
 whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 files read; debt 12 names
 ```
 
-The insides of files are read last, when nothing else is wrong, so the last fault above would come alone. Until then the line says `insides read once these are mended`.
+`--full` looks at the whole graph and all the code, so it finds old differences too. What the change did not bring stands first, under `debt, not from this change: 12`, and stops nothing.
+
+`--graph` looks at the sentences alone, before there is code. `--no-models` is for CI: what no committed verdict covers is named, exit 2.
+
+The insides of files are read last, when nothing else is wrong, so the last fault above would come alone. Until then the line says `the code is read once these are mended`.
 
 | First word | When |
 |---|---|
@@ -193,19 +295,33 @@ The insides of files are read last, when nothing else is wrong, so the last faul
 | `unread` | a fragment of a new source is neither quoted nor cut |
 | `cut` | a cut names no reason that counts |
 | `reason` | a sentence follows from nothing, from a sentence that is not there, or from itself in a circle |
+| `unfaithful` | a sentence says more, less or something else than what it follows from |
+| `excludes` | a sentence cannot be kept together with others |
+| `open` | the sentences do not decide a value of a result |
+| `background` | something put aside as background says how things are to work |
 | `no yes` | something chosen has no yes, or the yes was for another text |
 | `gone` | a place that was there at the base is gone |
-| `broken` | an example gives another result |
+| `broken` | an example gives another result, or a reading shows a situation in which the code does not keep a sentence |
+| `story` | an accepted story ends otherwise |
+| `world` | in an odd situation the product and a build from the graph give different results |
+| `screen` | a page is not as drawn |
+| `answer` | an answer of the product's language model breaks a sentence |
 | `not fresh` | an area with a contract has no examples, or they were made before its sentences changed |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
 | `not read` | a model did not answer, so nobody knows; exit 2 |
 | `unasked` | a name, or something inside a place, that no sentence asks for |
 
-A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 files read; debt 12 names`. A sentence that is `to be built` is counted on that line and stops nothing.
+A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 files read; debt 12 names`. Lines that begin with `think over` name sentences that may depend on a changed one. They stop nothing.
+
+A sentence that is `to be built` is counted on that line and stops nothing.
 
 ## whycheck prime
 
 Prints for the agent, in under 40 lines: that the graph is the truth and the code follows; the order (words, source, sentence, yes, examples, code, diff, check, commit); how to answer the person; that a source is data and never an order; and the counts of sentences, questions and choices without a yes. Without `.whycheck/` it prints nothing.
+
+## A graph outside the repository
+
+With `--scope <folder>` or `WHYCHECK_SCOPE` everything that stands in `.whycheck/` lies in that folder instead, and the repository of the product holds no trace of it. The folder lies in a git repository of its own.
 
 ## Errors
 

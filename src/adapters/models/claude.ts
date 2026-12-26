@@ -2,10 +2,11 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { slots } from '../../core/flow/slots.ts';
 import type { Models, Question } from '../../ports/models.ts';
 
 const LONGEST = 240_000;
-const AT_ONCE = 8;
+const AT_ONCE = 16;
 const NOTHING_ELSE = 'You answer with exactly what is asked and nothing else.';
 
 function once({ model, effort, system, prompt }: Question): Promise<string | null> {
@@ -40,18 +41,6 @@ function resultIn(said: string): string | null {
 }
 
 export function openClaude(): Models {
-  let running = 0;
-  const waiting: (() => void)[] = [];
-  return {
-    ask: async (question) => {
-      if (running >= AT_ONCE) await new Promise<void>((go) => waiting.push(go));
-      running++;
-      try {
-        return (await once(question)) ?? (await once(question));
-      } finally {
-        running--;
-        waiting.shift()?.();
-      }
-    },
-  };
+  const inTurn = slots(AT_ONCE);
+  return { ask: (question) => inTurn(async () => (await once(question)) ?? (await once(question))) };
 }

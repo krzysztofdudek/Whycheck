@@ -4,7 +4,7 @@ import { Stopped } from '../report/fault.ts';
 import { nearest } from '../text/words.ts';
 import type { Graph, Quote, Sentence } from './sentence.ts';
 
-const KEYS = ['text', 'from', 'chosen', 'agreed', 'asks', 'at'];
+const KEYS = ['text', 'from', 'chosen', 'agreed', 'asks', 'at', 'during'];
 
 export interface GraphFile {
   area: string;
@@ -14,7 +14,7 @@ export interface GraphFile {
 interface Written {
   area: string;
   name: string;
-  line: number;
+  line: number | undefined;
   value: Record<string, unknown>;
 }
 
@@ -31,8 +31,9 @@ function written({ area, text }: GraphFile): Written[] {
   if (!isMap(document.contents)) throw wrong(area, 1, 'it holds no sentences', 'write each sentence as a name with its keys');
   return document.contents.items.map((pair) => {
     const key = pair.key;
-    const line = isScalar(key) && key.range ? lines.linePos(key.range[0]).line : 1;
-    const name = isScalar(key) ? String(key.value) : '';
+    const line = isScalar(key) && key.range ? lines.linePos(key.range[0]).line : undefined;
+    if (!isScalar(key)) throw wrong(area, line, 'the name of a sentence is no plain text', 'write a name');
+    const name = String(key.value);
     if (!isMap(pair.value)) throw wrong(area, line, `"${name}" has no keys`, 'write at least text and from');
     for (const inner of pair.value.items) {
       const word = isScalar(inner.key) ? String(inner.key.value) : '';
@@ -54,6 +55,15 @@ function quoteOf(value: unknown): Quote | null {
   return source === null || quote === null ? null : { source, quote };
 }
 
+// The period is part of what was agreed, so it stands in the text that everybody reads.
+function periodOf(during: unknown): string | null {
+  if (during === undefined) return '';
+  const all = typeof during === 'object' && during !== null ? Object.entries(during as Record<string, unknown>) : [];
+  if (all.length === 0 || all.some(([key, value]) => !['since', 'until'].includes(key) || !['string', 'number'].includes(typeof value))) return null;
+  const [since = null, until = null] = ['since', 'until'].map((key) => all.find(([one]) => one === key)?.[1]);
+  return ` (holds${since === null ? '' : ` from ${since}`}${until === null ? '' : ` to ${until}`})`;
+}
+
 function sentence({ area, name, line, value }: Written): Sentence {
   const text = textIn(value, 'text');
   if (text === null) throw wrong(area, line, `"${name}" has no text`, 'write what was agreed');
@@ -68,11 +78,13 @@ function sentence({ area, name, line, value }: Written): Sentence {
   }
   const yes = quoteOf(value.agreed);
   if (value.agreed !== undefined && yes === null) throw wrong(area, line, `agreed of "${name}" has no source and quote`, 'use whycheck agree');
+  const period = periodOf(value.during);
+  if (period === null) throw wrong(area, line, `during of "${name}" is not since, until or both, each with a day`, 'write during: { since: 2027-01-01, until: 2027-03-31 }');
   const question = textIn(value.asks, 'text');
   const at = Array.isArray(value.at) ? (value.at as unknown[]) : value.at === undefined ? [] : [value.at];
   if (!at.every((one) => typeof one === 'string')) throw wrong(area, line, `at of "${name}" is no place`, 'write file#name, or a list of them');
   return {
-    name, area, text, quotes, parents,
+    name, area, text: `${text}${period}`, quotes, parents,
     chosen: textIn(value, 'chosen'),
     agreed: yes === null ? null : { ...yes, of: textIn(value.agreed, 'of') },
     asks: question === null ? null : { text: question, until: textIn(value.asks, 'until') },

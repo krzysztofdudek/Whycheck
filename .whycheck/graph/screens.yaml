@@ -1,0 +1,20 @@
+looks belong to the graph:
+  text: What a screen looks like is agreed like everything else.
+  from:
+    - {source: "2026-12-26 Krzysztof, looks", quote: "And what if a requirement is not about logic but about looks?"}
+  chosen: The answer to his question.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: bb5716e6}
+
+screens are as drawn:
+  text: Every page named under screens has an approved drawing with the same data. When the change touches the code, a drawing or the settings, both are drawn in a browser at the same size, and more than half a percent of points that differ to the eye is a fault, with the frame where they lie. Without a browser check exits with 2.
+  from: [looks belong to the graph]
+  chosen: The whole sentence. Two right builds differed by a hundredth of a percent and a wrong one by eleven percent.
+  at: [src/steps/check-screens.ts#checkScreens, src/core/screens/compare.ts#comparePictures]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a136ae1c}
+
+the browser:
+  text: A page is an address or a file of the product. Pages are drawn by the Chrome or Chromium that is installed, or by the one named in WHYCHECK_BROWSER, without a window and with a profile of its own. It is looked for once in a run. A page has 30 seconds, and its scripts five seconds of its own clock before the picture is taken. Its profile is removed afterwards, with some tries while the browser still ends.
+  from: [screens are as drawn]
+  chosen: The whole sentence.
+  at: src/adapters/screens/browser.ts#openScreens
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d8577a7b}

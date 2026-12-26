@@ -3,11 +3,12 @@ import { test } from 'node:test';
 import { check } from '../../src/commands/check.ts';
 import { areasOf } from '../../src/core/graph/areas.ts';
 import { readGraph } from '../../src/core/graph/read-graph.ts';
+import type { Question } from '../../src/ports/models.ts';
 import type { World } from '../doubles/outside.ts';
 import { GRAPH, SOURCE, carPark, outside } from '../doubles/outside.ts';
 
-const nothing = (): string => '[]';
-const look = async (world: World, full = false): Promise<{ text: string; exit: number }> => check(outside(world), { base: null, full });
+const nothing = ({ prompt }: Question): string => (prompt.includes('"exclude"') ? '{"exclude":[],"think":[]}' : '[]');
+const look = async (world: World, full = false): Promise<{ text: string; exit: number }> => check(outside(world), { base: null, full, graph: false });
 
 const CONTRACT = 'fee(hours) -> grosze';
 const hash = areasOf(readGraph([{ area: 'parking', text: GRAPH }]), new Map([['parking', CONTRACT]]))[0]?.hash ?? '';
@@ -16,16 +17,17 @@ const called = (gives: number, graph?: string): Record<string, string> => ({ '.w
 
 test('a product as agreed passes, and is not read twice', async () => {
   const world = outside({ now: carPark(), answer: nothing });
-  const first = await check(world, { base: null, full: false });
+  const first = await check(world, { base: null, full: false, graph: false });
   assert.equal(first.exit, 0, first.text);
-  assert.match(first.text, /^whycheck: PASS +1 sentences, 0 examples, 1 files read\n$/);
-  await check(world, { base: null, full: false });
-  assert.equal(world.asked.length, 1);
+  assert.match(first.text, /^whycheck: PASS +1 sentences, 0 examples\n$/);
+  const asked = world.asked.length;
+  await check(world, { base: null, full: false, graph: false });
+  assert.equal(world.asked.length, asked);
 });
 
 test('a change that touches nothing of the product asks no model', async () => {
   const world = outside({ now: carPark({ 'README.md': 'new' }), before: carPark() });
-  const { text, exit } = await check(world, { base: null, full: false });
+  const { text, exit } = await check(world, { base: null, full: false, graph: false });
   assert.equal(exit, 0, text);
   assert.equal(world.asked.length, 0);
 });
@@ -79,7 +81,7 @@ test('another result without a changed sentence is a fault, also when the exampl
 });
 
 test('something inside a place is a fault when a stronger model confirms it', async () => {
-  const answer = (said: string) => ({ prompt }: { prompt: string }): string => (prompt.includes('Another reader answered') ? said : '[{"what":"keeps results in a cache","line":"return hours * 6;"}]');
+  const answer = (said: string) => (question: Question): string => (question.prompt.includes('Another reader answered') ? said : !question.prompt.includes('No code may do anything') ? nothing(question) : '[{"what":"keeps results in a cache","line":"return hours * 6;"}]');
   const yes = await look({ now: carPark(), answer: answer('Yes.') });
   assert.match(yes.text, /unasked +src\/fee\.js:2\n +why: +keeps results in a cache; no sentence asks for it/);
   assert.equal((await look({ now: carPark(), answer: answer('No') })).exit, 0);
@@ -89,4 +91,14 @@ test('without an answer of the model nothing passes', async () => {
   const { text, exit } = await look({ now: carPark() });
   assert.equal(exit, 2);
   assert.match(text, /not read +src\/fee\.js/);
+});
+
+test('with --full old differences are listed as debt, and only the change stops', async () => {
+  const old = carPark({ 'src/old.js': 'export const old = 1;\n', '.whycheck/sources/letter.md': SOURCE.replace('6 zł', '7 zł') });
+  const quietly = await look({ now: old, before: old, answer: nothing }, true);
+  assert.equal(quietly.exit, 0, quietly.text);
+  assert.match(quietly.text, /debt, not from this change: 2\n\nquote +price[\s\S]*unasked +src\/old\.js#old/);
+  const { text, exit } = await look({ now: { ...old, 'src/new.js': 'export const fresh = 1;\n' }, before: old, answer: nothing }, true);
+  assert.equal(exit, 1);
+  assert.match(text, /debt, not from this change: 2[\s\S]*unasked +src\/new\.js#fresh[\s\S]*FAIL +1 faults/);
 });

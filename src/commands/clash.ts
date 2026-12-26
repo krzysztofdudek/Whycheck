@@ -10,7 +10,7 @@ import type { Outside } from '../ports/outside.ts';
 import type { Counted } from '../steps/count-effects.ts';
 import { countEffects } from '../steps/count-effects.ts';
 import type { World } from '../steps/open-world.ts';
-import { openWorld } from '../steps/open-world.ts';
+import { TOP, openWorld } from '../steps/open-world.ts';
 import { worthAClash } from '../steps/worth-a-clash.ts';
 
 export interface ClashOptions {
@@ -42,14 +42,14 @@ function report(reading: Reading, counted: readonly Counted[], { graph, sources 
     part('already so', known.map((name) => [name, `${text(name)} (${by(name)})`])),
     part('changes', reading.changes.map(({ sentence, text: after }) => [sentence ?? 'a new sentence', sentence === null ? after : `now:  ${text(sentence)} (${by(sentence)})\n${' '.repeat(6)}then: ${after === '' ? 'taken away' : after}`])),
     part('against', reading.against.map(({ sentence, why }) => [sentence, `${why}${graph.has(sentence) ? ` (${by(sentence)})` : ''}`])),
-    part('comes out differently', counted.filter(({ now, then }) => now === null || then === null || one(now) !== one(then)).map(effect)),
+    part('comes out differently', counted.filter(({ now, then }) => now === null || then === null || resultText(now) !== resultText(then)).map(effect)),
     part('abuse', reading.abuse.map((line) => [line])),
     part('not said', reading.missing.map(({ what, propose }) => [what, `proposed: ${propose}`])),
   ].join('');
 }
 
 export async function clash(outside: Outside, { words, talk, message }: ClashOptions): Promise<Answer> {
-  const world = openWorld(outside.files, '');
+  const world = openWorld(outside.files, TOP);
   if (world.graph.size === 0) return { text: message ? '' : 'whycheck: the graph is empty, so there is nothing to hold these words against\n', exit: 0 };
   const system = clashSystem(world.graph, world.sources, world.areas);
   if (message && !(await worthAClash(outside.models, world.settings, words, talk))) return { text: '', exit: 0 };

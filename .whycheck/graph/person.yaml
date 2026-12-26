@@ -1,0 +1,45 @@
+new cases go to a person:
+  text: A fault that somebody finds is held against the graph first. When the code breaks a sentence, it is mended. When nobody agreed the case, a person is asked, and no code is written until they answer. When it was agreed so, nothing changes.
+  from:
+    - {source: "2026-12-26 Krzysztof, new cases", quote: "faults for new cases go to a review and not to writing code"}
+    - {source: "2026-12-26 Krzysztof, the goal", quote: "nothing goes in, because I would have to agree to the edge case and to how to cover it"}
+  at: src/commands/prime.ts#prime
+
+stories:
+  text: The command stories shows how an area with a contract works in life, where the same call always gives the same result, so not where a language model answers. It tells up to fourteen new events of at most 30 words with dates, sums and the result, in the language of the sources, first those that show what the agent chose. The results come from running a build that gave every example, or the product when there is none. While stories wait for a yes, the same ones are shown again, so that a yes is always for what was shown.
+  from: [choices are named, effects are told]
+  chosen: The whole sentence. People overlook a rule in a list, and notice an event that ends wrongly.
+  at: [src/commands/stories.ts#stories, src/steps/tell-stories.ts#tellStories]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7c9024ed}
+
+accepted stories guard:
+  text: A story to which nobody objected is kept with the source that holds the person's yes, and check runs it with every later change. Another result, or none, is a fault, until a person accepts a new story in its place.
+  from: [stories, nobody asked]
+  chosen: The whole sentence.
+  at: [src/commands/stories.ts#accept, src/steps/run-examples.ts#brokenStories]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 001cf5f4}
+
+what waits:
+  text: The command open lists what waits in the graph or in one area. It lists questions, choices and stories without a yes, sentences without a place or not built, wishes, unread fragments and code without a sentence, twenty of each at most, and says which areas need work.
+  from:
+    - {source: "2026-12-25 Krzysztof, imprecise requirements", quote: "say, for example, that some requirements are unclear or imprecise and that a given area needs work"}
+    - questions hang on sentences
+  chosen: What the list holds.
+  at: src/commands/open.ts#open
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 157b7fd9}
+
+questions reach the person:
+  text: The command owner gives what waits for a person as data, with the command that takes the answer, so that Front Desk can show it. The command say keeps the answer as a source of the sentence and takes the question away.
+  from:
+    - {source: "2026-12-25 Krzysztof, questions on sentences", quote: "these questions could go to Front Desk"}
+    - questions hang on sentences
+  chosen: The two commands.
+  at: [src/commands/owner.ts#owner, src/commands/say.ts#say]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: aa056703}
+
+add:
+  text: The command add keeps somebody's words as a source and shows the fragments that wait for a fate.
+  from: [a source, every fragment has a fate]
+  chosen: A command of its own, so that the words are kept as they came.
+  at: src/commands/add.ts#add
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 6edc56c3}

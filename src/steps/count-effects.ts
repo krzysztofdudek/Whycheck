@@ -1,10 +1,9 @@
 import type { Result } from '../core/examples/example.ts';
 import { callText } from '../core/examples/example.ts';
-import { areasOf } from '../core/graph/areas.ts';
+import { areasOf, placeIn } from '../core/graph/areas.ts';
 import type { Graph, Sentence } from '../core/graph/sentence.ts';
 import type { Reading } from '../core/prompts/clash.ts';
 import type { Outside } from '../ports/outside.ts';
-import { placeIn } from './make-examples.ts';
 import type { World } from './open-world.ts';
 import { trialBuild } from './trial-build.ts';
 

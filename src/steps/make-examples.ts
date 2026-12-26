@@ -1,6 +1,7 @@
-import type { Example, Result } from '../core/examples/example.ts';
+import type { Example, Result, Unsettled } from '../core/examples/example.ts';
 import { callKey, callText, resultText } from '../core/examples/example.ts';
 import type { Area } from '../core/graph/areas.ts';
+import { placeIn } from '../core/graph/areas.ts';
 import type { Place } from '../core/places/place.ts';
 import { jsonIn, word } from '../core/prompts/answer.ts';
 import { inputsPrompt } from '../core/prompts/build.ts';
@@ -9,14 +10,16 @@ import { shortHash } from '../core/text/hash.ts';
 import type { Outside } from '../ports/outside.ts';
 import type { World } from './open-world.ts';
 import { keepProven, runBuilds } from './builds.ts';
+import { unnoticed } from './spoil.ts';
+import { makeWorld } from './worlds.ts';
 
 const BUILDS = 3;
 const AT_ONCE = 6;
 
-export interface Made {
+interface Made {
   examples: Example[];
   twoReadings: { of: string; call: string; results: string[] }[];
-  noExample: { of: string; call: string }[];
+  noExample: Unsettled[];
   calls: number;
 }
 
@@ -25,10 +28,6 @@ interface Wanted {
   said: string;
   at: Place;
   args: readonly unknown[];
-}
-
-export function placeIn(area: Area, name: string): Place | null {
-  return area.own.flatMap(({ at }) => at).find((place) => place.name === name) ?? null;
 }
 
 // The result that at least two builds give, or null.
@@ -61,24 +60,43 @@ function silent(where: string): Stopped {
   return new Stopped({ kind: 'examples', where, why: 'the model did not answer', next: 'run whycheck examples again' });
 }
 
-export async function makeExamples(outside: Outside, world: World, area: Area): Promise<Made> {
-  const kept = world.examples.filter((one) => one.area === area.name && area.own.some(({ name, text }) => name === one.of && shortHash(text) === one.said));
-  const wanting = area.own.filter(({ name }) => !kept.some(({ of }) => of === name));
-  const all = new Map([...kept, ...(await inputs(outside, world, area, wanting))].map((one) => [callKey(one), { of: one.of, said: one.said, at: one.at, args: one.args }]));
-  const wanted = [...all.values()].filter(({ at }) => at.name !== null);
-  const builds = await runBuilds(outside, { settings: world.settings, area, calls: wanted.map(({ at, args }) => ({ name: at.name ?? '', args })) }, BUILDS);
+// Three independent builds run the calls, and what at least two of them give is the example.
+async function settled(outside: Outside, { settings }: World, area: Area, wanted: readonly Wanted[]): Promise<Made> {
+  const builds = await runBuilds(outside, { settings, area, calls: wanted.map(({ at, args }) => ({ name: at.name ?? '', args })) }, BUILDS);
   if (builds.length < 2) throw new Stopped({ kind: 'examples', where: area.name, why: 'fewer than two builds could be run', next: `look at .whycheck/contracts/${area.name}.md, then run whycheck examples again` });
   const made: Made = { examples: [], twoReadings: [], noExample: [], calls: wanted.length };
   wanted.forEach((call, index) => {
     const results = builds.map((one) => one.results[index] ?? null);
-    const settled = settle(results);
+    const result = settle(results);
     const texts = results.map(textOf);
-    if (settled === null) made.noExample.push({ of: call.of, call: callText(call) });
-    else made.examples.push({ ...call, area: area.name, graph: area.hash, result: settled });
-    if (settled !== null && new Set(texts).size > 1) made.twoReadings.push({ of: call.of, call: callText(call), results: texts });
+    if (result === null) made.noExample.push({ ...call, area: area.name, graph: area.hash });
+    else made.examples.push({ ...call, area: area.name, graph: area.hash, result });
+    if (result !== null && new Set(texts).size > 1) made.twoReadings.push({ of: call.of, call: callText(call), results: texts });
   });
   const key = new Map(made.examples.map((one) => [callKey(one), resultText(one.result)]));
-  const proven = builds.find(({ results }) => wanted.every((call, index) => key.get(callKey(call)) === undefined || key.get(callKey(call)) === textOf(results[index] ?? null)));
-  if (proven !== undefined) keepProven(outside, area, proven);
+  const right = builds.find(({ results }) => wanted.every((call, index) => key.get(callKey(call)) === undefined || key.get(callKey(call)) === textOf(results[index] ?? null)));
+  if (right !== undefined) keepProven(outside, area, right);
   return made;
+}
+
+function once(wanted: readonly Wanted[]): Wanted[] {
+  return [...new Map(wanted.filter(({ at }) => at.name !== null).map((one) => [callKey(one), one])).values()];
+}
+
+// The examples of an area. Then a proven build is broken at every sentence, and where no example notices, new ones are added.
+export async function makeExamples(outside: Outside, world: World, area: Area): Promise<Made & { broken: number; added: number }> {
+  const kept = [...world.examples, ...world.unsettled].filter((one) => one.area === area.name && area.own.some(({ name, text }) => name === one.of && shortHash(text) === one.said));
+  const wanting = area.own.filter(({ name }) => !kept.some(({ of }) => of === name));
+  const [asked] = await Promise.all([inputs(outside, world, area, wanting), makeWorld(outside, world.settings, area)]);
+  const wanted = once([...kept.map(({ of, said, at, args }) => ({ of, said, at, args })), ...asked]);
+  const first = await settled(outside, world, area, wanted);
+  const { missing, tried } = await unnoticed(outside, world.settings, area, first.examples.map(({ at, args }) => ({ name: at.name ?? '', args })));
+  const extra = missing.flatMap(({ of, name, args }): Wanted[] => {
+    const at = placeIn(area, name);
+    const text = area.own.find((one) => one.name === of)?.text;
+    return at === null || text === undefined ? [] : [{ of, said: shortHash(text), at, args }];
+  });
+  const all = once([...wanted, ...extra]);
+  const made = all.length === wanted.length ? first : await settled(outside, world, area, all);
+  return { ...made, broken: tried, added: all.length - wanted.length };
 }

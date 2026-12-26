@@ -10,7 +10,7 @@ import { Stopped } from '../core/report/fault.ts';
 import { flat, nearest } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import type { World } from '../steps/open-world.ts';
-import { openWorld } from '../steps/open-world.ts';
+import { TOP, openWorld } from '../steps/open-world.ts';
 import { readCode } from '../steps/read-code.ts';
 
 function sourcesAbove({ quotes, parents }: Sentence, world: World, path: readonly string[]): string[] {
@@ -50,7 +50,7 @@ async function explained(outside: Outside, one: Sentence, { world, code }: { wor
 }
 
 export async function explain(outside: Outside, asked: string): Promise<Answer> {
-  const world = openWorld(outside.files, '');
+  const world = openWorld(outside.files, TOP);
   const code = await readCode(outside, await outside.git.tracked(), '', world.settings);
   const sentence = world.graph.get(asked);
   if (sentence !== undefined) return { text: await explained(outside, sentence, { world, code }), exit: 0 };

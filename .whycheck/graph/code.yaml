@@ -1,37 +1,37 @@
 only what is approved:
   text: There is no code that an approved sentence does not justify.
   from:
-    - {source: "2026-12-26 Krzysztof, żadnego kodu bez wymagania", quote: "Nie może być absolutnie żadnego kodu którego nie da się uzasadnić wymaganiem, które nie było zatwierdzone."}
+    - {source: "2026-12-26 Krzysztof, no code without a requirement", quote: "There must be absolutely no code that cannot be justified by a requirement that was approved."}
 
 quality is a requirement:
   text: Speed, protection and the fix of a hard bug are sentences like any other. Without one they are not in the code.
   from:
-    - {source: "2026-12-26 Krzysztof, szybkość to też wymaganie", quote: "to ma być wymaganie bo jak nie to nie ma być tego w kodzie"}
+    - {source: "2026-12-26 Krzysztof, speed is a requirement", quote: "this has to be a requirement, because if it is not, it must not be in the code"}
 
 who approves:
   text: Anybody on the team may approve.
   from:
-    - {source: "2026-12-19 Krzysztof, wizja", quote: "To kto zatwierdza integrację (inkorporację) i jej jest dowolna osoba w zespole."}
+    - {source: "2026-12-19 Krzysztof, vision", quote: "Anybody on the team may approve the integration."}
 
 what counts as a yes:
   text: A sentence is approved when nothing in it is the agent's own, or when agreed names a source that holds a person's yes to what stands under chosen. A commit is no yes.
   from: [who approves, only what is approved]
   chosen: The whole sentence. Agents commit under a person's name, so a commit proves nothing.
   at: src/core/checks/consent.ts#withoutConsent
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 48ceef30}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 48ceef30}
 
 a yes is for this text:
   text: When the text or the chosen of a sentence changes, the yes given before no longer counts.
   from: [what counts as a yes]
   chosen: agreed carries a short hash of what was approved.
   at: src/core/checks/consent.ts#approvedHash
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 0a4de0eb}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0a4de0eb}
 
 a place:
   text: The place of a sentence is a file and a name in it, such as a function, a selector or an element. One file may hold the places of many sentences.
   from:
-    - {source: "2026-12-26 Krzysztof, miejsca i warstwy", quote: "trzeba wziąć pod uwagę że w jednym pliku może być wiele funkcji"}
-    - {source: "2026-12-25 Krzysztof, fragmenty kodu", quote: "Czy nawet fragmenty kodu"}
+    - {source: "2026-12-26 Krzysztof, places and layers", quote: "one has to consider that one file may hold many functions"}
+    - {source: "2026-12-25 Krzysztof, pieces of code", quote: "Or even pieces of code"}
   at: src/core/places/place.ts#parsePlace
 
 no place yet:
@@ -39,55 +39,55 @@ no place yet:
   from: [a place]
   chosen: The whole sentence.
   at: src/core/checks/places.ts#missingPlaces
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: a6c4bf83}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a6c4bf83}
 
 every name has a reason:
   text: In the files the graph answers for, every declared name is the place of a sentence or is used by a name that is. Any other name is a fault.
   from: [only what is approved, a place]
   chosen: A helper belongs to what uses it and needs no sentence.
   at: src/core/checks/places.ts#unaskedNames
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: af19b5fe}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: af19b5fe}
 
 the inside has a reason:
-  text: A model reads every changed place beside its sentences and names what the code does beyond them. Each finding is a fault until a sentence is written or the code goes.
+  text: A model reads every changed place beside its sentences and names what the code does beyond them. A finding that a stronger model confirms is a fault until a sentence is written or the code goes.
   from: [only what is approved, quality is a requirement]
-  chosen: Haiku reads, and a finding counts when a stronger model confirms it.
+  chosen: The whole sentence. The reader is Haiku unless the settings name another, and a stronger model confirms, because a finding that is none would stop the work for nothing.
   at: src/steps/read-insides.ts#readInsides
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 9de85544}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 14e24c36}
 
 no trace in the code:
   text: The code holds no ticket number and no name of a sentence.
   from:
-    - {source: "2026-12-13 Krzysztof, numery w kodzie", quote: "W kodzie nie powinny się też pojawiać numery ticektow."}
+    - {source: "2026-12-13 Krzysztof, numbers in the code", quote: "The code should not show ticket numbers either."}
   chosen: The name of a sentence too. A reviewer sees it, check does not look for it in the first version.
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 19f5d23c}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19f5d23c}
 
 old code is debt:
-  text: Code without a sentence that was there before the change is counted as debt and stops nothing, and so is a fragment of an older source that nobody has read. A name or a source that a change adds is not debt.
+  text: Code without a sentence that was there before the change is counted as debt and stops nothing, and so is a fragment of an older source that nobody has read. With --full every fault that the change did not bring is debt too, and all debt is listed. What a change adds or touches is never debt.
   from: [every name has a reason, only what is touched]
   chosen: The whole sentence. Otherwise no existing product could begin.
   at: src/core/checks/debt.ts#splitDebt
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 5d730265}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cf342613}
 
 a contract:
   text: An area whose places can be called has a contract that says their names, arguments and results. Builders who do not see each other's work share only the graph and the contract. examples makes those of all areas, or of the areas that are named.
   from: [weak models build]
   chosen: The whole sentence. Without it six agents never built parts that fit, and with it they did every time.
   at: src/core/graph/areas.ts#areasOf
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 0d95231d}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0d95231d}
 
 weak models build:
-  text: Examples come from three builds by Haiku that see only the graph. A stronger model names the calls, eight for a sentence and six sentences in one question, and the calls stay until their sentence changes. The result that at least two builds give is the example. A build in which no call gives a result is made again, twice at most.
+  text: Examples come from three builds that see only the graph, by Haiku unless the settings name another model. A stronger model names the calls, eight for a sentence and six sentences in one question, and the calls stay until their sentence changes. The result that at least two builds give is the example. A build in which no call gives a result is made again, twice at most.
   from:
-    - {source: "2026-12-26 Krzysztof, słabe modele budują", quote: "A jak jest jasne co jest do zrobienia to może nie trzeba używać mocnych modeli wgl poza projektowaniem."}
-    - {source: "2026-12-26 Krzysztof, cel", quote: "mogę odpalić jednego albo 50 agentów i efekt ma być identyczny"}
-  chosen: Three, and the majority. One build in six was broken in the trials, the majority never.
+    - {source: "2026-12-26 Krzysztof, weak models build", quote: "And when it is clear what has to be done, maybe strong models are not needed at all apart from design."}
+    - {source: "2026-12-26 Krzysztof, the goal", quote: "I can start one agent or 50, and the effect has to be identical"}
+  chosen: The whole sentence. One build in six was broken in the trials, the majority never. The calls come from a stronger model, because a weak one overlooks limits.
   at: src/steps/make-examples.ts#makeExamples
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 1414d9e0}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f7e08b36}
 
 builds that disagree:
-  text: A call on which no two builds agree is no example. It is shown, because its sentence can be read in two ways. A call on which one build differs from the other two is shown for the same reason.
+  text: A call on which no two builds agree is no example. It is kept as unsettled, stops check, and is shown, because its sentence can be read in two ways. A call on which one build differs from the other two is shown for the same reason.
   from: [weak models build]
   chosen: The whole sentence.
   at: src/steps/make-examples.ts#settle
-  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 55d8ad73}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b5697ba3}

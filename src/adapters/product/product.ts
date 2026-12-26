@@ -1,12 +1,13 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Call, Result } from '../../core/examples/example.ts';
 import { placeText } from '../../core/places/place.ts';
 import { runnerFor } from '../../core/settings/runner-for.ts';
 import type { Product } from '../../ports/product.ts';
+import type { Real } from '../disk/disk.ts';
 
 const LONGEST = 30_000;
 const RUNNER = fileURLToPath(new URL('../../runner/', import.meta.url));
@@ -18,17 +19,17 @@ interface Start {
   mark: string;
 }
 
-function startOf(command: string, root: string, top: string): Start {
+function startOf(command: string, tops: readonly string[]): Start {
   if (command !== 'node') return { command, args: [], shell: true, mark: '' };
   const mark = `whycheck ${randomUUID()} `;
-  return { command: process.execPath, args: ['--permission', `--allow-fs-read=${top}/*`, `--allow-fs-read=${RUNNER}*`, join(RUNNER, 'run-calls.ts'), root, mark], shell: false, mark };
+  return { command: process.execPath, args: ['--permission', ...tops.map((top) => `--allow-fs-read=${top}/*`), `--allow-fs-read=${RUNNER}*`, join(RUNNER, 'run-calls.ts'), mark], shell: false, mark };
 }
 
 function resultsIn(said: string, mark: string): Result[] {
   return said.split('\n').filter((line) => line.startsWith(mark) && line.length > mark.length).map((line) => JSON.parse(line.slice(mark.length)) as Result);
 }
 
-function runAll(start: Start, root: string, calls: readonly Call[]): Promise<(Result | null)[]> {
+function runAll(start: Start, root: string, calls: readonly { at: string; args: readonly unknown[] }[]): Promise<(Result | null)[]> {
   return new Promise((done) => {
     const child = spawn(start.command, start.args, { cwd: root, shell: start.shell, timeout: LONGEST, killSignal: 'SIGKILL', stdio: ['pipe', 'pipe', 'ignore'], env: { PATH: process.env.PATH } });
     let said = '';
@@ -40,20 +41,23 @@ function runAll(start: Start, root: string, calls: readonly Call[]): Promise<(Re
     });
     // A runner that ended early has said what it could, and the rest counts as not run.
     child.stdin.on('error', () => undefined);
-    child.stdin.end(calls.map((call) => `${JSON.stringify({ at: placeText(call.at), args: call.args })}\n`).join(''));
+    child.stdin.end(calls.map((call) => `${JSON.stringify(call)}\n`).join(''));
   });
 }
 
-export function openProduct(top: string): Product {
+export function openProduct(real: Real): Product {
+  const tops = (): string[] => [...new Set([real('.'), real('.whycheck')].filter((one) => existsSync(one)).map((one) => realpathSync(one)))];
   return {
     run: async (folder, calls, settings) => {
-      const real = realpathSync(top);
-      const root = join(real, folder);
+      const root = real(folder === '' ? '.' : folder);
       const results = new Array<Result | null>(calls.length).fill(null);
       const byRunner = Map.groupBy(calls.map((call, index) => ({ call, index })), ({ call }) => runnerFor(call.at.file, settings));
+      // The built-in runner gets whole paths, because Whycheck's own files may lie outside the product.
+      const whole = ({ at: { file, name } }: Call): string => placeText({ file: file.startsWith('.whycheck/') ? realpathSync(real(file)) : join(realpathSync(root), file), name });
       await Promise.all([...byRunner].map(async ([command, group]) => {
         if (command === null) return;
-        const said = await runAll(startOf(command, root, real), root, group.map(({ call }) => call));
+        const given = group.map(({ call }) => ({ at: command === 'node' ? whole(call) : placeText(call.at), args: call.args }));
+        const said = await runAll(startOf(command, tops()), root, given);
         group.forEach(({ index }, at) => (results[index] = said[at] ?? null));
       }));
       return results;

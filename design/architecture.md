@@ -23,21 +23,25 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
 | `script` | `scripts/`: what whoever works on Whycheck runs by hand. |
+| `learning-set` | `scripts/steps.jsonl`: labelled steps from which the weights of the decision model are learnt. |
+| `command-page` | [commands.md](commands.md): what the user meets. The command `docs` prints it. |
 | `law-document` | This page and the law, which name the same things. |
 
 ### Inside core
 
-`graph/` reads and links sentences. `checks/` has one file for each kind of fault. `places/` tells which names a sentence leads to. `prompts/` writes every question to a model and reads its answer. `verdicts/`, `settings/`, `report/`.
+`graph/` reads and links sentences. `checks/` has one file for each kind of fault. `places/` tells which names a sentence leads to. `prompts/` writes every question to a model and reads its answer. `sieve/` holds the questions to the decision model and the learnt weights, `screens/` compares two pictures. `verdicts/`, `settings/`, `report/`, `examples/`.
 
 ### The ports
 
 | Port | Real side |
 |---|---|
-| files | the disk below the root, and `--scope` (not built yet) |
+| files | the disk below the root; with `--scope` the folder of the graph lies elsewhere, and `realPaths` is the one place that knows |
 | git | the base, the changed files, a copy of the base in `.whycheck/.local/base/` |
 | models | the program `claude`, with no tools, no settings and no session |
 | product | the runner for JavaScript and TypeScript, else the command from `config.yaml` |
 | names | Runes |
+| sieve | the gateway of the decision model, at `WHYCHECK_MODEL_URL` |
+| screens | Chrome without a window |
 | clock | the date of a new source |
 
 A product's code runs in a process of its own with a limit of time, under Node's permission model: it reads the root, writes nothing and starts nothing. A command from `config.yaml` gets one JSON call on each line of its input, `{"at","args"}`, and prints one result on each line, `{"gives"}` or `{"throws"}`.
@@ -52,7 +56,7 @@ The graph stands first and is always written the same, so that the provider's ca
 |---|---|
 | `outside-through-adapters` | A module of Node or a package imported elsewhere is a second door to the outside, and a test of a command would then touch the real disk or pay for a model. `core` may import `yaml`, which only turns text into data. |
 | `inside-is-pure` | The same graph and code must give the same answer on every machine and at every hour, so `core`, `port`, `step` and `command` take the clock, chance and the environment as arguments. |
-| `models-are-settings` | The owner decided that a talk is never led by a model weaker than Sonnet. A model named in the middle of the code escapes that check, so names of models stand only in `core/settings/`. |
+| `models-are-settings` | The owner decided that a talk is never led by a model weaker than Sonnet. A model named in the middle of the code escapes that check, so names of models stand only in `core/settings/`, and in the learnt weights, which belong to one model. |
 | `catches-say-why` | A dropped failure of a model or of a run would read as a pass. |
 | `functions-stay-small` | A place is what a sentence leads to. A function of more than 60 lines, 15 paths, 3 levels or 4 parameters is the place of too many. |
 | `files-stay-small` | A file past 400 lines holds more than one job. |
@@ -67,4 +71,4 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 
 ## The plugin
 
-`npm run pack` makes `dist/plugin/`, which is what a harness installs: the hooks, the skill, the program with its packages in `program/`, and `bin/whycheck`, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. A step for CI (not built yet) runs the same program from a pinned copy of the plugin.
+`npm run pack` makes `dist/plugin/`, which is what a harness installs: the hooks, the skill, the program with its packages in `program/`, and `bin/whycheck`, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. CI runs the same program from a pinned copy of the plugin with `--no-models`: [ci.yml](ci.yml) is a workflow to copy.

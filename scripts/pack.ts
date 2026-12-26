@@ -15,6 +15,8 @@ function belongs(path: string): boolean {
 rmSync(OUT, { recursive: true, force: true });
 cpSync('plugin', OUT, { recursive: true });
 cpSync('src', join(OUT, 'program/src'), { recursive: true });
+mkdirSync(join(OUT, 'program/design'), { recursive: true });
+cpSync('design/commands.md', join(OUT, 'program/design/commands.md'));
 cpSync('package.json', join(OUT, 'program/package.json'));
 for (const name of PACKAGES) cpSync(join('node_modules', name), join(OUT, 'program/node_modules', name), { recursive: true, filter: belongs });
 mkdirSync(join(OUT, 'bin'), { recursive: true });

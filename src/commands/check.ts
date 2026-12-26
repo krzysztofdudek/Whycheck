@@ -1,58 +1,46 @@
-import { areasTouched, changedArea } from '../core/checks/areas-touched.ts';
 import { withoutConsent } from '../core/checks/consent.ts';
-import { splitDebt } from '../core/checks/debt.ts';
-import { brokenExamples, isFresh, staleExamples } from '../core/checks/examples.ts';
+import { areasTouched } from '../core/checks/areas-touched.ts';
+import { isOwn, splitDebt } from '../core/checks/debt.ts';
 import { unreadFragments, wrongCuts } from '../core/checks/fates.ts';
 import { missingPlaces, unaskedNames } from '../core/checks/places.ts';
 import { wrongQuotes } from '../core/checks/quotes.ts';
 import { withoutReason } from '../core/checks/reasons.ts';
 import { editedSources } from '../core/checks/sources.ts';
-import { differences, unaskedDifferences } from '../core/checks/unasked.ts';
-import type { Example } from '../core/examples/example.ts';
-import { callKey, resultText } from '../core/examples/example.ts';
 import type { Answer, Fault } from '../core/report/fault.ts';
 import { faultText } from '../core/report/fault.ts';
+import type { Judged } from '../core/verdicts/judged.ts';
+import { judged, together, unanswered } from '../core/verdicts/judged.ts';
+import type { Verdicts } from '../core/verdicts/verdicts.ts';
+import { readVerdicts, verdictsText } from '../core/verdicts/verdicts.ts';
 import type { Outside } from '../ports/outside.ts';
+import { askAssistant } from '../steps/ask-assistant.ts';
+import { checkScreens } from '../steps/check-screens.ts';
+import { readFaithful } from '../steps/faithful.ts';
 import type { Change } from '../steps/find-change.ts';
 import { findChange } from '../steps/find-change.ts';
-import type { Insides } from '../steps/read-insides.ts';
-import { readInsides, unanswered } from '../steps/read-insides.ts';
+import { readChanges, readKept } from '../steps/read-changes.ts';
+import { readInsides } from '../steps/read-insides.ts';
+import { readBackground, readCovers, readWhole } from '../steps/read-whole.ts';
+import { runExamples } from '../steps/run-examples.ts';
 
 export interface CheckOptions {
   base: string | null;
   full: boolean;
+  // Only the sentences, before any code is written for them.
+  graph: boolean;
 }
+
+const VERDICTS = '.whycheck/verdicts';
+const FAILED = '.whycheck/.local/failed.json';
+const MOST_SHOWN = 5;
 
 function graphFaults({ before, now, touched, full }: Change): Fault[] {
   const sentences = [...now.graph.values()].filter(({ name }) => touched.has(name));
   const fresh = [...now.sources.values()].filter(({ name }) => full || !before.sources.has(name));
   const unread = fresh.flatMap((source) => unreadFragments(source, [...now.graph.values()], now.cuts));
   const old = [...before.sources.values()].flatMap((source) => unreadFragments(source, [...now.graph.values()], now.cuts));
-  return [
-    ...editedSources(before.sources, now.sources),
-    ...wrongQuotes(sentences, now.sources),
-    ...wrongCuts(now.cuts, now.sources),
-    ...splitDebt(unread, old).fresh,
-    ...withoutReason(sentences, now.graph),
-    ...withoutConsent(sentences),
-  ];
+  return [...editedSources(before.sources, now.sources), ...wrongQuotes(sentences, now.sources), ...wrongCuts(now.cuts, now.sources), ...splitDebt(unread, old).fresh, ...withoutReason(sentences, now.graph)];
 }
-
-async function exampleFaults({ product }: Outside, change: Change): Promise<{ faults: Fault[]; ran: number }> {
-  const { before, now, copy, touched, files, codeNow, full } = change;
-  const areas = full ? now.areas : areasTouched(now.areas, before.areas, { touched, files, code: codeNow });
-  const examples = now.examples.filter((one) => areas.some(({ name }) => name === one.area) && isFresh(one, areas));
-  const results = await product.run('', examples, now.settings);
-  const known = new Map(before.examples.map((one) => [callKey(one), resultText(one.result)]));
-  const suspect = (one: Example): boolean => known.get(callKey(one)) !== resultText(one.result) && !areas.some((area) => area.name === one.area && changedArea(area, before.areas));
-  const doubted = examples.filter(suspect);
-  const was = copy === null ? doubted.map(() => null) : await product.run(copy, doubted, now.settings);
-  const moved = differences(doubted, was, doubted.map((one) => results[examples.indexOf(one)] ?? null));
-  const broken = brokenExamples(examples.map((example, index) => ({ example, result: results[index] ?? null })));
-  return { faults: [...staleExamples(areas, now.examples), ...broken, ...unaskedDifferences(moved, new Set())], ran: examples.length };
-}
-
-const MOST_SHOWN = 5;
 
 function shownFaults(faults: readonly Fault[]): string {
   return [...Map.groupBy(faults, ({ kind, where }) => `${kind}\n${where}`).values()].map((group) => {
@@ -61,21 +49,53 @@ function shownFaults(faults: readonly Fault[]): string {
   }).join('\n');
 }
 
-export async function check(outside: Outside, { base, full }: CheckOptions): Promise<Answer> {
-  const change = await findChange(outside, base, full);
-  const { before, now, codeBefore, codeNow, touched } = change;
+async function codeFaults(outside: Outside, change: Change): Promise<{ faults: Fault[]; silent: string[]; counts: string[]; debt: Fault[] }> {
+  const { before, now, codeBefore, codeNow } = change;
   const { gone, toBuild } = missingPlaces(now.graph, codeBefore, codeNow);
   const names = splitDebt(unaskedNames(now.graph, codeNow.names), unaskedNames(before.graph, codeBefore.names));
-  const examples = await exampleFaults(outside, change);
-  const faults = [...graphFaults(change), ...gone, ...names.fresh, ...examples.faults];
-  // Reading costs money, so it waits until a program finds nothing more.
-  const nothing: Insides = { faults: [], read: 0, silent: [] };
-  const insides = faults.length === 0 ? await readInsides(outside, change) : nothing;
-  const all = [...faults, ...insides.faults];
-  const silent = unanswered(insides.silent);
-  const word = all.length > 0 ? `FAIL   ${all.length} faults;` : silent.length > 0 ? 'STOPPED  ' : 'PASS  ';
-  const counts = [`${touched.size} sentences`, `${examples.ran} examples`, faults.length === 0 ? `${insides.read} files read` : 'insides read once these are mended'];
-  const rest = [toBuild.length > 0 ? `to be built ${toBuild.length}` : '', names.debt.length > 0 ? `debt ${names.debt.length} names` : ''].filter((one) => one !== '');
-  const shown = shownFaults([...all, ...silent]);
-  return { text: `${shown}${shown === '' ? '' : '\n'}whycheck: ${word} ${[counts.join(', '), ...rest].join('; ')}\n`, exit: all.length > 0 ? 1 : silent.length > 0 ? 2 : 0 };
+  const [ran, screens] = await Promise.all([runExamples(outside, change), checkScreens(outside, change)]);
+  const counts = [`${ran.examples} examples`, ran.stories > 0 ? `${ran.stories} stories` : '', ran.worlds > 0 ? `${ran.worlds} odd situations` : '', screens.drawn > 0 ? `${screens.drawn} screens` : '', toBuild.length > 0 ? `to be built ${toBuild.length}` : '', names.debt.length > 0 ? `debt ${names.debt.length} names` : ''];
+  return { faults: [...gone, ...names.fresh, ...ran.faults, ...screens.faults], silent: screens.silent, counts: counts.filter((one) => one !== ''), debt: names.debt };
+}
+
+type Reader = (outside: Outside, change: Change, verdicts: Verdicts) => Promise<Judged>;
+const OF_GRAPH: readonly Reader[] = [readFaithful, readWhole, readCovers, readBackground];
+const OF_CODE: readonly Reader[] = [readInsides, readChanges, readKept, askAssistant];
+
+async function read(outside: Outside, change: Change, readers: readonly Reader[]): Promise<Judged> {
+  const verdicts = readVerdicts(outside.files.read(VERDICTS), outside.files.read(FAILED));
+  const all = together(await Promise.all(readers.map((one) => one(outside, change, verdicts))));
+  if (all.passed.length > 0) outside.files.write(VERDICTS, verdictsText([...verdicts.passed, ...all.passed]));
+  if (all.failed.length > 0) outside.files.write(FAILED, JSON.stringify([...verdicts.failed, ...all.failed]));
+  return all;
+}
+
+// With --full everything is looked at, and what the change did not bring is debt: it is shown, and stops nothing.
+function sorted(change: Change, faults: readonly Fault[], debt: readonly Fault[]): { faults: Fault[]; debt: Fault[] } {
+  const { full, own, before, now, codeNow, copy } = change;
+  if (!full || copy === null) return { faults: [...faults], debt: [] };
+  const areas = new Set(areasTouched(now.areas, before.areas, { ...own, code: codeNow }).map(({ name }) => name));
+  const sources = new Set([...now.sources.keys()].filter((name) => !before.sources.has(name)));
+  const mine = (one: Fault): boolean => one.kind === 'edited' || one.kind === 'gone' || isOwn(one, { ...own, areas, sources });
+  return { faults: faults.filter(mine), debt: [...faults.filter((one) => !mine(one)), ...debt] };
+}
+
+// A program looks first. The models read the sentences once a program finds nothing wrong with them, and the code once nothing else is wrong, because reading costs money and what is mended is read anew.
+export async function check(outside: Outside, { base, full, graph }: CheckOptions): Promise<Answer> {
+  const change = await findChange(outside, base, full);
+  const written = graphFaults(change);
+  const consent = withoutConsent([...change.now.graph.values()].filter(({ name }) => change.touched.has(name)));
+  const said = sorted(change, written, []).faults.length === 0 ? await read(outside, change, OF_GRAPH) : judged({});
+  const code = graph ? { faults: [], silent: [], counts: [], debt: [] } : await codeFaults(outside, change);
+  const first = sorted(change, [...written, ...said.faults, ...consent, ...code.faults], code.debt);
+  const last = graph || first.faults.length > 0 ? judged({}) : await read(outside, change, OF_CODE);
+  const second = sorted(change, last.faults, []);
+  const [faults, debt] = [[...first.faults, ...second.faults], [...first.debt, ...second.debt]];
+  const silent = unanswered([...said.silent, ...code.silent, ...last.silent]);
+  const word = faults.length > 0 ? `FAIL   ${faults.length} faults;` : silent.length > 0 ? 'STOPPED  ' : 'PASS  ';
+  const wait = !graph && first.faults.length > 0 ? ['the code is read once these are mended'] : [];
+  const notes = said.notes.map((one) => `think over  ${one}\n`).join('');
+  const old = debt.length === 0 ? '' : `debt, not from this change: ${debt.length}\n\n${shownFaults(debt)}`;
+  const shown = [old, shownFaults([...faults, ...silent]), notes].filter((one) => one !== '').join('\n');
+  return { text: `${shown}${shown === '' ? '' : '\n'}whycheck: ${word} ${[`${change.touched.size} sentences`, ...code.counts, ...wait].join(', ')}\n`, exit: faults.length > 0 ? 1 : silent.length > 0 ? 2 : 0 };
 }

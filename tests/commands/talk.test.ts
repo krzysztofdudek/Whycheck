@@ -15,6 +15,7 @@ const READING = JSON.stringify({ already: [], changes: [{ sentence: 'price', are
 function talker({ prompt, model }: Question): string {
   if (prompt.includes('one word, yes or no')) return /\nThanks!\n/.test(prompt) ? 'no' : 'yes';
   if (prompt.includes('Hold these words')) { assert.match(model, /sonnet/); return READING; }
+  if (prompt.includes('one small edit')) return '[]';
   if (prompt.includes('give 8 calls')) return '[{"of":"price","name":"fee","args":[1]},{"of":"price","name":"fee","args":[2]},{"of":"price","name":"nothing","args":[2]}]';
   return '```js\nexport function fee() {}\n```';
 }
@@ -80,6 +81,9 @@ test('a call on which no two builds agree is no example', async () => {
   const { text, exit } = await examples(world, []);
   assert.equal(exit, 1);
   assert.match(text, /no example\n +price +fee\(2\)/);
+  const again = await examples(world, []);
+  assert.equal(again.exit, 1);
+  assert.match(again.text, /parking +fresh\nno example/);
 });
 
 test('agree keeps the words once and approves', async () => {
