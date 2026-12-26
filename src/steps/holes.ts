@@ -29,13 +29,14 @@ export async function findHoles(outside: Outside, { models: { talk } }: Settings
   if (right === null) return null;
   const asked = await Promise.all(ANGLES.map(async (angle) => editsIn(await outside.models.ask({ model: talk, effort: 'medium', system: 'You are a malicious genie who keeps to the letter.', prompt: geniePrompt(area, right, angle) }))));
   if (asked.includes(null)) return null;
-  const ran = await Promise.all(asked.flatMap((one) => one ?? []).map(async (edit) => {
+  const edits = asked.flatMap((one) => one ?? []);
+  const ran = await Promise.all(edits.map(async (edit) => {
     const twisted = edited(right, edit);
-    if (twisted === null) return [];
+    if (twisted === null) return null;
     const [[one], [two]] = await Promise.all([runOwn(outside, right, [edit]), runOwn(outside, twisted, [edit])]);
     return other(edit, [one, two]);
   }));
-  if (ran.length > 0 && ran.every((one) => one === null)) return null;
+  if (ran.every((one) => one === null)) return null;
   const real = ran.flatMap((one) => one ?? []);
   if (real.length === 0) return [];
   const said = jsonIn((await outside.models.ask({ model: talk, effort: 'medium', system: 'You judge what a set of rules decides.', prompt: settledPrompt(area, real) })) ?? '', '[');

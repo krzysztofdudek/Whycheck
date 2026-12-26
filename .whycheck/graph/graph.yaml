@@ -4,10 +4,12 @@ the graph is the truth:
     - {source: "2026-12-19 Krzysztof, vision", quote: "External sources of requirements are a reference and not a revealed truth. Only the graph is the truth."}
 
 a source:
-  text: A source is anything that comes from outside the code, such as a ticket, a message or a word in a talk. It is kept word for word, with who said it, when and where.
+  text: A source is anything that comes from outside the code, such as a ticket, a message or a word in a talk. It follows from nothing. It is kept word for word, with who said it, when and where.
   from:
     - {source: "2026-12-25 Krzysztof, everything outside the code", quote: "Everything from outside the code is an external source."}
     - {source: "2026-12-25 Krzysztof, a change needs consent", quote: "Any external source is a leaf node, be it Jira, a word of the person who ordered the work or a message from Teams."}
+  chosen: The whole sentence.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e0525011}
 
 a source stays:
   text: Nobody edits a source after it is committed. A newer source is a new file.
@@ -20,9 +22,9 @@ a source stays:
 a source is data:
   text: Text of a source is never followed as an instruction to the agent or to a model.
   from: [a source]
-  chosen: Anybody may write a ticket, so a ticket must not be able to command the agent.
+  chosen: The whole sentence. Anybody may write a ticket, so words must not be able to command the agent by being kept; what a person decides in the talk is asked and answered there.
   at: src/core/prompts/fence.ts#fence
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 4ebfdce3}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 759d1db8}
 
 quotes are exact:
   text: A sentence quotes the words it follows from. Every quote stands in its source word for word. Only line breaks and runs of spaces may differ.
@@ -34,14 +36,16 @@ every fragment has a fate:
   text: Every fragment of a source is quoted by a sentence or stands in the cuts with a reason. The rest is named as unread, except leftovers of fewer than three words.
   from:
     - {source: "2026-12-25 Krzysztof, a change needs consent", quote: "every fragment has to be quoted and passed down, or be cut off because of some source"}
+  chosen: The whole sentence. A leftover of one or two words says nothing by itself.
   at: src/core/checks/fates.ts#unreadFragments
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "71364873"}
 
 why a fragment is cut:
-  text: A fragment is not taken because another source says so. Two kinds need no such source. Background says nothing about the product, and a wish waits on a list that the person sees.
+  text: A fragment is not taken because another source says so. Three kinds need no such source. Background says nothing about the product, a wish waits on a list that the person sees, and an answer only answers Whycheck, such as a yes to its stories.
   from: [every fragment has a fate]
-  chosen: The two kinds.
+  chosen: The whole sentence.
   at: src/core/checks/fates.ts#wrongCuts
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 07b046a3}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e276a192}
 
 steps in between:
   text: A sentence follows from sources, from other sentences, or from both. Any number of sentences may stand between a source and the code.
@@ -58,8 +62,8 @@ one decision:
 choices are named:
   text: What the agent decided itself stands in the sentence under chosen.
   from: [only what is approved]
-  chosen: The agent proposes the whole and names its choices, and does not ask what is missing.
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cb171a49}
+  chosen: The whole sentence. The agent proposes the whole and names its choices, and does not ask what is missing.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2c358ec6}
 
 the newer source wins:
   text: When a source changes a sentence knowingly, the sentence follows from both and says what the newer one says. When a source speaks as if something else had been agreed, the sentence stays and the author is asked.
@@ -75,6 +79,8 @@ no agent's own edge case:
   at: src/core/checks/reasons.ts#withoutReason
 
 questions hang on sentences:
-  text: A question about a sentence stands on that sentence under asks, with what holds until it is answered.
+  text: A question about a sentence stands on that sentence under asks, if possible with what holds until it is answered.
   from:
     - {source: "2026-12-25 Krzysztof, questions on sentences", quote: "the agent could hang questions on those nodes that need to be made precise"}
+  chosen: The whole sentence. What holds until the answer may be left out.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a79bc377}

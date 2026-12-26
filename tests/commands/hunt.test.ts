@@ -43,10 +43,17 @@ test('a story nobody objected to stays and guards', async () => {
   const answer = ({ prompt }: Question): string => (prompt.includes('Give 14 calls') ? '[{"of":"price","name":"fee","args":[1]},{"of":"price","name":"fee","args":[2]}]' : prompt.includes('Tell each') ? '["Ania stays an hour and pays 6 zł.","Two hours cost 12 zł."]' : quiet({ prompt } as Question));
   const world = outside({ now: ready(), functions, answer });
   assert.match((await stories(world, 'parking')).text, /1\. Ania stays an hour and pays 6 zł\.\n2\. Two hours/);
-  assert.match((await accept(world, { area: 'parking', who: 'Ania', words: 'The second is wrong.', except: [2] })).text, /accepted +1 of 2/);
+  const set = /accept (parking-\w+)/.exec((await stories(world, 'parking')).text)?.[1] ?? '';
+  await assert.rejects(accept(world, { set: 'parking-0', who: 'Ania', words: 'Yes.', except: [] }), /another set of stories waits/);
+  assert.match((await accept(world, { set, who: 'Ania', words: 'The second is wrong.', except: [2] })).text, /accepted +1 of 2/);
   assert.equal(world.tree['.whycheck/stories/parking.jsonl']?.split('\n').length, 2);
   functions['src/fee.js#fee'] = () => 5;
   assert.match((await check(world, all)).text, /story +price\n +why: +somebody accepted "Ania stays an hour and pays 6 zł\.", and now fee\(1\) gives 5/);
+  functions['build#fee'] = () => 5;
+  const again = (await stories(world, 'parking')).text;
+  await accept(world, { set: /accept (parking-\w+)/.exec(again)?.[1] ?? '', who: 'Ania', words: 'So be it.', except: [] });
+  assert.equal(world.tree['.whycheck/stories/parking.jsonl']?.split('\n').filter((line) => line.includes('"args":[1]')).length, 1);
+  assert.doesNotMatch((await check(world, all)).text, /story +price/);
 });
 
 test('a call that a reader names is told when it really changed and no build agrees with it', async () => {

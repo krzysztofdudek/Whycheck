@@ -42,12 +42,12 @@ examples are fresh:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e91f4c67}
 
 nobody asked:
-  text: When a call gives another result than at the base and no sentence behind it changed, that is a fault, unless the new result is what the graph says, because then the change mends the code. A place where a language model answers is left out, because the same call never gives the same words there.
+  text: When a call gives another result than at the base and no sentence of its area or above it changed, that is a fault, unless the new result is what the graph says, because then the change mends the code. A place where a language model answers is left out, because the same call never gives the same words there.
   from:
     - {source: "2026-12-25 Krzysztof, a change needs consent", quote: "A change of behaviour needs the acceptance of the person who ordered the work."}
-  chosen: That mending what breaks the graph needs no new yes, because the graph has one already, and that a place where a language model answers is left out here and judged in another way.
+  chosen: The whole sentence. Mending what breaks the graph needs no new yes, because the graph has one. Sentences of one area work together, so any of them may be behind a new result, and diff shows it to the person.
   at: src/core/checks/unasked.ts#unaskedDifferences
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f903b0b5}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a1c14a2d}
 
 checked once:
   text: What a model has judged and nobody touched is not asked again. The verdict is committed, one line for each pass. What failed is remembered on the machine, so that a finding stays until something is changed.
@@ -73,14 +73,16 @@ explain:
   text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences. It says the state of each sentence and how many examples each place has.
   from:
     - {source: "2026-12-25 Krzysztof, from a source to the code", quote: "So that every piece of code can be justified, and the other way round"}
+  chosen: The whole sentence.
   at: src/commands/explain.ts#explain
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b875d6f0}
 
 diff:
   text: The command diff runs every known call at the base and now, and shows those that give another result, each with the changed sentence behind it, or with the changed sentences near it, in the same area. Without one it says that the change mends the code, when the new result is what the graph says, or else that nobody asked. A place where a language model answers has no known calls.
   from: [nobody asked, effects are told]
-  chosen: A command of its own, so that the agent can show a change before it is saved.
+  chosen: The whole sentence. It is a command of its own, so that the agent can show a change before it is saved.
   at: src/commands/diff.ts#diff
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 9630054f}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a2ff9d70}
 
 examples:
   text: The command examples makes the examples of every area with a contract that has none or whose examples are not fresh. It exits with 1 when a call was left without an example, also from an earlier run, so that the sentence is made exact, and says so when no area has a contract.
@@ -92,9 +94,9 @@ examples:
 agree:
   text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. The source gets the date of the day, and the same words of the same person are kept once. A sentence with nothing under chosen is refused.
   from: [what counts as a yes, a yes is for this text]
-  chosen: A command, so that the hash is written by a program.
+  chosen: The whole sentence. It is a command, so that the hash is written by a program.
   at: src/commands/agree.ts#agree
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: c82c7682}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "4e371583"}
 
 prime:
   text: At the start of a session the agent is told how to work with the graph and in what order, how to answer a person, and how many sentences, areas with a contract, questions and choices without a yes there are.
@@ -119,12 +121,12 @@ a question to a model:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f8f4b1be}
 
 any language:
-  text: The graph and the commands know no programming language. What runs an example of a file is set in config.yaml, and JavaScript and TypeScript run without a setting.
+  text: The graph and what the commands do with it know no programming language; only the reading of names does. What runs an example of a file is set in config.yaml, and JavaScript and TypeScript run without a setting.
   from:
     - {source: "2026-12-25 Krzysztof, no particular language", quote: "But do not assume any particular language. It is to be a universal skill."}
   chosen: The setting, and that JavaScript and TypeScript come first.
   at: src/core/settings/runner-for.ts#runnerFor
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 6d01ef11}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: eb3292bd}
 
 short output:
   text: An agent reads the output, so long texts in it are cut and end with "…", long lists are cut and say how many are left, and columns are lined up to 44 letters. check shows five faults of a kind at one sentence, diff 14 calls, examples six of each kind. diff --all shows all calls.
@@ -169,21 +171,21 @@ the root:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5b1b7e1e}
 
 a model only answers:
-  text: A model that is asked gets the question and what the program claude adds by itself, nothing of the product beyond it, and works with low or medium effort. It has no tools, no settings of the person, no session, and it is told to answer with what was asked and nothing else.
+  text: A model that is asked gets the question, one line that says what its part is, and what the program claude adds by itself, nothing of the product beyond it, and works with low or medium effort. It has no tools, no settings of the person, no session, and it is told to answer with what was asked and nothing else.
   from: [a source is data]
   chosen: The whole sentence.
   at: src/adapters/models/claude.ts#once
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: aa7faccb}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: de9cee09}
 
 names are read:
-  text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, in other languages by the name alone. In a stylesheet a name is a selector, in HTML an id. The grammar of a language is loaded once in a run.
+  text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, also through files that hand a name on and through an alias that begins with @/, ~/, #/ or a dollar sign, which leads to the file whose path ends the same, in the highest folder that holds both, and a module loaded in the middle of the code counts as used whole. In other languages it goes by the name alone, among the files of that language. In a stylesheet a name is a selector, in HTML an id. The grammar of a language is loaded once in a run.
   from:
     - {source: "2026-12-26 Krzysztof, places and layers", quote: "one would probably have to use Runes"}
     - {source: "2026-12-26 Krzysztof, looks", quote: "It reads HTML and CSS."}
     - every name has a reason
-  chosen: How far a use is followed.
+  chosen: The whole sentence, beyond Runes, HTML and CSS.
   at: [src/adapters/names/names.ts#openNames, src/core/places/reached.ts#usesBetween]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 36c61494}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "56236422"}
 
 read last:
   text: Models read the sentences only when a program found nothing wrong with them, a missing yes aside, and the code only when nothing else is wrong, because reading costs money and what is mended is read anew.
@@ -191,3 +193,10 @@ read last:
   chosen: The whole sentence.
   at: src/commands/check.ts#check
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 145809aa}
+
+overrule:
+  text: A person can say that a finding of a model is none. The command overrule keeps their words as a source and sets the finding aside, until what the model read changes.
+  from: [the inside has a reason, checked once]
+  chosen: The whole sentence. A model can be wrong, and without this a wrong finding would stop the work for ever.
+  at: src/commands/overrule.ts#overrule
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: c2d5151a}

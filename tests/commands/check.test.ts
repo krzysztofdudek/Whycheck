@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { check } from '../../src/commands/check.ts';
+import { overrule } from '../../src/commands/overrule.ts';
 import { areasOf } from '../../src/core/graph/areas.ts';
 import { readGraph } from '../../src/core/graph/read-graph.ts';
 import type { Question } from '../../src/ports/models.ts';
@@ -85,12 +86,21 @@ test('something inside a place is a fault when a stronger model confirms it', as
   const yes = await look({ now: carPark(), answer: answer('Yes.') });
   assert.match(yes.text, /unasked +src\/fee\.js:2\n +why: +keeps results in a cache; no sentence asks for it/);
   assert.equal((await look({ now: carPark(), answer: answer('No') })).exit, 0);
+  const world = outside({ now: carPark(), answer: answer('Yes.') });
+  await check(world, { base: null, full: false, graph: false });
+  const before = world.asked.length;
+  assert.equal((await check(world, { base: null, full: false, graph: false })).exit, 1);
+  assert.equal(world.asked.length, before);
+  await overrule(world, { where: 'src/fee.js:2', who: 'Ania', words: 'That is no cache.' });
+  const after = await check(world, { base: null, full: false, graph: false });
+  assert.equal(after.exit, 0, after.text);
+  await assert.rejects(overrule(world, { where: 'src/fee.js:2', who: 'Ania', words: 'x' }), /no model has a finding there/);
 });
 
 test('without an answer of the model nothing passes', async () => {
   const { text, exit } = await look({ now: carPark() });
   assert.equal(exit, 2);
-  assert.match(text, /not read +src\/fee\.js/);
+  assert.match(text, /not read +price/);
 });
 
 test('with --full old differences are listed as debt, and only the change stops', async () => {
@@ -101,4 +111,14 @@ test('with --full old differences are listed as debt, and only the change stops'
   const { text, exit } = await look({ now: { ...old, 'src/new.js': 'export const fresh = 1;\n' }, before: old, answer: nothing }, true);
   assert.equal(exit, 1);
   assert.match(text, /debt, not from this change: 2[\s\S]*unasked +src\/new\.js#fresh[\s\S]*FAIL +1 faults/);
+});
+
+test('in an old file only what the change adds is read as unasked', async () => {
+  const old = carPark();
+  const now = { ...old, 'src/fee.js': `${old['src/fee.js']}// a note\n` };
+  const answer = (line: string) => (question: Question): string => (question.prompt.includes('Another reader answered') ? 'Yes.' : question.prompt.includes('No code may do anything') ? JSON.stringify([{ what: 'something', line }]) : nothing(question));
+  assert.doesNotMatch((await look({ now, before: old, answer: answer('return hours * 6;') })).text, /fee\.js:2/);
+  const moved = { ...now, '.whycheck/graph/parking.yaml': GRAPH.replace('6.00', '7.00') };
+  assert.match((await look({ now: moved, before: old, answer: answer('return hours * 6;') })).text, /unasked +src\/fee\.js:2/);
+  assert.match((await look({ now: { ...now, 'src/fee.js': 'export function fee(hours) {\n  const memo = new Map();\n  return hours * 6;\n}\n' }, before: old, answer: answer('const memo = new Map();') })).text, /unasked +src\/fee\.js:2/);
 });

@@ -1,15 +1,19 @@
 only what is approved:
-  text: There is no code that an approved sentence does not justify.
+  text: There is no code that an approved sentence does not justify. A change may neither bring such code nor leave code behind whose sentence it takes away. Only what was already there before the change is debt, shown until it is justified or gone.
   from:
     - {source: "2026-12-26 Krzysztof, no code without a requirement", quote: "There must be absolutely no code that cannot be justified by a requirement that was approved."}
+  chosen: That what was there before the change is debt. Otherwise no existing product could begin, and code that came in past check is seen as debt by the next one.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b87c971f}
 
 quality is a requirement:
-  text: Speed, protection and the fix of a hard bug are sentences like any other. Without one they are not in the code.
+  text: Speed, protection and the fix of a hard bug are sentences like any other. Without one no change brings them into the code.
   from:
     - {source: "2026-12-26 Krzysztof, speed is a requirement", quote: "this has to be a requirement, because if it is not, it must not be in the code"}
+  chosen: That it holds for what a change brings, and that older code is debt.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b918982a}
 
 who approves:
-  text: Anybody on the team may approve.
+  text: Anybody on the team may approve what goes into the graph.
   from:
     - {source: "2026-12-19 Krzysztof, vision", quote: "Anybody on the team may approve the integration."}
 
@@ -23,9 +27,9 @@ what counts as a yes:
 a yes is for this text:
   text: When the text or the chosen of a sentence changes, the yes given before no longer counts.
   from: [what counts as a yes]
-  chosen: agreed carries a short hash of what was approved.
+  chosen: The whole sentence. A yes was given to a text the person saw.
   at: src/core/checks/consent.ts#approvedHash
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0a4de0eb}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: fa048798}
 
 a place:
   text: The place of a sentence is a file and a name in it, such as a function, a selector or an element. One file may hold the places of many sentences.
@@ -42,18 +46,18 @@ no place yet:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a6c4bf83}
 
 every name has a reason:
-  text: In the files the graph answers for, every declared name is the place of a sentence or is used by a name that is. Any other name is a fault.
+  text: In the files the graph answers for, every declared name is the place of a sentence or is used by a name that is. Any other name is a fault, or debt when it was there before the change and had no sentence then either.
   from: [only what is approved, a place]
-  chosen: A helper belongs to what uses it and needs no sentence.
+  chosen: The whole sentence. A helper belongs to what uses it, files outside covers are named by a person, and the yes is checked apart.
   at: src/core/checks/places.ts#unaskedNames
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: af19b5fe}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 77527c92}
 
 the inside has a reason:
-  text: A model reads every changed place beside its sentences and names what the code does beyond them. A finding that a stronger model confirms is a fault until a sentence is written or the code goes.
+  text: A model reads every changed place beside its sentences and names what the code does beyond them. A finding that a stronger model confirms is a fault until a sentence is written or the code goes, unless it lies in a line that stood there before the change while the sentences behind the file stayed the same, which is debt.
   from: [only what is approved, quality is a requirement]
   chosen: The whole sentence. The reader is Haiku unless the settings name another, and a stronger model confirms, because a finding that is none would stop the work for nothing.
   at: src/steps/read-insides.ts#readInsides
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 14e24c36}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ad958fb7}
 
 no trace in the code:
   text: The code holds no ticket number and no name of a sentence.
@@ -63,11 +67,11 @@ no trace in the code:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19f5d23c}
 
 old code is debt:
-  text: Code without a sentence that was there before the change is counted as debt and stops nothing, and so is a fragment of an older source that nobody has read. With --full every fault that the change did not bring is debt too, and all debt is listed. What a change adds or touches is never debt.
+  text: Code without a sentence that was there before the change is counted as debt and stops nothing, and so is a fragment of an older source that nobody has read. With --full every fault that the change did not bring is debt too, and debt is listed as every fault is, with long lists cut. An old name, and a line that stood in an old file, stay debt also when the change edits the code around them, but not when it takes away or changes the sentence behind them. What a change adds is never debt.
   from: [every name has a reason, only what is touched]
   chosen: The whole sentence. Otherwise no existing product could begin.
   at: src/core/checks/debt.ts#splitDebt
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cf342613}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 62b10cc3}
 
 a contract:
   text: An area whose places can be called has a contract that says their names, arguments and results. Builders who do not see each other's work share only the graph and the contract. examples makes those of all areas, or of the areas that are named.

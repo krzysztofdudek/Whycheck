@@ -4,14 +4,18 @@ export function matches(path: string, patterns: readonly string[]): boolean {
 }
 
 function expression(pattern: string): RegExp {
+  return new RegExp(`^${source(pattern)}$`);
+}
+
+function source(pattern: string): string {
   const parts = pattern.split(/(\*\*\/|\*\*|\*|\{[^}]*\})/).map((part) => {
     if (part === '**/') return '(?:.*/)?';
     if (part === '**') return '.*';
     if (part === '*') return '[^/]*';
-    if (part.startsWith('{')) return `(?:${part.slice(1, -1).split(',').map(literal).join('|')})`;
+    if (part.startsWith('{')) return `(?:${part.slice(1, -1).split(',').map(source).join('|')})`;
     return literal(part);
   });
-  return new RegExp(`^${parts.join('')}$`);
+  return parts.join('');
 }
 
 function literal(text: string): string {

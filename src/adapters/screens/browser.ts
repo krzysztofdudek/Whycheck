@@ -25,7 +25,7 @@ export function openScreens(real: (path: string) => string, own: string | undefi
       const address = /^[a-z]+:\/\//.test(page) ? page : pathToFileURL(real(page)).href;
       try {
         await new Promise<void>((done) => {
-          const child = spawn(program, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--virtual-time-budget=5000', `--user-data-dir=${join(folder, 'profile')}`, `--window-size=${width},${height}`, `--screenshot=${file}`, address], { stdio: 'ignore', timeout: LONGEST, killSignal: 'SIGKILL' });
+          const child = spawn(program, ['--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--virtual-time-budget=5000', `--user-data-dir=${join(folder, 'profile')}`, `--window-size=${width},${height}`, `--screenshot=${file}`, address], { stdio: 'ignore', timeout: LONGEST, killSignal: 'SIGKILL' });
           child.on('error', () => done());
           child.on('close', () => done());
         });

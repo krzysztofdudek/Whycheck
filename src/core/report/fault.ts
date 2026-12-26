@@ -3,6 +3,8 @@ export interface Fault {
   where: string;
   why: string;
   next: string;
+  // Set when what it names stood there before the change.
+  old?: true;
 }
 
 export class Stopped extends Error {

@@ -11,7 +11,7 @@ import { faultText } from '../core/report/fault.ts';
 import type { Judged } from '../core/verdicts/judged.ts';
 import { judged, together, unanswered } from '../core/verdicts/judged.ts';
 import type { Verdicts } from '../core/verdicts/verdicts.ts';
-import { readVerdicts, verdictsText } from '../core/verdicts/verdicts.ts';
+import { FAILED, VERDICTS, readVerdicts, verdictsText } from '../core/verdicts/verdicts.ts';
 import type { Outside } from '../ports/outside.ts';
 import { askAssistant } from '../steps/ask-assistant.ts';
 import { checkScreens } from '../steps/check-screens.ts';
@@ -30,8 +30,6 @@ export interface CheckOptions {
   graph: boolean;
 }
 
-const VERDICTS = '.whycheck/verdicts';
-const FAILED = '.whycheck/.local/failed.json';
 const MOST_SHOWN = 5;
 
 function graphFaults({ before, now, touched, full }: Change): Fault[] {
@@ -76,7 +74,7 @@ function sorted(change: Change, faults: readonly Fault[], debt: readonly Fault[]
   if (!full || copy === null) return { faults: [...faults], debt: [] };
   const areas = new Set(areasTouched(now.areas, before.areas, { ...own, code: codeNow }).map(({ name }) => name));
   const sources = new Set([...now.sources.keys()].filter((name) => !before.sources.has(name)));
-  const mine = (one: Fault): boolean => one.kind === 'edited' || one.kind === 'gone' || isOwn(one, { ...own, areas, sources });
+  const mine = (one: Fault): boolean => one.old !== true && (one.kind === 'edited' || one.kind === 'gone' || isOwn(one, { ...own, areas, sources }));
   return { faults: faults.filter(mine), debt: [...faults.filter((one) => !mine(one)), ...debt] };
 }
 
@@ -88,7 +86,7 @@ export async function check(outside: Outside, { base, full, graph }: CheckOption
   const said = sorted(change, written, []).faults.length === 0 ? await read(outside, change, OF_GRAPH) : judged({});
   const code = graph ? { faults: [], silent: [], counts: [], debt: [] } : await codeFaults(outside, change);
   const first = sorted(change, [...written, ...said.faults, ...consent, ...code.faults], code.debt);
-  const last = graph || first.faults.length > 0 ? judged({}) : await read(outside, change, OF_CODE);
+  const last = graph || first.faults.length > 0 || said.silent.length > 0 ? judged({}) : await read(outside, change, OF_CODE);
   const second = sorted(change, last.faults, []);
   const [faults, debt] = [[...first.faults, ...second.faults], [...first.debt, ...second.debt]];
   const silent = unanswered([...said.silent, ...code.silent, ...last.silent]);

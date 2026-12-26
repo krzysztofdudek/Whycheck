@@ -88,7 +88,7 @@ export async function makeExamples(outside: Outside, world: World, area: Area): 
   const kept = [...world.examples, ...world.unsettled].filter((one) => one.area === area.name && area.own.some(({ name, text }) => name === one.of && shortHash(text) === one.said));
   const wanting = area.own.filter(({ name }) => !kept.some(({ of }) => of === name));
   const [asked] = await Promise.all([inputs(outside, world, area, wanting), makeWorld(outside, world.settings, area)]);
-  const wanted = once([...kept.map(({ of, said, at, args }) => ({ of, said, at, args })), ...asked]);
+  const wanted = once([...asked, ...kept.map(({ of, said, at, args }) => ({ of, said, at, args }))]);
   const first = await settled(outside, world, area, wanted);
   const { missing, tried } = await unnoticed(outside, world.settings, area, first.examples.map(({ at, args }) => ({ name: at.name ?? '', args })));
   const extra = missing.flatMap(({ of, name, args }): Wanted[] => {
@@ -96,7 +96,7 @@ export async function makeExamples(outside: Outside, world: World, area: Area): 
     const text = area.own.find((one) => one.name === of)?.text;
     return at === null || text === undefined ? [] : [{ of, said: shortHash(text), at, args }];
   });
-  const all = once([...wanted, ...extra]);
+  const all = once([...extra, ...wanted]);
   const made = all.length === wanted.length ? first : await settled(outside, world, area, all);
   return { ...made, broken: tried, added: all.length - wanted.length };
 }

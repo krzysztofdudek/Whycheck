@@ -15,10 +15,12 @@ three ways out:
     - {source: "2026-12-26 Krzysztof, the goal", quote: "Whatever comes from outside collides with the graph, and one has to agree with it, change it, or not take the source, whatever it is. There is no other option."}
 
 decisions are asked for:
-  text: What does not fit the graph, or contradicts it, needs a decision of a person. Until it is given, no sentence and no code changes.
+  text: What does not fit the graph, or contradicts it, needs a decision of a person. Until it is given, no sentence and no code of the product changes in this matter. A trial build beside it may show what would happen.
   from:
     - {source: "2026-12-26 Krzysztof, sparring partner", quote: "confront everything that cannot be integrated or contradicts, requiring a decision"}
     - three ways out
+  chosen: That nothing changes in the matter meanwhile, apart from a trial build beside the product.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 23c0f7d5}
 
 talk needs a strong model:
   text: The model that talks with the person, and the one that holds their words against the graph, is Sonnet or stronger. Haiku never does either.
@@ -28,16 +30,16 @@ talk needs a strong model:
 clash:
   text: The command clash holds a person's words against every sentence of the graph in one reading. It says what already works so, what would change, what it contradicts and who agreed that, who gets something else, how it could be abused, and what was not said, with a proposed value. With an empty graph it says that there is nothing to hold the words against, and to a hook it says nothing. The words come from the command line or, for long ones, from its input.
   from: [three ways out, effects are told]
-  chosen: The six questions, and that they are asked in one reading.
+  chosen: The whole sentence.
   at: src/commands/clash.ts#clash
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 8f69ce64}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f3dd1744}
 
 clash runs by itself:
-  text: The words of every message of the person are held against the graph before the agent answers. The agent does not have to remember it.
+  text: The words of every message of the person are held against the graph before the agent answers. The agent does not have to remember it. When there is a graph and they could not be held against it, the agent is told so.
   from: [clash]
-  chosen: It is a hook, because an agent that had to remember the step once skipped it and invented a price.
+  chosen: That it is a hook, because an agent that had to remember the step once skipped it and invented a price, and that the agent is told when it failed, because silence would read as nothing to say.
   at: plugin/hooks/whycheck-hook.ts#onMessage
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2fae9059}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 79415bb8}
 
 small talk passes:
   text: A message that says nothing about how the product works is not held against the graph.
@@ -49,23 +51,23 @@ small talk passes:
 results are counted:
   text: In an answer of clash, every result that comes from the running product was given by running the product, and every result after the change by running a trial build. A result after the change counts when two trial builds agree on it. A trial build changes a build that gave every example of the area, or is made from nothing when there is none. What could not be run is marked as not counted.
   from: [effects are told]
-  chosen: A program counts, because a model that counted invented sums. A proven build is changed because the person waits for the answer.
+  chosen: The whole sentence. A program counts, because a model that counted invented sums. A proven build is changed because the person waits for the answer.
   at: src/steps/count-effects.ts#countEffects
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 51dd2b92}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a6403beb}
 
 a trial is no change:
   text: A trial build lies outside the product's files and is never committed.
   from: [results are counted, only what is approved]
-  chosen: Code without a yes may exist only to show what would happen.
+  chosen: The whole sentence. Code without a yes may exist only to show what would happen.
   at: src/steps/trial-build.ts#trialBuild
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f0b6667f}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19fd147e}
 
 the talk is known:
-  text: The last eight messages of the talk, cut at 1500 characters each, are read together with the person's words, so that a short yes is understood.
+  text: The last eight messages of the talk, cut in the middle to 1500 characters each, are read together with the person's words, so that a short yes is understood.
   from: [clash runs by itself]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#talkIn
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d8ed995c}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 32afaf7c}
 
 commands of the harness pass:
   text: A message that begins with a slash is a command of the harness and is not held against the graph.

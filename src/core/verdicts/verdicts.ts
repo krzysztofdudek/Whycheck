@@ -1,6 +1,9 @@
 import type { Fault } from '../report/fault.ts';
 import { hash } from '../text/hash.ts';
 
+export const VERDICTS = '.whycheck/verdicts';
+export const FAILED = '.whycheck/.local/failed.json';
+
 // passed is committed. failed is remembered on this machine, so that a finding does not go away because a model answers otherwise the next time.
 export interface Verdicts {
   passed: ReadonlySet<string>;

@@ -1,0 +1,27 @@
+import type { Answer } from '../core/report/fault.ts';
+import { Stopped } from '../core/report/fault.ts';
+import { flat } from '../core/text/words.ts';
+import { FAILED, VERDICTS, readVerdicts, verdictsText } from '../core/verdicts/verdicts.ts';
+import type { Outside } from '../ports/outside.ts';
+import { keepAnswer } from '../steps/keep-source.ts';
+import { TOP, openWorld } from '../steps/open-world.ts';
+
+export interface OverruleOptions {
+  where: string;
+  who: string;
+  words: string;
+}
+
+// A model can be wrong. A person's word sets its finding aside for as long as what it read stays the same.
+export async function overrule(outside: Outside, { where, who, words }: OverruleOptions): Promise<Answer> {
+  const { files } = outside;
+  const { passed, failed } = readVerdicts(files.read(VERDICTS), files.read(FAILED));
+  const [found] = [...failed].reverse().filter(([line, faults]) => !passed.has(line) && faults.some((one) => one.where === where));
+  if (found === undefined) throw new Stopped({ kind: 'overrule', where, why: 'no model has a finding there', next: 'copy the place from the output of whycheck check' });
+  if (who === '' || flat(words) === '') throw new Stopped({ kind: 'overrule', where, why: 'the person or their words are missing', next: 'whycheck overrule <place> "<who>" "<their words>"' });
+  const [line, faults] = found;
+  const source = keepAnswer(outside, openWorld(files, TOP).sources, { who, matter: `not a fault in ${where}`, where: `an answer to: ${faults.map(({ why }) => why).join(' ')}`, words });
+  files.write(VERDICTS, verdictsText([...passed, line]));
+  files.write(FAILED, JSON.stringify([...failed].filter(([one]) => one !== line)));
+  return { text: `kept as   sources/${source}.md\nset aside ${faults.length} findings of one reading at ${where}\n`, exit: 0 };
+}

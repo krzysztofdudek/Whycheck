@@ -22,6 +22,7 @@ import { explain } from './commands/explain.ts';
 import { holes } from './commands/holes.ts';
 import { init } from './commands/init.ts';
 import { open } from './commands/open.ts';
+import { overrule } from './commands/overrule.ts';
 import { owner } from './commands/owner.ts';
 import { prime } from './commands/prime.ts';
 import { say } from './commands/say.ts';
@@ -33,12 +34,13 @@ import type { Outside } from './ports/outside.ts';
 
 const USAGE = `When somebody speaks
   whycheck clash "<words>"                              what their words would cause
-  whycheck add "<who>" "<matter>" [--where "<where>"]   keeps words from standard input as a source
+  whycheck add "<who>" "<matter>" --where "<where>"     keeps words from standard input as a source
   whycheck agree "<who>" "<words>" <sentence>...        their yes to what the agent chose
   whycheck stories <area>                               how it works in life, to show them
-  whycheck accept <area> "<who>" "<words>" [--except 2,5]
+  whycheck accept <set> "<who>" "<words>" [--except 2,5]
   whycheck owner                                        what waits for a person, as JSON
   whycheck say <sentence> "<who>" "<words>"             their answer to a question
+  whycheck overrule <place> "<who>" "<words>"           a finding of a model that is none
 
 When you write
   whycheck explain <sentence or place>                  up to the words, down to the code
@@ -89,10 +91,10 @@ function input(): string {
 
 const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   clash: ({ outside, rest, values }) => clash(outside, { words: rest.join(' ') || input(), talk: values.talk === undefined ? '' : readFileSync(values.talk, 'utf8'), message: values.message === true }),
-  add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? 'a talk with an agent', words: input() }),
+  add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? '', words: input() }),
   agree: ({ outside, rest: [who = '', words = '', ...names] }) => agree(outside, { who, words, names }),
   stories: ({ outside, rest }) => stories(outside, rest.join(' ')),
-  accept: ({ outside, rest: [area = '', who = '', words = ''], values }) => accept(outside, { area, who, words, except: (values.except ?? '').split(',').map(Number) }),
+  accept: ({ outside, rest: [set = '', who = '', words = ''], values }) => accept(outside, { set, who, words, except: (values.except ?? '').split(',').map(Number) }),
   owner: ({ outside }) => owner(outside),
   say: ({ outside, rest: [sentence = '', who = '', words = ''] }) => say(outside, { sentence, who, words }),
   explain: ({ outside, rest }) => explain(outside, rest.join(' ')),
@@ -103,6 +105,7 @@ const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   check: ({ outside, values }) => check(outside, { base: values.base ?? null, full: values.full === true, graph: values.graph === true }),
   init: ({ outside, rest }) => init(outside, rest),
   doctor: ({ outside }) => doctor(outside),
+  overrule: ({ outside, rest: [where = '', who = '', words = ''] }) => overrule(outside, { where, who, words }),
   prime: ({ outside }) => prime(outside),
 };
 

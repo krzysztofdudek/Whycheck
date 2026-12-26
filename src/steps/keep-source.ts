@@ -20,3 +20,11 @@ export function keepSource({ files, clock }: Outside, sources: ReadonlyMap<strin
   files.write(`.whycheck/sources/${name}.md`, sourceText(who, clock.today(), where, words));
   return name;
 }
+
+// The same for words that only answer Whycheck, such as a yes to stories. They have done their work, so no fragment of them waits for a fate.
+export function keepAnswer(outside: Outside, sources: ReadonlyMap<string, Source>, said: Said): string {
+  const name = keepSource(outside, sources, said);
+  const path = `.whycheck/cuts/${name}.yaml`;
+  if (outside.files.read(path) === null) outside.files.write(path, `- { quote: ${JSON.stringify(flat(said.words))}, why: answer }\n`);
+  return name;
+}

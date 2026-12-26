@@ -1,4 +1,4 @@
-import type { Call } from '../core/examples/example.ts';
+import type { Call, Result } from '../core/examples/example.ts';
 import { callKey, callText, resultText } from '../core/examples/example.ts';
 import type { Story } from '../core/examples/story.ts';
 import type { Area } from '../core/graph/areas.ts';
@@ -11,6 +11,8 @@ import type { Outside } from '../ports/outside.ts';
 import { proven, runOwn } from './builds.ts';
 import type { World } from './open-world.ts';
 
+const MOST = 14;
+
 function silent(where: string): Stopped {
   return new Stopped({ kind: 'stories', where, why: 'the model did not answer', next: 'run whycheck stories again' });
 }
@@ -22,15 +24,22 @@ export async function tellStories(outside: Outside, { settings, graph, stories }
   const { models } = outside;
   const asked = callsIn(await models.ask({ model: settings.models.build, effort: 'medium', system: 'You show people how a product works.', prompt: storiesPrompt(area, chosen, known.map(({ story }) => story)) }));
   if (asked === null) throw silent(area.name);
-  const calls = asked.flatMap(({ of, name, args }): (Call & { of: string; name: string })[] => {
+  const fresh = asked.flatMap(({ of, name, args }): (Call & { of: string; name: string })[] => {
     const at = placeIn(area, name);
     return at === null || !graph.has(of) ? [] : [{ of, name, at, args }];
   }).filter((one) => !known.some((other) => callKey(other) === callKey(one)));
   const right = proven(outside, area);
-  const results = right === null ? await outside.product.run('', calls, settings) : await runOwn(outside, right, calls);
+  const run = (all: readonly (Call & { name: string })[]): Promise<(Result | null)[]> => (right === null ? outside.product.run('', all, settings) : runOwn(outside, right, all));
+  // Accepted stories that end otherwise by now are told again first, with their new end.
+  const old = known.map(({ of, at, args }) => ({ of, name: at.name ?? '', at, args }));
+  const ends = await run(old);
+  const moved = old.filter((_, index) => resultText(ends[index] ?? { throws: '' }) !== resultText(known[index]?.result ?? { throws: '' }));
+  const calls = [...moved, ...fresh].slice(0, MOST);
+  const results = await run(calls);
   const ran = calls.flatMap((one, index) => {
     const result = results[index] ?? null;
-    return result !== null && 'gives' in result ? [{ ...one, result }] : [];
+    // A refusal is told only where an accepted story ends in one by now.
+    return result !== null && ('gives' in result || moved.includes(one)) ? [{ ...one, result }] : [];
   });
   if (ran.length === 0) throw new Stopped({ kind: 'stories', where: area.name, why: 'no call could be run', next: `whycheck examples ${area.name}, then tell the stories again` });
   const words = area.own[0]?.quotes[0]?.quote ?? area.own[0]?.text ?? '';

@@ -184,12 +184,12 @@ approved  lost ticket
 
 The same words of the same person are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
 
-## whycheck add "<who>" "<matter>" [--where "<where>"]
+## whycheck add "<who>" "<matter>" --where "<where>"
 
 The words come on standard input.
 
 ```
-$ whycheck add "Ania" "lost ticket" < mail.txt
+$ whycheck add "Ania" "lost ticket" --where "a mail" < mail.txt
 kept as   sources/2026-12-26 Ania, lost ticket.md
 unread    A lost ticket is 80 zł, full stop.
 unread    One day an app would be nice.
@@ -204,12 +204,12 @@ $ whycheck stories parking
 1. A driver comes at 10:00 and leaves at 10:20, but has lost the ticket. He pays 50 zł.
 2. A motorcyclist with a card stays from 10:00 to 10:50. He pays 3 zł in place of 6 zł.
 
-whycheck: show them to the person as they are, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking "<who>" "<their words>" [--except <numbers>]
+whycheck: show them to the person as they are, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking-3f9a01c7 "<who>" "<their words>" [--except <numbers>]
 ```
 
-## whycheck accept <area> "<who>" "<their words>" [--except 2,5]
+## whycheck accept <set> "<who>" "<their words>" [--except 2,5]
 
-Keeps the words, and the stories nobody objected to: `accepted  13 of 14 stories of parking`. From then on `check` runs them.
+The set is named by `stories`, so a yes counts only for what was shown. Keeps the words, and the stories nobody objected to: `accepted  13 of 14 stories of parking`. From then on `check` runs them.
 
 ## whycheck open [<area>]
 
@@ -239,6 +239,16 @@ kept as   sources/2026-12-26 Ania, night price.md
 answered  night price
 now       change its text so that it says what the answer says
 ```
+
+## whycheck overrule <place> "<who>" "<their words>"
+
+```
+$ whycheck overrule src/parking.mjs:41 "Ania" "That is fine, the cache was there on purpose."
+kept as   sources/2026-12-26 Ania, not a fault in src parking.mjs 41.md
+set aside 1 findings of one reading at src/parking.mjs:41
+```
+
+It is for a finding that is none. When the person wants what the code does, that is a new sentence and not this.
 
 ## whycheck holes [<area>...]
 

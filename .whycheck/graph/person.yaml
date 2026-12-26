@@ -6,11 +6,11 @@ new cases go to a person:
   at: src/commands/prime.ts#prime
 
 stories:
-  text: The command stories shows how an area with a contract works in life, where the same call always gives the same result, so not where a language model answers. It tells up to fourteen new events of at most 30 words with dates, sums and the result, in the language of the sources, first those that show what the agent chose. The results come from running a build that gave every example, or the product when there is none. While stories wait for a yes, the same ones are shown again, so that a yes is always for what was shown.
+  text: The command stories shows how an area with a contract works in life, where the same call always gives the same result, so not where a language model answers. It tells up to fourteen new events of at most 30 words with dates, sums and the result, no refusals, in the language of the sources, first those that show what the agent chose. The results come from running a build that gave every example, or the product when there is none. While stories wait for a yes, the same ones are shown again, so that a yes is always for what was shown, and a yes names the set it was given to. An accepted story that ends otherwise by now, also in a refusal, is told again first.
   from: [choices are named, effects are told]
   chosen: The whole sentence. People overlook a rule in a list, and notice an event that ends wrongly.
   at: [src/commands/stories.ts#stories, src/steps/tell-stories.ts#tellStories]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7c9024ed}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: c548e9da}
 
 accepted stories guard:
   text: A story to which nobody objected is kept with the source that holds the person's yes, and check runs it with every later change. Another result, or none, is a fault, until a person accepts a new story in its place.
@@ -38,8 +38,8 @@ questions reach the person:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: aa056703}
 
 add:
-  text: The command add keeps somebody's words as a source and shows the fragments that wait for a fate.
+  text: The command add keeps somebody's words as a source, with who said them and where, and shows the fragments that wait for a fate.
   from: [a source, every fragment has a fate]
   chosen: A command of its own, so that the words are kept as they came.
   at: src/commands/add.ts#add
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 6edc56c3}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2713b103}

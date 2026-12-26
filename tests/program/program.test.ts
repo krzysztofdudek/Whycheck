@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { openProduct } from '../../src/adapters/product/product.ts';
 import { realPaths } from '../../src/adapters/disk/disk.ts';
 import { openNames } from '../../src/adapters/names/names.ts';
+import { reachedFrom, usesBetween } from '../../src/core/places/reached.ts';
 import { parsePlace } from '../../src/core/places/place.ts';
 import { readSettings } from '../../src/core/settings/settings.ts';
 import { carPark } from '../doubles/outside.ts';
@@ -31,7 +32,7 @@ function run(file: string, args: string[], input = '', env: Record<string, strin
 before(() => {
   root = mkdtempSync(join(tmpdir(), 'whycheck-program-'));
   for (const [path, text] of Object.entries(carPark({ '.gitignore': 'bin/\n' }))) put(path, text);
-  put('bin/claude', '#!/bin/sh\ncat > /dev/null\necho \'{"result":"[]","is_error":false}\'\n');
+  put('bin/claude', '#!/bin/sh\ncat > /dev/null\necho \'{"result":"{}","is_error":false}\'\n');
   chmodSync(join(root, 'bin/claude'), 0o755);
   const git = (...args: string[]): void => void execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root });
   git('init', '-q', '-b', 'main');
@@ -59,7 +60,10 @@ test('the hook primes a session, and is silent inside a question of Whycheck', (
   assert.match(run(HOOK, ['start'], JSON.stringify({ cwd: root })).out, /^Whycheck holds this product/);
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' }), { WHYCHECK_INSIDE: '1' }).out, '');
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: tmpdir(), prompt: 'cheaper' })).out, '');
-  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' })).out, /^Whycheck held these words against the graph:/);
+  put('talk.jsonl', `${JSON.stringify({ type: 'user', message: { content: 'hello' } })}\n{"type":"assis\n`);
+  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper', transcript_path: join(root, 'talk.jsonl') })).out, /^Whycheck held these words against the graph:/);
+  put('bin/claude', '#!/bin/sh\nexit 1\n');
+  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' })).out, /^Whycheck could NOT hold/);
 });
 
 test('a run gives results, takes a throw, and cannot write or start anything', async () => {
@@ -86,5 +90,36 @@ test('names are read in several languages', async () => {
   assert.deepEqual(await of('a.py', 'A = 1\nclass B: pass\n@d\ndef c(): pass\n'), ['A', 'B', 'c']);
   assert.deepEqual(await of('a.go', 'package a\nfunc B() {}\ntype C struct {}\n'), ['B', 'C']);
   assert.deepEqual(await of('a.css', '.a, #b { top: 0 }\n@media print { .c { top: 0 } }\n'), ['.a', '#b', '.c']);
+  assert.deepEqual(await of('b.css', '@layer x { .d { top: 0 } }\n@container (min-width: 1px) { .e { top: 0 } }\n'), ['.d', '.e']);
+  assert.deepEqual(await of('b.go', 'package a\nvar D = 1\nvar (\n E = 1\n)\n'), ['D', 'E']);
+  assert.deepEqual(await of('a.rs', 'static A: i32 = 1;\nimpl S { fn b() {} }\nmod c { fn d() {} }\n'), ['A', 'b', 'c', 'd']);
+  assert.deepEqual(await of('a.kt', 'val a = 1\nfun b() {}\nclass C\n'), ['a', 'b', 'C']);
+  assert.deepEqual(await of('a.swift', 'let a = 1\nfunc b() {}\nstruct C {}\n'), ['a', 'b', 'C']);
+  assert.deepEqual(await of('a.php', '<?php\nfunction a() {}\nclass B {}\nconst C = 1;\n'), ['a', 'B', 'C']);
+  assert.deepEqual(await of('a.rb', 'def a; end\nclass B; end\nC = 1\n'), ['a', 'B', 'C']);
+  assert.deepEqual(await of('a.java', 'class A { void b() {} }\n'), ['A']);
+  assert.deepEqual(await of('c.ts', 'const { a, b: c = D } = x;\nnamespace N {}\nexport declare function f(): void;\n'), ['a', 'c', 'N', 'f']);
+  assert.deepEqual(await of('c.go', 'package a\nvar w, h int\n'), ['w', 'h']);
+  assert.ok((await names.of('d.py', '@retry\ndef f(): pass\n'))?.names[0]?.uses.includes('retry'));
   assert.equal(await of('a.txt', 'x'), undefined);
+});
+
+test('a use is followed through files that hand a name on, and into modules loaded in the middle of the code', async () => {
+  const names = openNames();
+  const files = await Promise.all(Object.entries({
+    'src/a.ts': "import { c } from './hub.ts';\nexport const a = async () => { const { d } = await import('./d.ts'); return c + d; };\n",
+    'src/hub.ts': "export { b as c } from './b.ts';\nexport * from './e.ts';\n",
+    'src/b.ts': 'export const b = 1;\nexport const spare = 1;\n',
+    'src/d.ts': 'export const d = 1;\n',
+    'src/e.ts': 'export const e = 1;\n',
+    'src/f.ts': "import { g } from '@/lib/g';\nimport { ns } from './hub2.ts';\nexport const f = () => g + ns.b;\n",
+    'src/hub2.ts': "export * as ns from './b.ts';\n",
+    'src/lib/g.ts': 'export const g = 1;\n',
+    'src/h.ts': "import x from './hub3.ts';\nexport const h = () => x;\n",
+    'src/hub3.ts': "import { e } from './e.ts';\nexport default e;\n",
+  }).map(async ([path, text]) => names.of(path, text)));
+  const reached = reachedFrom(['src/a.ts#a'], usesBetween(files.filter((one) => one !== null)));
+  assert.deepEqual([...reached].sort(), ['src/a.ts#a', 'src/b.ts#b', 'src/d.ts#d']);
+  assert.deepEqual([...reachedFrom(['src/f.ts#f'], usesBetween(files.filter((one) => one !== null)))].sort(), ['src/b.ts#b', 'src/b.ts#spare', 'src/f.ts#f', 'src/lib/g.ts#g']);
+  assert.deepEqual([...reachedFrom(['src/h.ts#h'], usesBetween(files.filter((one) => one !== null)))].sort(), ['src/e.ts#e', 'src/h.ts#h']);
 });
