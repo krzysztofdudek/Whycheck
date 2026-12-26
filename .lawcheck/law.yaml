@@ -64,6 +64,9 @@ types:
     paths: ["plugin/hooks/*.ts"]
     may_use: [hook]
     rules: [catches-say-why, functions-stay-small, files-stay-small, no-import-cycles, models-are-settings]
+  hook-list:
+    about: Which hook the harness starts, and when.
+    paths: ["plugin/hooks/hooks.json"]
   skill:
     about: What the plugin tells the agent.
     paths: ["plugin/skills/**/*.md"]

@@ -23,6 +23,7 @@ Between the two answers of the agent: her words are saved as a source, the sente
   config.yaml    the files the graph answers for, what runs an example, the models
   sources/       one file for each source, word for word, named by its date, its author and its matter
   graph/         the sentences, one file for each area
+  contracts/     how the places of an area are called: names, arguments, results
   cuts/          one file for each source with fragments that are not taken
   examples/      calls and results, one file for each area of the graph
   verdicts       what a model has judged and nobody has touched since
@@ -51,7 +52,7 @@ lost ticket:
 | `agreed` | the source and the quote of the yes, and `of`, the hash of the text and the chosen it was given for; the program writes `of` |
 | `asks` | `text`, the question, and `until`, what holds until it is answered |
 | `at` | the place, `file#name`, or a list of places |
-| `during` | `since` and `until`, only when a source names them |
+| `during` (not built yet) | `since` and `until`, only when a source names them |
 
 Any other key is an error, and so is a name used twice in the graph.
 
@@ -62,10 +63,12 @@ Any other key is an error, and so is a name used twice in the graph.
 - { quote: "And no fee at night.", why: { source: "2026-12-26 Director, night fee", quote: "The night stays as it is." } }
 ```
 
-An example is one line of JSON in `examples/<area>.jsonl`. `of` holds the names of its sentences and the hash of each text.
+An area is one file of the graph, and `contracts/<area>.md` says in plain text how its places are called. The independent builds see the sentences of the area, what those follow from, and the contract. An area without a contract has no examples.
+
+An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence, and `graph` is the hash of everything the builds saw, so an example is fresh until a sentence of its area, one above it, or the contract changes.
 
 ```json
-{"of":{"lost ticket":"3f9a01c7"},"at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
+{"of":"lost ticket","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
 ```
 
 A call that throws has `throws`, the message, in place of `gives`.
@@ -93,6 +96,8 @@ whycheck: read 24 sentences and changed nothing
 - A part with nothing in it is left out. When the words are already the case, the first part is `already so` with those sentences, and often the only one.
 - `now` and `then` come from runs. A call that could not be run says `not counted` in place of `counted`, and shows no `then`.
 - `--talk <file>` gives the last messages of the talk, so that "yes, do that" can be understood.
+- `--message` is for the hook: words that say nothing about the product print nothing.
+- `then` is shown when two trial builds agree on it.
 - An empty graph: `whycheck: the graph is empty, so there is nothing to hold these words against`, exit 0.
 - No answer of the model: exit 2, `clash: the model did not answer`, and the next step. The agent then says it does not know the effects and changes nothing.
 
@@ -116,7 +121,7 @@ lost ticket   approved, kept
     report of lost tickets
 ```
 
-A place prints every sentence that leads there, each as above without `below it`. States, reckoned and never written: `a question waits`, `no yes`, `no place`, `to be built`, `examples not fresh`, `broken`, `kept`. The first that fits, in this order, is shown after `approved` or alone.
+A place prints every sentence that leads there, each as above. States, reckoned and never written: `a question waits`, `no yes`, `no place`, `to be built`, `examples not fresh`, `broken`, `kept`. The first that fits, in this order, is shown after `approved` or alone.
 
 An unknown name exits with 1 and names the three nearest ones.
 
@@ -132,12 +137,12 @@ $ whycheck diff
 
 The last column is the changed sentence behind the call, or `nobody asked`. No difference: `whycheck: 163 calls give the same as at origin/main`. It exits with 0 in both cases; only `check` judges.
 
-## whycheck examples [<sentence>...]
+## whycheck examples [<area>...]
 
 ```
 $ whycheck examples
-lost ticket        18 examples, three builds agree on 17
-price of a stay    fresh
+parking     163 examples, three builds agree on 161
+subscriptions   fresh
 two readings
   lost ticket      fee({ minutes: 20, lost: true })   50.00, 50.00 and 56.00
 no example
@@ -154,7 +159,7 @@ kept as   sources/2026-12-26 Ania, lost ticket 2.md
 approved  lost ticket
 ```
 
-It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
+The same words of the same person are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
 
 ## whycheck check [--base <ref>] [--full]
 
@@ -176,7 +181,7 @@ unasked     src/parking.mjs#fee   line 41
    why:  keeps results in a cache; no sentence asks for speed
    next: write the sentence with its source, or take the code out
 
-whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 places read; debt 12 names
+whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 files read; debt 12 names
 ```
 
 | First word | When |
@@ -189,11 +194,11 @@ whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 places read; debt 12 name
 | `no yes` | something chosen has no yes, or the yes was for another text |
 | `gone` | a place that was there at the base is gone |
 | `broken` | an example gives another result |
-| `not fresh` | an example was made before its sentence changed, or a sentence with a callable place has none |
+| `not fresh` | an area with a contract has no examples, or they were made before its sentences changed |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
 | `unasked` | a name, or something inside a place, that no sentence asks for |
 
-A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 places read; debt 12 names`. A sentence that is `to be built` is counted on that line and stops nothing.
+A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 files read; debt 12 names`. A sentence that is `to be built` is counted on that line and stops nothing.
 
 ## whycheck prime
 

@@ -3,48 +3,52 @@ one program:
   from: [check, clash]
   chosen: The whole sentence.
   at: src/cli.ts#main
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 1ae44522}
 
 check:
   text: The command check says where the code or the graph is not as agreed, and what to do about it. It exits with 0 when nothing stops, 1 when something does and 2 when it could not check.
   from:
-    - { source: "2026-12-26 Krzysztof, cel", quote: "Jasna definicja co ma być a jak nie jest tak jak ma być to CLI mówi że zjebane i popraw." }
+    - {source: "2026-12-26 Krzysztof, cel", quote: "Jasna definicja co ma być a jak nie jest tak jak ma być to CLI mówi że zjebane i popraw."}
   chosen: The three exit codes, the same as in Lawcheck.
   at: src/commands/check.ts#check
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 2a162c9a}
 
 only what is touched:
   text: check looks at what the change touches, from the main branch on. With --full it looks at everything.
   from:
-    - { source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Pilnuje tylko tego co ruszone. Nie sprawdzamy by default tego co nie ruszone." }
+    - {source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Pilnuje tylko tego co ruszone. Nie sprawdzamy by default tego co nie ruszone."}
   chosen: The option --full, as in Lawcheck.
   at: src/steps/find-change.ts#findChange
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: "69661768"}
 
 a change goes down:
   text: A changed sentence touches every sentence that follows from it, and all their places.
   from:
-    - { source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Zmiana dowolnego miejsca w grafie powoduje potrzebę reweryfikacji i od razu widać który kod powinien być zaimpaktowny." }
+    - {source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Zmiana dowolnego miejsca w grafie powoduje potrzebę reweryfikacji i od razu widać który kod powinien być zaimpaktowny."}
   at: src/core/graph/touched.ts#touchedBy
 
 examples hold:
-  text: Every example of a touched sentence is run, and a result other than the example's is a fault that names the sentence, the call, what came and what should come.
+  text: Every example of a touched sentence is run, and a result other than the example's is a fault that names the sentence, the call, what came and what should come. Of an error only the fact is compared, because the graph seldom says the words of a message.
   from: [check, weak models build]
   at: src/core/checks/examples.ts#brokenExamples
 
 examples are fresh:
-  text: An example made before its sentence changed is not run. check asks for new ones.
+  text: An example made before a sentence of its area, one above it or the contract changed is not run. check asks for new ones.
   from: [examples hold, a change goes down]
   chosen: The whole sentence.
   at: src/core/checks/examples.ts#staleExamples
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: e91f4c67}
 
 nobody asked:
   text: When a call gives another result than at the base and no sentence behind it changed, that is a fault.
   from:
-    - { source: "2026-12-25 Krzysztof, zmiana wymaga zgody", quote: "Zmiana zachowania wymaga akceptacji zamawiającego." }
+    - {source: "2026-12-25 Krzysztof, zmiana wymaga zgody", quote: "Zmiana zachowania wymaga akceptacji zamawiającego."}
   at: src/core/checks/unasked.ts#unaskedDifferences
 
 checked once:
   text: What a model has judged and nobody touched is not asked again. The verdict is committed, one line for each pass.
   from:
-    - { source: "2026-12-25 Krzysztof, werdykty", quote: "werdykty tak jak w lawcheck dla tego co już sprawdzone" }
+    - {source: "2026-12-25 Krzysztof, werdykty", quote: "werdykty tak jak w lawcheck dla tego co już sprawdzone"}
   at: src/core/verdicts/verdicts.ts#isJudged
 
 no answer is no pass:
@@ -52,46 +56,132 @@ no answer is no pass:
   from: [checked once, check]
   chosen: The whole sentence.
   at: src/steps/read-insides.ts#unanswered
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 09de2879}
 
 cheap:
   text: A check of a change that no model has to judge asks no model.
   from:
-    - { source: "2026-12-25 Krzysztof, tanie sprawdzanie", quote: "te checki wymagań muszą być tanie ogólnie" }
+    - {source: "2026-12-25 Krzysztof, tanie sprawdzanie", quote: "te checki wymagań muszą być tanie ogólnie"}
   chosen: How "cheap" is read.
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 0f6c6762}
 
 explain:
-  text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences.
+  text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences. It says the state of each sentence and how many examples each place has.
   from:
-    - { source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Żeby każdy kod można było uzasadnić i w drugą stronę" }
+    - {source: "2026-12-25 Krzysztof, graf od źródła do kodu", quote: "Żeby każdy kod można było uzasadnić i w drugą stronę"}
   at: src/commands/explain.ts#explain
 
 diff:
-  text: The command diff runs every known call at the base and now, and shows those that give another result.
+  text: The command diff runs every known call at the base and now, and shows those that give another result, each with the changed sentence behind it, or with the words nobody asked.
   from: [nobody asked, effects are told]
   chosen: A command of its own, so that the agent can show a change before it is saved.
   at: src/commands/diff.ts#diff
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 4eec121d}
 
 examples:
-  text: The command examples makes the examples of every sentence that has none or whose examples are not fresh.
+  text: The command examples makes the examples of every area with a contract that has none or whose examples are not fresh. It exits with 1 when a call was left without an example, so that the sentence is made exact, and says so when no area has a contract.
   from: [weak models build, examples are fresh]
   chosen: A command of its own, because it asks models and check mostly does not.
   at: src/commands/examples.ts#examples
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: a11cf1c6}
 
 agree:
-  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them.
+  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. The source gets the date of the day, and the same words of the same person are kept once. A sentence with nothing under chosen is refused.
   from: [what counts as a yes, a yes is for this text]
   chosen: A command, so that the hash is written by a program.
   at: src/commands/agree.ts#agree
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: c82c7682}
 
 prime:
-  text: At the start of a session the agent is told how to work with the graph and in what order.
+  text: At the start of a session the agent is told how to work with the graph and in what order, how to answer a person, and how many sentences, questions and choices without a yes there are.
   from:
-    - { source: "2026-12-26 Krzysztof, cel", quote: "Skill pomaga to koordynować w dobrej kolejności." }
-  at: src/commands/prime.ts#prime
+    - {source: "2026-12-26 Krzysztof, cel", quote: "Skill pomaga to koordynować w dobrej kolejności."}
+  at: [src/commands/prime.ts#prime, plugin/hooks/whycheck-hook.ts#onStart]
+
+a run harms nothing:
+  text: Calls of the product run in a process of their own that ends after 30 seconds. The process that comes with Whycheck reads the repository, writes nothing and starts nothing, and every run gets no variable of the environment but PATH. A call that gave no result counts as not run.
+  from: [examples hold, any language]
+  chosen: The whole sentence. Trial builds are code that nobody has read, and a loop without an end must not stop a check.
+  at: src/runner/run-calls.ts#run
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: a823adda}
+
+a question to a model:
+  text: A question to a model has four minutes. It is asked a second time when no answer came, and at most eight are asked at once.
+  from: [no answer is no pass]
+  chosen: The whole sentence.
+  at: src/adapters/models/claude.ts#openClaude
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: f10456cd}
 
 any language:
   text: The graph and the commands know no programming language. What runs an example of a file is set in config.yaml, and JavaScript and TypeScript run without a setting.
   from:
-    - { source: "2026-12-25 Krzysztof, żaden konkretny język", quote: "Ale nie zakładaj żadnego konkretnego języka. To ma być uniwersalny skill." }
+    - {source: "2026-12-25 Krzysztof, żaden konkretny język", quote: "Ale nie zakładaj żadnego konkretnego języka. To ma być uniwersalny skill."}
   chosen: The setting, and that JavaScript and TypeScript come first.
   at: src/core/settings/runner-for.ts#runnerFor
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 6d01ef11}
+
+short output:
+  text: An agent reads the output, so long texts in it are cut and end with "…", long lists are cut and say how many are left, and columns are lined up to 44 letters. check shows five faults of a kind at one sentence, diff 14 calls, examples six of each kind. diff --all shows all calls.
+  from: [check, diff, examples]
+  chosen: The whole sentence.
+  at: [src/core/text/words.ts#cut, src/core/report/fault.ts#columns]
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 72b27dad}
+
+errors help:
+  text: What Whycheck cannot read stops the command with exit 2, the file, the line where it knows it, and the next step. A name nobody knows gets the three nearest ones.
+  from: [check]
+  chosen: The whole sentence. Nothing unreadable is replaced by a default.
+  at: [src/core/report/fault.ts#Stopped, src/core/text/words.ts#nearest]
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 25fc41aa}
+
+settings:
+  text: The settings are read from config.yaml. covers names the files the graph answers for, a pattern after "!" leaves files out, and {a,b} stands for either. run and models may be left out, and then the built-in runner, Sonnet for talks and Haiku for builds and reading are used. A key nobody knows is an error.
+  from: [every name has a reason, any language, talk needs a strong model]
+  chosen: The whole sentence.
+  at: [src/core/settings/settings.ts#readSettings, src/core/text/glob.ts#matches]
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: b8c082c8}
+
+the base:
+  text: A change is measured from the last commit it shares with the main branch, or with the branch named by --base. Without a main branch it is the last commit, and without a commit everything is new.
+  from: [only what is touched]
+  chosen: The whole sentence.
+  at: src/adapters/git/git.ts#openGit
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: ab729e9d}
+
+own files:
+  text: The copy of the base, the builds and the trials lie in .whycheck/.local/, which keeps itself out of git. What lies there is used again and not made twice. A file is replaced whole, so that a command that was stopped leaves no half of one.
+  from: [cheap, a trial is no change]
+  chosen: The whole sentence.
+  at: [src/adapters/disk/disk.ts#openDisk, src/adapters/git/git.ts#openGit, src/steps/builds.ts#oneBuild]
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: ccf2edc7}
+
+the root:
+  text: A command works in the nearest folder above that holds .whycheck/. Where there is none, a command stops with an error, and the hook and prime stay silent.
+  from: [check, prime, clash runs by itself]
+  chosen: The whole sentence.
+  at: [src/adapters/disk/disk.ts#findRoot, src/cli.ts#run]
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 06d87a90}
+
+a model only answers:
+  text: A model that is asked gets the question alone, and works with low or medium effort. It has no tools, no settings of the person, no session, and it is told to answer with what was asked and nothing else.
+  from: [a source is data]
+  chosen: The whole sentence.
+  at: src/adapters/models/claude.ts#once
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 7c1b86af}
+
+names are read:
+  text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, in other languages by the name alone. In a stylesheet a name is a selector, in HTML an id.
+  from:
+    - {source: "2026-12-26 Krzysztof, miejsca i warstwy", quote: "trzeba by pewnie Runes użyć"}
+    - {source: "2026-12-26 Krzysztof, wygląd i chaotyczne zgłoszenie", quote: "Czyta HTML i CSS"}
+    - every name has a reason
+  chosen: How far a use is followed.
+  at: [src/adapters/names/names.ts#openNames, src/core/places/reached.ts#usesBetween]
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 93ce8679}
+
+read last:
+  text: check reads insides only when a program found no fault, because reading costs money and a mended file is read anew.
+  from: [the inside has a reason, cheap]
+  chosen: The whole sentence.
+  at: src/commands/check.ts#check
+  agreed: {source: "2026-12-26 Krzysztof, zgoda na całość", quote: Lecisz nie musisz pytać o nic. Zrób zgodnie z projektem który przygotowałeś, of: 6acc03e1}

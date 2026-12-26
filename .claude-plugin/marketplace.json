@@ -1,0 +1,5 @@
+{
+  "name": "whycheck-marketplace",
+  "owner": { "name": "Krzysztof Dudek" },
+  "plugins": [{ "name": "whycheck", "source": "./plugin", "description": "Holds what people say about a product, and the code, against what was agreed." }]
+}

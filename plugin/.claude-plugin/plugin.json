@@ -1,0 +1,6 @@
+{
+  "name": "whycheck",
+  "version": "0.1.0",
+  "description": "A graph of agreed sentences says how a product works. Whycheck holds every message of a person against it, and the agent says plainly what their words will cause before anything changes. whycheck check stops code that no approved sentence justifies.",
+  "author": { "name": "Krzysztof Dudek" }
+}

@@ -19,6 +19,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `adapter` | One folder for each port, and the only door to the thing. |
 | `runner` | The separate process that runs calls of the product and prints their results. |
 | `hook` | `plugin/hooks/`: takes the message from the harness, starts the program, hands back its output. |
+| `hook-list` | `plugin/hooks/hooks.json`: which hook the harness starts, and when. |
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
 | `law-document` | This page and the law, which name the same things. |

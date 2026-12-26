@@ -1,5 +1,5 @@
 # Which files the graph answers for. Every name in them needs a sentence.
-covers: ["src/**", "plugin/hooks/**"]
+covers: ["src/**", "plugin/hooks/*.ts"]
 
 models:
   talk: claude-sonnet-5-6
