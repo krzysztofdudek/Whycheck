@@ -17,5 +17,5 @@ export async function init({ files }: Outside, covers: readonly string[]): Promi
   if (files.read('.whycheck/config.yaml') !== null) throw new Stopped({ kind: 'init', where: '.whycheck/config.yaml', why: 'it is already there', next: 'change it by hand' });
   files.write('.whycheck/.gitattributes', 'verdicts merge=union\n');
   files.write('.whycheck/config.yaml', CONFIG(covers.length === 0 ? ['src/**', '!**/*.{test,spec}.*', '!**/{test_*,*_test,*Test,*Tests}.*', '!**/{__tests__,test,tests}/**'] : covers));
-  return { text: 'made      .whycheck/config.yaml\nnow       look at covers, run whycheck hook so that a commit has to pass, then whycheck add the first source and write its sentences in .whycheck/graph/<area>.yaml\n', exit: 0 };
+  return { text: 'made      .whycheck/config.yaml\nnow       look at covers, run whycheck hook so that a commit has to pass, then whycheck add the first source and write its sentences in .whycheck/graph/<area>.yaml, as whycheck docs files shows\n', exit: 0 };
 }

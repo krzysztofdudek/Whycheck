@@ -12,7 +12,7 @@ import { tellStories } from '../steps/tell-stories.ts';
 
 function areaOf({ areas }: World, name: string): World['areas'][number] {
   const found = areas.find((one) => one.name === name);
-  if (found === undefined) throw new Stopped({ kind: 'stories', where: name === '' ? 'no area' : name, why: 'it is no area with a contract', next: areas.length === 0 ? 'write .whycheck/contracts/<area>.md' : `use one of ${areas.map((one) => one.name).join(', ')}` });
+  if (found === undefined) throw new Stopped({ kind: 'stories', where: name === '' ? 'no area' : name, why: 'it is no area with a contract', next: areas.length === 0 ? 'write .whycheck/contracts/<area>.md, as whycheck docs contracts shows' : `use one of ${areas.map((one) => one.name).join(', ')}` });
   return found;
 }
 

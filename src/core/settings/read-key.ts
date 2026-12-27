@@ -7,7 +7,7 @@ export function wrong(why: string, next: string): Stopped {
 export function record(value: unknown, key: string): Record<string, string> {
   if (value === undefined || value === null) return {};
   if (typeof value !== 'object' || Array.isArray(value) || Object.values(value).some((one) => typeof one !== 'string')) {
-    throw wrong(`${key} holds something other than names and texts`, `write ${key} as in design/commands.md`);
+    throw wrong(`${key} holds something other than names and texts`, `write ${key} as whycheck docs files shows it`);
   }
   return value as Record<string, string>;
 }

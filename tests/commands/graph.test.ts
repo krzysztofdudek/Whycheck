@@ -4,7 +4,6 @@ import { add } from '../../src/commands/add.ts';
 import { agree } from '../../src/commands/agree.ts';
 import { check } from '../../src/commands/check.ts';
 import { diff } from '../../src/commands/diff.ts';
-import { docs } from '../../src/commands/docs.ts';
 import { explain } from '../../src/commands/explain.ts';
 import { hook } from '../../src/commands/hook.ts';
 import { init } from '../../src/commands/init.ts';
@@ -155,13 +154,10 @@ test('init writes settings that can be read, once, and the gate is set once', as
   await assert.rejects(hook(world), /another hook already/);
 });
 
-test('a sentence holds only in its period, and docs gives one part of the page', async () => {
+test('a sentence holds only in its period', async () => {
   const world = outside({ now: carPark({ '.whycheck/graph/parking.yaml': `${GRAPH}  during: { since: 2027-01-01, until: 2027-03-31 }\n` }), answer: answers() });
   await check(world, graph);
   assert.ok(world.asked.some(({ system }) => system.includes('The first hour costs 6.00 zł. (holds from 2027-01-01 to 2027-03-31)')));
-  const page = '# All\n\nx\n\n## Files\n\na\n\n## whycheck review\n\nb\n';
-  assert.equal((await docs(page, 'review')).text, '## whycheck review\n\nb\n');
-  assert.equal((await docs(page, 'nothing')).exit, 2);
 });
 
 test('a meaning that decides something is a fault, and meanings reach who builds', async () => {

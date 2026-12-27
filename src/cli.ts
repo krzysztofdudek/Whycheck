@@ -119,7 +119,7 @@ function place(name: string, given: string | undefined): { root: string; scope: 
 
 async function run(args: string[]): Promise<Answer> {
   const { values, positionals: [name = '', ...rest] } = readArguments(args);
-  if (name === 'docs') return docs(readFileSync(new URL('../design/commands.md', import.meta.url), 'utf8'), rest.join(' '));
+  if (name === 'docs') return docs((file) => readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8'), rest.join(' '));
   const command = COMMANDS[name];
   if (command === undefined) return { text: `${name === '' ? '' : `whycheck: there is no command ${name}\n\n`}${USAGE}`, exit: 2 };
   const found = place(name, values.scope || process.env.WHYCHECK_SCOPE || undefined);

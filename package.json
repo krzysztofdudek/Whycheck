@@ -44,7 +44,7 @@
   },
   "files": [
     "dist",
-    "design/commands.md",
+    "docs",
     "CHANGELOG.md"
   ]
 }

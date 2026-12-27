@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Before you upgrade
+
+- `whycheck docs <command>`, such as `whycheck docs check`, no longer prints the part about one command. Use `whycheck docs commands`, which has all of them.
+
+### Added
+
+- Whycheck has docs: how to install it, a quick start by hand, how to begin in a product you already have, how to talk with your agent, every command, every file and every finding. `whycheck docs` lists the pages by section, and `whycheck docs <topic>` prints one. The pages come with the package, so they fit the version you have and need no network.
+
+### Changed
+
+- `whycheck docs` without a topic prints the list of pages in place of one long page.
+- `whycheck init`, and the errors about a missing contract or a wrong setting, name the page that shows the form.
+
 ## 0.1.0 (2026-12-27)
 
 The first release. Your AI agent forgets what you decided, and Whycheck remembers. It needs Node 24 and git, and runs on Linux, macOS and Windows.

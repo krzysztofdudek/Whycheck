@@ -1,12 +1,13 @@
 import type { Answer } from '../core/report/fault.ts';
+import type { Topic } from '../core/report/pages.ts';
+import { fitChangelog, forTerminal, topicList } from '../core/report/pages.ts';
 import { nearest } from '../core/text/words.ts';
 
-// The page of the commands, or the part of it under one title.
-export async function docs(page: string, topic: string): Promise<Answer> {
-  const parts = page.split(/\n(?=## )/);
-  const title = (part: string): string => part.split('\n')[0]?.replace(/^#+ /, '') ?? '';
-  if (topic === '') return { text: page, exit: 0 };
-  const found = parts.find((part) => title(part).toLowerCase().replace(/^whycheck /, '').startsWith(topic.toLowerCase()));
-  if (found !== undefined) return { text: `${found.trim()}\n`, exit: 0 };
-  return { text: `whycheck: there is no page about ${topic}; the nearest is ${nearest(topic, parts.map(title), 1)[0] ?? ''}\n`, exit: 2 };
+// read gives a file of the folder docs in the package.
+export async function docs(read: (file: string) => string, topic: string): Promise<Answer> {
+  const topics = JSON.parse(read('topics.json')) as Topic[];
+  if (topic === '') return { text: topicList(topics), exit: 0 };
+  if (!topics.some(({ id }) => id === topic)) return { text: `whycheck: there is no topic ${topic}; the nearest is ${nearest(topic, topics.map(({ id }) => id), 1)[0] ?? ''}, and whycheck docs lists them all\n`, exit: 2 };
+  const page = forTerminal(read(`${topic}.md`), topics);
+  return { text: topic === 'changelog' ? fitChangelog(page) : page, exit: 0 };
 }
