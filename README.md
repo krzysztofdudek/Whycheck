@@ -93,7 +93,7 @@ You do not have to describe the code you have. What was there before you began i
 
 - **What people said.** Does the sentence say what the person said? Was their yes an answer to this, or to something else?
 - **What does not fit together.** Two decisions that cannot both hold. Where Whycheck can run your functions, also the cases nobody decided.
-- **What the code does.** Where a contract says how your functions are called, every known call is run. A result that changed without a decision is a finding.
+- **What the code does.** Where a contract says how your functions are called, the known calls are run. A result that changed without a decision is a finding.
 - **What nobody asked for.** A changed line that no sentence asks for, such as a silent retry or a hidden default.
 
 `whycheck check` does this for a change, before every commit. `whycheck review` reads whole files for hard bugs and hidden behavior, before a release.
