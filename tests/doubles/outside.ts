@@ -1,7 +1,6 @@
 import { openNames } from '../../src/adapters/names/names.ts';
 import type { Result } from '../../src/core/examples/example.ts';
 import type { Outside } from '../../src/ports/outside.ts';
-import type { Picture } from '../../src/ports/screens.ts';
 import type { Question, Waiting } from '../../src/ports/models.ts';
 
 export type Tree = Record<string, string>;
@@ -14,12 +13,12 @@ export interface World {
   functions?: Functions;
   answer?: (question: Question) => string | null;
   sieve?: (name: string) => number;
-  pictures?: Record<string, Picture>;
+  unstaged?: string[];
 }
 
 const names = openNames();
 
-export function outside({ now, before, functions = {}, answer = () => null, sieve, pictures = {} }: World): Outside & { asked: Question[]; tree: Tree } {
+export function outside({ now, before, functions = {}, answer = () => null, sieve, unstaged = [] }: World): Outside & { asked: Question[]; tree: Tree } {
   const tree: Tree = { ...now, ...Object.fromEntries(Object.entries(before ?? {}).map(([path, text]) => [`base/${path}`, text])) };
   const asked: Question[] = [];
   const waiting: Waiting[] = [];
@@ -46,22 +45,27 @@ export function outside({ now, before, functions = {}, answer = () => null, siev
       tracked: async () => Object.keys(now),
       listAt: async () => Object.keys(before ?? {}),
       copyOf: async () => 'base',
+      diff: async (base, paths) => new Map(paths.map((path) => [path, (now[path] ?? '').split('\n').map((line) => `${base === null || !(before?.[path] ?? '').split('\n').includes(line) ? '+' : ' '}${line}`).join('\n')])),
+      unstaged: async () => unstaged,
+      lastTag: async () => null,
+      commitHook: async () => ({ path: '.git/hooks/pre-commit', text: tree.hook ?? null }),
+      setCommitHook: async (text) => { tree.hook = text; },
     },
     models: {
       ask: async (question) => {
         asked.push(question);
         const said = answer(question);
-        if (said === null) waiting.push({ who: question.who, file: `${waiting.length}.md`, wrong: null });
+        if (said === null) waiting.push({ who: question.who, file: `${waiting.length}.md`, wrong: null, later: question.later === true });
         return said;
       },
       waiting: () => waiting,
+      waits: () => waiting.some(({ later }) => !later),
     },
     product: {
       run: async (root, calls) => calls.map(({ at, args }) => run(at.file.startsWith('.whycheck/.local/') ? `build#${at.name}` : `${root === '' ? '' : `${root}/`}${at.file}#${at.name}`, args)),
     },
     names,
     sieve: { ask: async (_, __, questions) => (sieve === undefined ? null : Object.fromEntries(Object.keys(questions).map((name) => [name, sieve(name)]))) },
-    screens: { draw: async (page) => pictures[page] ?? null },
     graphGit: null,
     clock: { today: () => '2026-12-26' },
   };

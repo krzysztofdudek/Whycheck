@@ -8,7 +8,7 @@ rules:
   inside-is-pure:
     why: The same graph and code give the same answer on every machine and at every hour (design/architecture.md).
   models-are-settings:
-    why: The decision model has its own weights, and a name in the middle of the code would part the two (design/architecture.md).
+    why: The settings say which decision model is asked, and a name in the middle of the code passes them by (design/architecture.md).
   catches-say-why:
     why: A dropped failure of a model or of a run would read as a pass (design/architecture.md).
   functions-stay-small:
@@ -80,9 +80,6 @@ types:
     paths: ["scripts/*.ts"]
     may_use: [script, source]
     rules: [functions-stay-small, files-stay-small, catches-say-why, models-are-settings]
-  learning-set:
-    about: Labelled steps from which the weights of the decision model are learnt.
-    paths: ["scripts/*.jsonl"]
   command-page:
     about: What the user meets. The command docs prints it.
     paths: ["design/commands.md"]

@@ -1,5 +1,6 @@
+// One form of letters and quotation marks, which keyboards write in several, and single spaces.
 export function flat(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+  return text.normalize('NFC').replace(/[‘’‚‛]/g, "'").replace(/[“”„‟«»]/g, '"').replace(/\s+/g, ' ').trim();
 }
 
 export function cut(text: string, most: number): string {
@@ -35,4 +36,13 @@ export function placesOfQuote(quote: string, words: string): number[] {
     if (!inWord(words[at - 1], quote[0]) && !inWord(quote.at(-1), words[at + quote.length])) found.push(at);
   }
   return found;
+}
+
+// The sentence or sentences of the words in which the quote stands.
+export function wholeAround(quote: string, words: string): string {
+  const [at] = placesOfQuote(quote, words);
+  if (at === undefined) return quote;
+  const before = Math.max(...['. ', '! ', '? '].map((end) => words.lastIndexOf(end, at - 1))) + 1;
+  const after = /[.!?](?=\s|$)/.exec(words.slice(Math.max(at, at + quote.length - 1)));
+  return words.slice(before <= 0 ? 0 : before, after === null ? undefined : Math.max(at, at + quote.length - 1) + after.index + 1).trim();
 }

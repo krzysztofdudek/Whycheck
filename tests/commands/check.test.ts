@@ -1,124 +1,205 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { again } from '../../src/commands/again.ts';
+import { agree } from '../../src/commands/agree.ts';
 import { check } from '../../src/commands/check.ts';
+import { ended } from '../../src/commands/ended.ts';
 import { overrule } from '../../src/commands/overrule.ts';
 import { areasOf } from '../../src/core/graph/areas.ts';
 import { readGraph } from '../../src/core/graph/read-graph.ts';
-import type { Question } from '../../src/ports/models.ts';
-import type { World } from '../doubles/outside.ts';
+import { answers, kindOf } from '../doubles/answers.ts';
+import type { Functions, World } from '../doubles/outside.ts';
 import { GRAPH, SOURCE, carPark, outside } from '../doubles/outside.ts';
 
-const nothing = ({ prompt }: Question): string => (prompt.includes('"exclude"') ? '{"exclude":[],"think":[]}' : '[]');
-const look = async (world: World, full = false): Promise<{ text: string; exit: number }> => check(outside(world), { base: null, full, graph: false });
+const plain = { base: null, full: false, graph: false, commit: false };
+type Outcome = { text: string; exit: number };
+const look = async (world: World, options: Partial<typeof plain> = {}): Promise<Outcome> => check(outside({ answer: answers(), ...world }), { ...plain, ...options });
 
 const CONTRACT = 'fee(hours) -> grosze';
-const hash = areasOf(readGraph([{ area: 'parking', text: GRAPH }]), new Map([['parking', CONTRACT]]))[0]?.hash ?? '';
-const example = (gives: number, graph = hash): string => `${JSON.stringify({ of: 'price', graph, at: 'src/fee.js#fee', args: [1], gives })}\n`;
-const called = (gives: number, graph?: string): Record<string, string> => ({ '.whycheck/contracts/parking.md': CONTRACT, '.whycheck/examples/parking.jsonl': example(gives, graph) });
+const hashOf = (graph: string): string => areasOf(readGraph([{ area: 'parking', text: graph }]), new Map([['parking', CONTRACT]]))[0]?.hash ?? '';
+const examples = (gives: (hours: number) => number, graph = GRAPH, hours = [1, 2]): string => hours.map((one) => `${JSON.stringify({ of: 'price', graph: hashOf(graph), at: 'src/fee.js#fee', args: [one], gives: gives(one) })}\n`).join('');
+const FILES = { '.whycheck/contracts/parking.md': CONTRACT, '.whycheck/examples/parking.jsonl': examples((hours) => hours * 600) };
+const old = carPark(FILES);
+const code = (rate: number): string => `export function fee(hours) {\n  return hours * ${rate};\n}\n`;
+const rate = (now: number, build = now, base = 600): Functions => ({ 'src/fee.js#fee': (hours: number) => hours * now, 'base/src/fee.js#fee': (hours: number) => hours * base, 'build#fee': (hours: number) => hours * build });
+const DEARER = GRAPH.replace('6.00', '7.00');
 
-test('a product as agreed passes, and is not read twice', async () => {
-  const world = outside({ now: carPark(), answer: nothing });
-  const first = await check(world, { base: null, full: false, graph: false });
-  assert.equal(first.exit, 0, first.text);
-  assert.match(first.text, /^whycheck: PASS +1 sentences, 0 examples\n$/);
+test('a product as agreed passes, and nobody is asked twice', async () => {
+  const world = outside({ now: carPark(), answer: answers() });
+  assert.match((await check(world, plain)).text, /^whycheck: PASS +1 sentences, 0 calls run\n$/);
   const asked = world.asked.length;
-  await check(world, { base: null, full: false, graph: false });
+  assert.equal((await check(world, plain)).exit, 0);
   assert.equal(world.asked.length, asked);
 });
 
-test('a change that touches nothing of the product asks no model', async () => {
-  const world = outside({ now: carPark({ 'README.md': 'new' }), before: carPark() });
-  const { text, exit } = await check(world, { base: null, full: false, graph: false });
-  assert.equal(exit, 0, text);
-  assert.equal(world.asked.length, 0);
+test('nothing to compare is no pass', async () => {
+  await assert.rejects(look({ now: old, before: old }), /nothing differs from this commit, so nothing was checked/);
 });
 
-test('a name without a sentence is a fault, and a helper of a place is not', async () => {
-  const code = 'import { round } from "./round.js";\nfunction hourly() { return 6; }\nexport function fee(hours) { return round(hours * hourly()); }\n';
-  const rest = { 'src/fee.js': code, 'src/round.js': 'export const round = (x) => x;\nexport const spare = 1;\n' };
-  const { text, exit } = await look({ now: carPark(rest), before: carPark(), answer: nothing });
-  assert.equal(exit, 1);
-  assert.match(text, /unasked +src\/round\.js#spare/);
-  assert.match(text, /FAIL +1 faults/);
-});
-
-test('code older than its graph is debt and stops nothing', async () => {
-  const old = carPark({ 'src/old.js': 'export const old = 1;\n' });
-  const { text, exit } = await look({ now: { ...old, 'src/fee.js': `${old['src/fee.js']}// a note\n` }, before: old, answer: nothing });
-  assert.equal(exit, 0, text);
-  assert.match(text, /debt 1 names/);
-});
-
-test('a place that goes is a fault, and one that was never there is to be built', async () => {
-  const more = `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n  at: src/lost.js#lost\n`;
-  const gone = await look({ now: carPark({ 'src/fee.js': 'export function price() {}\n' }), before: carPark(), answer: nothing });
-  assert.match(gone.text, /gone +price/);
-  const built = await look({ now: carPark({ '.whycheck/graph/parking.yaml': more }), before: carPark(), answer: nothing });
-  assert.equal(built.exit, 0, built.text);
-  assert.match(built.text, /to be built 1/);
-});
-
-test('an edited source is a fault', async () => {
-  const { text } = await look({ now: carPark({ '.whycheck/sources/letter.md': `${SOURCE}And more.\n` }), before: carPark() });
-  assert.match(text, /edited +letter/);
-});
-
-test('a broken example names the call, what came and what should come', async () => {
-  const { text, exit } = await look({ now: carPark(called(600)), functions: { 'src/fee.js#fee': () => 6 }, answer: nothing });
-  assert.equal(exit, 1);
-  assert.match(text, /broken +price\n +why: +fee\(1\) gives 6, and the graph says 600\n +next: mend src\/fee\.js#fee/);
-});
-
-test('examples of another graph are not run', async () => {
-  const { text } = await look({ now: carPark(called(600, 'other')), functions: { 'src/fee.js#fee': () => 6 }, answer: nothing });
-  assert.match(text, /not fresh +parking/);
-  assert.doesNotMatch(text, /broken/);
-});
-
-test('another result without a changed sentence is a fault, also when the example was changed with it', async () => {
-  const functions = { 'src/fee.js#fee': () => 700, 'base/src/fee.js#fee': () => 600 };
-  const { text } = await look({ now: carPark({ ...called(700), 'src/fee.js': 'export function fee() { return 700; }\n' }), before: carPark(called(600)), functions, answer: nothing });
-  assert.match(text, /differs +price\n +why: +fee\(1\) gave 600 and now gives 700/);
-});
-
-test('something inside a place is a fault when a stronger model confirms it', async () => {
-  const answer = (said: string) => (question: Question): string => (question.prompt.includes('Another reader answered') ? said : !question.prompt.includes('No code may do anything') ? nothing(question) : '[{"what":"keeps results in a cache","line":"return hours * 6;"}]');
-  const yes = await look({ now: carPark(), answer: answer('Yes.') });
-  assert.match(yes.text, /unasked +src\/fee\.js:2\n +why: +keeps results in a cache; no sentence asks for it/);
-  assert.equal((await look({ now: carPark(), answer: answer('No') })).exit, 0);
-  const world = outside({ now: carPark(), answer: answer('Yes.') });
-  await check(world, { base: null, full: false, graph: false });
-  const before = world.asked.length;
-  assert.equal((await check(world, { base: null, full: false, graph: false })).exit, 1);
-  assert.equal(world.asked.length, before);
-  await overrule(world, { where: 'src/fee.js:2', who: 'Ania', words: 'That is no cache.' });
-  const after = await check(world, { base: null, full: false, graph: false });
-  assert.equal(after.exit, 0, after.text);
-  await assert.rejects(overrule(world, { where: 'src/fee.js:2', who: 'Ania', words: 'x' }), /no model has a finding there/);
-});
-
-test('without an answer of the model nothing passes', async () => {
-  const { text, exit } = await look({ now: carPark() });
+test('questions that wait are no pass', async () => {
+  const { text, exit } = await look({ now: carPark(), answer: () => null });
   assert.equal(exit, 2);
   assert.match(text, /NOT YET, questions wait/);
 });
 
-test('with --full old differences are listed as debt, and only the change stops', async () => {
-  const old = carPark({ 'src/old.js': 'export const old = 1;\n', '.whycheck/sources/letter.md': SOURCE.replace('6 zł', '7 zł') });
-  const quietly = await look({ now: old, before: old, answer: nothing }, true);
-  assert.equal(quietly.exit, 0, quietly.text);
-  assert.match(quietly.text, /debt, not from this change: 2\n\nquote +price[\s\S]*unasked +src\/old\.js#old/);
-  const { text, exit } = await look({ now: { ...old, 'src/new.js': 'export const fresh = 1;\n' }, before: old, answer: nothing }, true);
+test('another result without a changed sentence is a fault, asks nobody, and is found next to the examples', async () => {
+  const world = outside({ now: { ...old, 'src/fee.js': code(7) }, before: old, functions: rate(700), answer: answers() });
+  const { text, exit } = await check(world, plain);
   assert.equal(exit, 1);
-  assert.match(text, /debt, not from this change: 2[\s\S]*unasked +src\/new\.js#fresh[\s\S]*FAIL +1 faults/);
+  assert.match(text, /broken +price\n +why: +fee\(1\) gives 700, and the graph says 600/);
+  assert.ok(!world.asked.some((one) => kindOf(one) === 'build'));
+  const odd: Functions = { ...rate(600), 'src/fee.js#fee': (hours: number) => (hours === 3 ? 1 : hours * 600) };
+  assert.match((await look({ now: { ...old, 'src/fee.js': code(8) }, before: old, functions: odd })).text, /differs +parking\n +why: +fee\(3\) gave 1800 and now gives 1/);
 });
 
-test('in an old file only what the change adds is read as unasked', async () => {
-  const old = carPark();
-  const now = { ...old, 'src/fee.js': `${old['src/fee.js']}// a note\n` };
-  const answer = (line: string) => (question: Question): string => (question.prompt.includes('Another reader answered') ? 'Yes.' : question.prompt.includes('No code may do anything') ? JSON.stringify([{ what: 'something', line }]) : nothing(question));
-  assert.doesNotMatch((await look({ now, before: old, answer: answer('return hours * 6;') })).text, /fee\.js:2/);
-  const moved = { ...now, '.whycheck/graph/parking.yaml': GRAPH.replace('6.00', '7.00') };
-  assert.match((await look({ now: moved, before: old, answer: answer('return hours * 6;') })).text, /unasked +src\/fee\.js:2/);
-  assert.match((await look({ now: { ...now, 'src/fee.js': 'export function fee(hours) {\n  const memo = new Map();\n  return hours * 6;\n}\n' }, before: old, answer: answer('const memo = new Map();') })).text, /unasked +src\/fee\.js:2/);
+test('examples are run whatever file was changed', async () => {
+  assert.match((await look({ now: { ...old, 'prices.json': '7' }, before: old, functions: rate(700) })).text, /broken +price/);
+});
+
+test('a change that brings the code to what the sentences say is no fault', async () => {
+  const wrong: Functions = { ...rate(600), 'base/src/fee.js#fee': (hours: number) => (hours === 3 ? 1 : hours * 600) };
+  const { text, exit } = await look({ now: { ...old, 'src/fee.js': `${code(6)}// mended\n` }, before: old, functions: wrong });
+  assert.equal(exit, 0, text);
+});
+
+test('a changed sentence is held against one version written from the sentences alone, which makes the examples', async () => {
+  const now = { ...old, '.whycheck/graph/parking.yaml': DEARER, 'src/fee.js': code(7) };
+  const answer = answers({ together: '{"exclude":[],"open":[],"calls":[{"n":0,"name":"fee","args":[24]}]}' });
+  const apart = await look({ now, before: old, functions: rate(600, 700), answer });
+  assert.equal(apart.exit, 1);
+  assert.match(apart.text, /apart +parking\n +why: +fee\(24\) gives 14400, and a version written from the sentences alone gives 16800/);
+  const world = outside({ now, before: old, functions: rate(700), answer });
+  const { text, exit } = await check(world, plain);
+  assert.equal(exit, 0, text);
+  assert.equal(world.asked.filter((one) => kindOf(one) === 'build').length, 1);
+  assert.match(world.tree['.whycheck/examples/parking.jsonl'] ?? '', /"args":\[24\],"gives":16800/);
+  // With the examples and the verdicts at hand nobody is asked, as in CI.
+  const ci = outside({ now: Object.fromEntries(Object.entries(world.tree).filter(([path]) => !/^base\/|\.local/.test(path))), before: old, functions: rate(700), answer: () => null });
+  assert.equal((await check(ci, plain)).exit, 0);
+  assert.equal(ci.asked.length, 0);
+  // Another behaviour of the code than the one that was compared needs a new comparison.
+  const later = outside({ now: ci.tree, before: old, functions: { ...rate(700), 'src/fee.js#fee': (hours: number) => (hours === 25 ? 1 : hours * 700) }, answer: () => null });
+  assert.equal((await check(later, plain)).exit, 2);
+});
+
+test('a wrong version can be answered by another one, but not without an end', async () => {
+  const now = { ...old, '.whycheck/graph/parking.yaml': DEARER, 'src/fee.js': code(7) };
+  const world = outside({ now, before: old, functions: rate(700, 1), answer: answers() });
+  assert.match((await check(world, plain)).text, /whycheck again parking/);
+  assert.match((await again(world, 'parking')).text, /one more version/);
+  assert.equal((await check(world, plain)).exit, 1);
+  await again(world, 'parking');
+  await assert.rejects(again(world, 'parking'), /3 versions already/);
+});
+
+test('a changed line that nobody asked for is a fault when it is confirmed, and an old one is not read', async () => {
+  const now = { ...carPark(), 'src/fee.js': 'const memo = new Map();\nexport function fee(hours) {\n  return memo.get(hours) ?? hours * 6;\n}\n' };
+  const found = JSON.stringify([{ n: 0, line: 'const memo = new Map();', what: 'keeps results in a cache' }]);
+  assert.match((await look({ now, before: carPark(), answer: answers({ lines: found }) })).text, /unasked +src\/fee\.js:1\n +why: +keeps results in a cache; no sentence asks for it/);
+  assert.equal((await look({ now, before: carPark(), answer: answers({ lines: found, confirm: '{"right":false}' }) })).exit, 0);
+  const world = outside({ now, before: carPark(), answer: answers() });
+  await check(world, plain);
+  assert.match(world.asked.find((one) => kindOf(one) === 'lines')?.prompt ?? '', /\+const memo/);
+  assert.ok(!(await look({ now: { ...carPark(), 'README.md': 'x' }, before: carPark(), answer: () => null })).text.includes('questions'));
+});
+
+test('a finding can be set aside by a person whose words say so, and by no others', async () => {
+  const now = { ...carPark(), 'src/fee.js': `const memo = 1;\n${carPark()['src/fee.js']}` };
+  const found = JSON.stringify([{ n: 0, line: 'const memo = 1;', what: 'a cache' }]);
+  const of = (aside: string): ReturnType<typeof outside> => outside({ now: { ...now, 'src/fee.js': now['src/fee.js'].replace('const memo = 1;', 'export function fee2() { return fee(1); }') , '.whycheck/graph/parking.yaml': GRAPH.replace('#fee', '#fee\n    - src/fee.js#fee2').replace('at: ', 'at:\n    - ') }, before: carPark(), answer: answers({ lines: found, aside }) });
+  const no = of('{"right":false}');
+  assert.equal((await check(no, plain)).exit, 1);
+  await assert.rejects(overrule(no, { where: 'src/fee.js', who: 'Ania', words: 'No, take that out.' }), /do not say that the finding is none/);
+  const yes = of('{"right":true}');
+  await check(yes, plain);
+  await overrule(yes, { where: 'src/fee.js', who: 'Ania', words: 'That is no cache.' });
+  const { text, exit } = await check(yes, plain);
+  assert.equal(exit, 0, text);
+});
+
+test('a name without a sentence is a fault, a helper of a place is not, and an older one is debt', async () => {
+  const rest = { 'src/fee.js': 'import { round } from "./round.js";\nexport function fee(hours) { return round(hours * 6); }\n', 'src/round.js': 'export const round = (x) => x;\nexport const spare = 1;\n' };
+  const { text } = await look({ now: carPark(rest), before: carPark() });
+  assert.match(text, /unasked +src\/round\.js#spare/);
+  assert.match(text, /FAIL +1 faults/);
+  const debt = await look({ now: carPark({ ...rest, 'src/fee.js': `${rest['src/fee.js']}// a note\n` }), before: carPark(rest) });
+  assert.equal(debt.exit, 0, debt.text);
+  assert.match(debt.text, /debt 1 names/);
+});
+
+test('a place that goes is a fault, and one that was never there is to be built', async () => {
+  assert.match((await look({ now: carPark({ 'src/fee.js': 'export function price() {}\n' }), before: carPark() })).text, /gone +price/);
+  const built = await look({ now: carPark({ '.whycheck/graph/parking.yaml': `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n  at: src/lost.js#lost\n` }), before: carPark() });
+  assert.equal(built.exit, 0, built.text);
+  assert.match(built.text, /to be built 1/);
+});
+
+test('a file that was renamed keeps its examples', async () => {
+  const { 'src/fee.js': fee = '', ...rest } = old;
+  const now = { ...rest, 'src/price.js': fee, '.whycheck/graph/parking.yaml': GRAPH.replace('src/fee.js', 'src/price.js') };
+  const { text, exit } = await look({ now, before: old, functions: { 'src/price.js#fee': (hours: number) => hours * 600, 'build#fee': (hours: number) => hours * 600 } });
+  assert.equal(exit, 0, text);
+});
+
+test('what guards the product does not vanish quietly', async () => {
+  const story = { '.whycheck/stories/parking.jsonl': `${JSON.stringify({ of: 'price', story: 'One hour is 6 zł.', at: 'src/fee.js#fee', args: [1], gives: 600, yes: 'letter' })}\n` };
+  const { '.whycheck/contracts/parking.md': _, ...bare } = old;
+  assert.match((await look({ now: bare, before: old, functions: rate(600) })).text, /gone +parking\n +why: +its contract was taken away/);
+  assert.match((await look({ now: { ...old, '.whycheck/examples/parking.jsonl': examples((hours) => hours * 600, GRAPH, [1]) }, before: old, functions: rate(600) })).text, /gone +parking\n +why: +1 of its examples were taken away/);
+  assert.match((await look({ now: old, before: { ...old, ...story }, functions: rate(600) })).text, /gone +price\n +why: +a story that somebody accepted/);
+});
+
+test('words that a sentence answered for are named when the sentence goes', async () => {
+  const more = { '.whycheck/sources/letter.md': `${SOURCE}The gate closes at ten every night.\n`, '.whycheck/graph/parking.yaml': `${GRAPH}gate:\n  text: The gate closes at 22:00.\n  from:\n    - { source: letter, quote: The gate closes at ten every night. }\n` };
+  assert.match((await look({ now: carPark({ ...more, '.whycheck/graph/parking.yaml': GRAPH }), before: carPark(more) })).text, /lost +letter\n +why: +nothing was done with "The gate closes at ten every night\."/);
+});
+
+test('files leave covers only with a yes, and are judged by this change anyway', async () => {
+  const now = { ...old, '.whycheck/config.yaml': 'covers: ["lib/**"]\n', 'src/fee.js': code(7) };
+  const world = outside({ now, before: old, functions: rate(700), answer: answers() });
+  assert.match((await check(world, plain)).text, /no yes +covers\n +why: +nobody approved that these files are no longer held against the graph: src\/fee\.js/);
+  await agree(world, { who: 'Ania', words: 'Leave src out.', names: ['covers'] });
+  assert.match((await check(world, plain)).text, /broken +price/);
+  assert.match(world.asked.find((one) => kindOf(one) === 'words')?.prompt ?? '', /From now on only these files/);
+});
+
+test('a story goes with the sentence that was changed knowingly, and the others stay', async () => {
+  const story = (of: string, hours: number, gives: number): string => `${JSON.stringify({ of, story: `${hours} hours.`, at: 'src/fee.js#fee', args: [hours], gives, yes: 'letter' })}\n`;
+  const before = { ...old, '.whycheck/stories/parking.jsonl': story('price', 1, 600) + story('price', 0, 0) };
+  const world = outside({ now: { ...before, '.whycheck/graph/parking.yaml': DEARER }, before, functions: rate(700), answer: answers() });
+  assert.match((await check(world, plain)).text, /this story ends otherwise now and was taken out, so tell the person: 1 hours\./);
+  assert.equal(world.tree['.whycheck/stories/parking.jsonl'], story('price', 0, 0));
+  assert.match((await look({ now: { ...before, 'x.txt': '1' }, before, functions: rate(700) })).text, /story +price\n +why: +somebody accepted "1 hours\."/);
+});
+
+test('a story of a sentence that did not change is a fault when another change ends it otherwise', async () => {
+  const more = `${GRAPH}night:\n  text: The night is free.\n  from: [price]\n  at: src/fee.js#fee\n`;
+  const story = { '.whycheck/stories/parking.jsonl': `${JSON.stringify({ of: 'night', story: '1 hours.', at: 'src/fee.js#fee', args: [1], gives: 600, yes: 'letter' })}\n` };
+  const before = { ...old, ...story, '.whycheck/graph/parking.yaml': more };
+  assert.match((await look({ now: { ...before, '.whycheck/graph/parking.yaml': more.replace('6.00', '7.00') }, before, functions: rate(700) })).text, /story +night\n +why: +somebody accepted "1 hours\."/);
+});
+
+test('results that differ only far behind their beginning differ', async () => {
+  const long = (end: string) => () => 'x'.repeat(400) + end;
+  const { text } = await look({ now: { ...old, '.whycheck/graph/parking.yaml': DEARER }, before: old, functions: { 'src/fee.js#fee': long('a'), 'base/src/fee.js#fee': long('a'), 'build#fee': long('b') } });
+  assert.match(text, /apart +parking/);
+});
+
+test('with --full old differences are debt, and only the change stops', async () => {
+  const past = carPark({ 'src/old.js': 'export const old = 1;\n' });
+  assert.equal((await look({ now: past, before: past }, { full: true })).exit, 0);
+  assert.match((await look({ now: { ...past, 'src/new.js': 'export const fresh = 1;\n' }, before: past }, { full: true })).text, /debt, not from this change: 1[\s\S]*src\/old\.js#old[\s\S]*unasked +src\/new\.js#fresh[\s\S]*FAIL +1 faults/);
+});
+
+test('a commit takes everything that was judged', async () => {
+  assert.equal((await look({ now: carPark(), unstaged: ['.whycheck/verdicts'] }, { commit: true })).exit, 1);
+  assert.equal((await look({ now: carPark() }, { commit: true })).exit, 0);
+});
+
+test('the end of a turn sends the agent back for a promise and for code nobody asked for', async () => {
+  const at = async (world: Partial<World>, cut: number | undefined): Promise<Outcome> => ended(outside({ now: old, before: old, functions: rate(600), ...(cut === undefined ? {} : { sieve: () => cut }), ...world }), 'The numbers follow.');
+  assert.match((await at({}, 0.9)).text, /Write the answer now/);
+  assert.deepEqual([(await at({}, 0.1)).exit, (await at({}, 0.5)).exit, (await at({}, undefined)).exit], [0, 0, 0]);
+  assert.equal((await at({ now: { ...old, '.whycheck/config.yaml': 'covers: ["src/**"]\nprivate: true\n' } }, 0.9)).exit, 0);
+  assert.match((await at({ now: { ...old, 'src/fee.js': code(7) }, functions: rate(700) }, 0.1)).text, /nobody agreed[\s\S]*broken +price/);
 });

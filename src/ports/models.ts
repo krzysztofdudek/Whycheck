@@ -12,6 +12,8 @@ export interface Question {
   prompt: string;
   // The same question may be answered anew, by somebody who does not know the first answer.
   number?: number;
+  // The answer is needed only by a later command, so nobody waits for it now.
+  later?: boolean;
 }
 
 export interface Waiting {
@@ -19,10 +21,13 @@ export interface Waiting {
   file: string;
   // Why an answer that is there is none.
   wrong: string | null;
+  later: boolean;
 }
 
 // Nothing here asks a model. ask gives the answer that a helper of the agent wrote down, or null, and then the question waits.
 export interface Models {
   ask(question: Question): Promise<string | null>;
   waiting(): readonly Waiting[];
+  // Is there a question without whose answer the command cannot end?
+  waits(): boolean;
 }

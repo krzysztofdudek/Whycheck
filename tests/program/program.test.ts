@@ -38,7 +38,8 @@ before(() => {
 after(() => rmSync(root, { recursive: true, force: true }));
 
 test('check compares the files with the last commit of main', () => {
-  assert.match(run(CLI, ['check']).out, /PASS +0 sentences/);
+  assert.match(run(CLI, ['check']).out, /nothing differs from this commit/);
+  assert.equal(run(CLI, ['check']).exit, 2);
   put('src/spare.js', 'export const spare = 1;\n');
   const { out, exit } = run(CLI, ['check']);
   rmSync(join(root, 'src/spare.js'));
@@ -66,7 +67,7 @@ test('what has to be judged waits as files, and the same command goes on with th
   const files = (out: string): string[] => [...out.matchAll(/^ {2}(?:strong|small) +(\S+)/gm)].map(([, file]) => file ?? '');
   const first = run(CLI, ['check']);
   assert.equal(first.exit, 2);
-  assert.match(first.out, /questions wait: 2\n/);
+  assert.match(first.out, /questions wait: 1\n/);
   const answer = (file: string): string => /into the file (\S+)\. Then/.exec(readFileSync(join(root, file), 'utf8'))?.[1] ?? '';
   for (const file of files(first.out)) put(answer(file), 'I think it is fine.');
   assert.match(run(CLI, ['check']).out, /again: the answer holds no JSON list/);
@@ -74,7 +75,7 @@ test('what has to be judged waits as files, and the same command goes on with th
   assert.match(run(CLI, ['check']).out, /PASS/);
   put('src/fee.js', carPark()['src/fee.js'] ?? '');
   put('.whycheck/graph/parking.yaml', `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n`);
-  for (const file of files(run(CLI, ['check', '--graph']).out)) put(answer(file), '{"exclude":[]}');
+  for (const file of files(run(CLI, ['check', '--graph']).out)) put(answer(file), '{"exclude":[{"n":9}]}');
   assert.match(run(CLI, ['check', '--graph']).out, /again: the answer (?:lacks a part|holds no JSON list)/);
   put('.whycheck/graph/parking.yaml', GRAPH);
   put('src/fee.js', carPark()['src/fee.js'] ?? '');

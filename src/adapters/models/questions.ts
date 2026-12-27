@@ -22,14 +22,15 @@ export function openQuestions(files: Files, shown: (path: string) => string): Mo
   const waiting = new Map<string, Waiting>();
   return {
     waiting: () => [...waiting.values()],
+    waits: () => [...waiting.values()].some(({ later }) => !later),
     ask: async (question) => {
-      const { who, system, prompt, number = 0 } = question;
+      const { who, system, prompt, number = 0, later = false } = question;
       const name = `${FOLDER}/${shortHash(JSON.stringify([who, system, prompt, number]))}`;
       const answer = files.read(`${name}.answer.md`);
       const wrong = answer === null ? null : wrongIn(answer, question);
       if (answer !== null && wrong === null) return answer;
       files.write(`${name}.md`, page(question, shown(`${name}.answer.md`)));
-      waiting.set(name, { who, file: shown(`${name}.md`), wrong });
+      waiting.set(name, { who, file: shown(`${name}.md`), wrong, later });
       return null;
     },
   };

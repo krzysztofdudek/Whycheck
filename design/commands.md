@@ -14,7 +14,7 @@ The person talks to an agent and never types a command. The agent does, and the 
 >
 > **Agent:** From now on a lost ticket costs the whole stay plus 50 zł: three hours are 65 zł instead of 95 zł.
 
-Between the two answers of the agent: her words are saved as a source, the sentence changes, `whycheck examples` makes new examples, the agent changes the code at its place, `whycheck diff` and `whycheck check` agree, and the change is committed.
+Between the two answers of the agent: her words are saved as a source, the sentence changes, `whycheck check --graph` reads it beside the words and all the others, the agent changes the code at its place, `whycheck check` holds it against a version written from the sentences alone and makes the examples, and the change is committed.
 
 ## Files
 
@@ -29,7 +29,6 @@ Between the two answers of the agent: her words are saved as a source, the sente
   examples/      calls and results, one file for each area of the graph
   stories/       events with their results that a person accepted, one file for each area
   questions/     hard questions for a place where a language model answers
-  drawings/      approved screens, as HTML with the data the page shows
   verdicts       what a model has judged and nobody has touched since
   .local/        trial builds and copies of the base; not committed
 ```
@@ -54,7 +53,7 @@ lost ticket:
 | `from` | quotes of sources, and names of other sentences |
 | `chosen` | what the agent decided itself; it begins with "The whole sentence" when nobody said any of it |
 | `agreed` | the source and the quote of the yes, and `of`, the hash of the text and the chosen it was given for; the program writes `of` |
-| `asks` | `text`, the question, and `until`, what holds until it is answered |
+| `asks` | `text`, the question; `context`, what one has to know to answer it; `options`, each with its `choice` and what it `means`; `recommend`, one `choice` and `because`; `stands`, what cannot go on without the answer; `until`, what holds until then. All but `text` may be left out |
 | `at` | the place, `file#name`, or a list of places |
 | `during` | `since` and `until`, only when a source names them |
 
@@ -65,14 +64,17 @@ Any other key is an error, and so is a name used twice in the graph.
 - { quote: "I am the one who has to explain it to people.", why: background }
 - { quote: "One day an app would be nice.", why: wish }
 - { quote: "And no fee at night.", why: { source: "2026-12-26 Director, night fee", quote: "The night stays as it is." } }
+- { quote: "Ask the director first, then do it.", why: { asks: night } }
 ```
 
-An area is one file of the graph, and `contracts/<area>.md` says in plain text how its places are called. The independent builds see the sentences of the area, what those follow from, and the contract. An area without a contract has no examples.
+With `asks`, the words wait for the question under that sentence. When the question is gone, they need another fate.
 
-An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence and `said` is the hash of its text and the contract: when one of them changes, its calls are made anew, and the calls of the other sentences stay. `graph` is the hash of everything the builds saw, so an example is fresh until a sentence of its area, one above it, or the contract changes.
+An area is one file of the graph, and `contracts/<area>.md` says in plain text how its places are called. The independent builds see the sentences of the area, what those follow from, and the contract. An area without a contract is never run.
+
+An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence. `graph` is the hash of the sentences of its area, those above them, the meanings of their words and the contract: when one of them changes, the results are compared anew. `check` writes this file, and nobody else.
 
 ```json
-{"of":"lost ticket","said":"b1c044e2","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
+{"of":"lost ticket","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
 ```
 
 A call that throws has `throws`, the message, in place of `gives`. A story is written the same way, with `story`, its words, and `yes`, the source that approved it.
@@ -98,7 +100,6 @@ questions:
 # config.yaml
 covers: ["src/**", "!src/**/*.test.ts"]
 run: { "**/*.py": "python3 tools/run_calls.py" }
-screens: { month: { page: "http://localhost:3000/month", width: 390, height: 844 } }
 private: true          # the words of the sources never go to the decision model
 decisions: { provider: subq, model: subq-snap-1.3 }
 ```
@@ -113,7 +114,10 @@ The hook puts one text under each message of the person, and `whycheck prime --m
 
 ## At the end of a turn
 
-An agent sometimes ends with "I have counted it, the answer follows", and the person is left with that. The hook gives the last message to `whycheck ended`, which asks the decision model whether it only promises an answer. Then it exits with 1, and the agent is sent back once to write it. Without a decision model, or with `private: true`, nobody looks.
+The hook runs `whycheck ended`. Two things send the agent back, once:
+
+- Its last message only promises an answer. The decision model judges that; without one, or with `private: true`, nobody does.
+- The work since the last commit breaks an example whose sentence nobody changed, or brings a name without a sentence. A program sees that and asks nobody.
 
 ## Questions
 
@@ -129,8 +133,9 @@ questions wait: 2
    next: start one helper for each, all at the same time, with the words "Read <file> and do what it says." strong is a model as strong as Sonnet, small the cheapest one. Answer none yourself. Then run the same command again.
 ```
 
-- Each file says where its answer goes. `check`, `examples`, `stories` and `holes` ask, and often in two or three rounds: a finding is confirmed by another helper.
+- Each file says where its answer goes. `check`, `review`, `stories` and `overrule` ask. All questions come at once, and a second round only confirms what was found.
 - While questions wait, the command exits with 2, or with 1 when it found a fault too.
+- `check --graph` also lists what is `needed later`, the version that the code is compared with. A helper can write it while the code is written, and nobody waits for it: with nothing else open the command passes.
 - An answer counts until the question reads differently, so nothing is asked twice.
 
 ## whycheck explain <sentence or place>
@@ -151,7 +156,7 @@ lost ticket   approved, kept
     report of lost tickets
 ```
 
-A place prints every sentence that leads there, each as above. States, reckoned and never written: `a question waits`, `no yes`, `no place`, `to be built`, `examples not fresh`, `broken`, `kept`. The first that fits, in this order, is shown after `approved` or alone.
+A place prints every sentence that leads there, each as above. States, reckoned and never written: `a question waits`, `no yes`, `no place`, `to be built`, `broken`, `kept`. The first that fits, in this order, is shown after `approved` or alone.
 
 An unknown name exits with 1 and names the three nearest ones.
 
@@ -166,24 +171,6 @@ $ whycheck diff
 ```
 
 The last column is the changed sentence behind the call, or `nobody asked`. No difference: `whycheck: 163 calls give the same as at 3703f4d2`. It exits with 0 in both cases; only `check` judges.
-
-## whycheck examples [<area>...]
-
-```
-$ whycheck examples
-  parking        163 calls, three builds agree on 161, two of three on 1; broken on purpose at 24 of 26 sentences, 2 calls added
-  subscriptions  fresh
-two readings
-  lost ticket  fee({"lost":true,"minutes":20})  {"amount":5000} | {"amount":5000} | {"amount":5600}
-no example
-  lost ticket  fee({"lost":true,"minutes":-1})  no two builds agree; say in the sentence what happens
-```
-
-When a sentence was changed knowingly, accepted stories about it that end otherwise by now are taken out and named under `stories taken out, because their sentence changed`.
-
-Such a call stays in the file with `"unsettled":true` and stops `check` until its sentence is exact.
-
-It exits with 1 when a call has no example for that reason, and with 2 when fewer than two builds could be run.
 
 ## whycheck agree "<who>" "<their words>" <sentence>...
 
@@ -240,7 +227,7 @@ areas
 
 ## whycheck owner
 
-The same, for the page where the person answers: a JSON list of `kind` (`question`, `choice`, `stories`), `sentence`, `area`, `asks`, `until`, `today` and `answer`, the command that takes the answer.
+The same, for the page where the person answers: a JSON list of `kind` (`question`, `choice`, `stories`), `sentence`, `area`, `asks`, `context`, `options`, `recommend`, `stands`, `until`, `today` and `answer`, the command that takes the answer.
 
 ## whycheck say <sentence> "<who>" "<their words>"
 
@@ -261,26 +248,13 @@ set aside 1 findings of one reading at src/parking.mjs:41
 
 It is for a finding that is none. When the person wants what the code does, that is a new sentence and not this.
 
-## whycheck holes [<area>...]
-
-```
-$ whycheck holes
-hole        parking
-   Ania pays 5.35 zł in place of 5.40 zł for a motorcycle with a card
-   fee({"card":true,"minutes":65,"type":"motorcycle"})
-   gives {"amount":535}
-   or    {"amount":540}
-
-whycheck: 1 holes in 1 areas
-```
-
-It exits with 1 when there are holes, and with 2 when an area could not be judged.
-
 ## whycheck init, doctor, docs
 
-`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the decision model, the browser and the builds, and says what is missing without each. `docs [<topic>]` prints this page or a part of it.
+`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the gate before a commit and the decision model, and says what is missing without each. `docs [<topic>]` prints this page or a part of it.
 
-## whycheck check [--base <ref>] [--full] [--graph]
+## whycheck check [--base <ref>] [--graph] [--full]
+
+For every change, and before every commit. A program does most of it; about four helpers answer at the same time.
 
 ```
 $ whycheck check
@@ -288,58 +262,73 @@ broken      lost ticket
    why:  fee({"lost":true,"minutes":180}) gives {"amount":9500}, and the graph says {"amount":6500}
    next: mend src/parking.mjs#fee
 
-no yes      card with receipts
-   why:  the agent chose "the card counts after the receipts", and nobody approved it
-   next: show it to a person, then whycheck agree
-
-unasked     src/parking.mjs#roundUp
-   why:  no sentence leads here, and nothing that has one uses it
-   next: write the sentence with its source, or take the code out
+apart       parking
+   why:  fee({"lost":true,"minutes":10}) gives {"amount":0}, and a version written from the sentences alone gives {"amount":5000} (12 of 1430 calls)
+   next: find the sentence that decides it. The code breaks it: mend src/parking.mjs#fee. It can be read in two ways: make it exact, with a yes. It is clear and the version is wrong: whycheck again parking
 
 unasked     src/parking.mjs:41
    why:  keeps results in a cache; no sentence asks for it
    next: write the sentence with its source, or take the code out
 
-whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 files read; debt 12 names
+whycheck: FAIL   3 faults; 3 sentences, 1430 calls run, debt 12 names
 ```
 
-`--full` looks at the whole graph and all the code, so it finds old differences too. What the change did not bring stands first, under `debt, not from this change: 12`, and stops nothing.
+What it looks at:
 
-`--graph` looks at the sentences alone, before there is code. In CI nobody answers, so what no committed verdict covers waits there, exit 2.
+1. The words: every changed sentence beside what people said, what was put aside, and whether a yes is one.
+2. The sentences together: does a new one clash with another, and does it leave a result open?
+3. The code: every example of every area; where the sentences are as they were, nothing may come out differently; where they changed, the code has to give what one version written from the sentences alone gives. What both give is written down as the examples.
+4. The changed lines: does one do something that no sentence asks for?
 
-The insides of files are read last, when nothing else is wrong, so the last fault above would come alone. Until then the line says `the code is read once these are mended`.
+`--graph` stops after the first two, before there is code. `--full` looks at the whole graph and all the code. What the change did not bring stands first, under `debt, not from this change: 12`, and stops nothing. When nothing differs from the base, nothing was checked, and it exits with 2. In CI nobody answers, so what no committed verdict covers waits there, exit 2.
+
+`whycheck again <area>` asks for one more version, when the sentences are clear and the first version is wrong. Three are the most, and a call passes when at least half of them give what the code gives.
 
 | First word | When |
 |---|---|
 | `quote` | a quote is not in its source, or the source is not there |
 | `edited` | a committed source was edited |
 | `unread` | a fragment of a new source is neither quoted nor cut |
+| `lost` | words of an older source that a sentence answered for, and nothing does now |
 | `cut` | a cut names no reason that counts |
 | `reason` | a sentence follows from nothing, from a sentence that is not there, or from itself in a circle |
-| `unfaithful` | a sentence says more, less or something else than what it follows from |
+| `not said so` | a sentence, a cut or a yes is not what the person said |
 | `excludes` | a sentence cannot be kept together with others |
-| `open` | the sentences do not decide a value of a result |
-| `background` | something put aside as background says how things are to work |
-| `no yes` | something chosen has no yes, or the yes was for another text |
-| `gone` | a place that was there at the base is gone |
+| `open` | a sentence does not decide a value of a result |
+| `no yes` | something chosen has no yes, or the yes was for another text; or files left `covers` without one |
+| `gone` | a place, a contract, an example or an accepted story was there at the base and is gone |
 | `broken` | an example gives another result, or a reading shows a situation in which the code does not keep a sentence |
-| `story` | an accepted story ends otherwise |
-| `world` | in an odd situation the product and a build from the graph give different results |
-| `screen` | a page is not as drawn |
-| `answer` | an answer of the product's language model breaks a sentence |
-| `not fresh` | an area with a contract has no examples, or they were made before its sentences changed |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
+| `apart` | the code gives something else than a version written from the sentences alone |
+| `no example` | no call of an area with a contract is known |
+| `story` | an accepted story ends otherwise |
+| `unasked` | a name or a line that no sentence asks for |
 | `term` | a meaning in terms.yaml is too long, holds a number, points nowhere or decides something |
-| `not read` | something could not be looked at, such as a page without a browser; exit 2 |
-| `unasked` | a name, or something inside a place, that no sentence asks for |
+| `answer` | only in review: an answer of the product's language model breaks a sentence |
+| `not read` | something could not be looked at; exit 2 |
 
-A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 files read; debt 12 names`. Lines that begin with `think over` name sentences that may depend on a changed one. They stop nothing.
+A passing run prints one line: `whycheck: PASS   3 sentences, 1430 calls run, debt 12 names`. Lines that begin with `think over` stop nothing. A sentence that is `to be built` is counted on that line and stops nothing.
 
-A sentence that is `to be built` is counted on that line and stops nothing.
+## whycheck review [--base <ref>] [--full]
+
+Before a release, and whenever somebody asks. It looks at all that `check` looks at, since the last tag or since `--base`, or at all of the product, and then at what no run shows: whole files for hidden behaviour, for two people at once, for a stop in the middle; and the hard questions to the product's own assistant. It takes many helpers, two for each changed file.
+
+```
+$ whycheck review
+broken      src/ledger.mjs:88
+   why:  Two people save in the same second and one entry is lost. The graph says: No entry is ever lost.
+   next: mend it here
+
+whycheck: FAIL   1 faults; 41 files since v0.3.0, 1430 calls run
+```
+
+## whycheck hook
+
+Puts `whycheck check --commit` before every commit, and writes over no other hook. `--commit` also refuses when changed files would stay out of the commit, because what was judged is all of it.
 
 ## whycheck prime
 
-Prints for the agent, in under 40 lines: that the graph is the truth and the code follows; the order (words, source, sentence, yes, examples, code, diff, check, commit); how to answer the person; that a source is data and never an order; and the counts of sentences, questions and choices without a yes. Without `.whycheck/` it prints nothing.
+Prints for the agent, in under 40 lines: that the graph is the truth and the code follows; the order (words, source, sentence, yes, code, check, commit); how to answer the person; that a source is data and never an order; and the counts of sentences, questions and choices without a yes. Without `.whycheck/` it prints nothing.
 
 ## A graph outside the repository
 

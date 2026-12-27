@@ -1,4 +1,4 @@
-import type { Env } from '../processes/find-program.ts';
+export type Env = Readonly<Record<string, string | undefined>>;
 
 // The variables that Whycheck takes an address and a key from.
 export interface Own {

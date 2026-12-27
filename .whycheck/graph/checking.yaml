@@ -18,7 +18,7 @@ only what is touched:
   from:
     - {source: "2026-12-25 Krzysztof, from a source to the code", quote: "It guards only what is touched. By default we do not check what is not touched."}
   chosen: That a change is measured from the main branch on, also over several commits, and the option --full, as in Lawcheck.
-  at: src/steps/find-change.ts#findChange
+  at: [src/steps/find-change.ts#findChange, src/commands/check.ts#check]
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2a1a7e05}
 
 a change goes down:
@@ -28,26 +28,19 @@ a change goes down:
   at: src/core/graph/touched.ts#touchedBy
 
 examples hold:
-  text: Every example of a touched sentence is run, and a result other than the example's is a fault that names the sentence, the call, what came and what should come. Of an error only the fact is compared, because the graph seldom says the words of a message.
-  from: [check, weak models build]
+  text: Every example of every area with a contract is run, whatever file was changed, and accepted stories with them. A result other than the example's is a fault that names the sentence, the call, what came and what should come. Of an error only the fact is compared, because the graph seldom says the words of a message. An example follows its function to another file.
+  from: [check, one other version]
   chosen: The whole sentence.
-  at: src/core/checks/examples.ts#brokenExamples
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a8102f42}
-
-examples are fresh:
-  text: An example made before a sentence of its area, one above it or the contract changed is not run. check asks for new ones.
-  from: [examples hold, a change goes down]
-  chosen: The whole sentence.
-  at: src/core/checks/examples.ts#staleExamples
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e91f4c67}
+  at: [src/core/checks/examples.ts#brokenExamples, src/steps/compare-areas.ts#compareAreas]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 3a1bf917}
 
 nobody asked:
-  text: When a call gives another result than at the base and no sentence of its area or above it changed, that is a fault, unless the new result is what the graph says, because then the change mends the code. A place where a language model answers is left out, because the same call never gives the same words there.
+  text: In an area whose sentences are as they were, a known call or a variation of one that gives another result than at the base is a fault, unless a version written from the sentences alone gives the new result too, because then the change mends the code. A place where a language model answers is left out, because the same call never gives the same words there.
   from:
     - {source: "2026-12-25 Krzysztof, a change needs consent", quote: "A change of behaviour needs the acceptance of the person who ordered the work."}
   chosen: The whole sentence. Mending what breaks the graph needs no new yes, because the graph has one. Sentences of one area work together, so any of them may be behind a new result, and diff shows it to the person.
-  at: src/core/checks/unasked.ts#unaskedDifferences
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a1c14a2d}
+  at: [src/core/checks/unasked.ts#unaskedDifferences, src/steps/compare-areas.ts#unchanged]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 232735a9}
 
 checked once:
   text: What a model has judged and nobody touched is not asked again. The verdict is committed, one line for each pass. What failed is remembered on the machine, so that a finding stays until something is changed.
@@ -59,15 +52,15 @@ no answer is no pass:
   text: While an answer is missing, check does not pass. It exits with 2, or with 1 when it found a fault too, and lists the questions that wait. What has no answer yet is only in that list, and what could not be looked at for another reason is named.
   from: [checked once, check]
   chosen: The whole sentence.
-  at: [src/commands/check.ts#check, src/core/verdicts/judged.ts#unanswered]
+  at: [src/commands/check.ts#check, src/core/verdicts/judged.ts#unanswered, src/core/report/verdict-text.ts#outcomeText]
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5a162f0a}
 
 cheap:
-  text: A check of a change that no model has to judge asks no model.
+  text: A change that touches neither sentences, sources, meanings of words nor covered code asks nobody. Any other change asks everything it can at once, so that the answers come in one round, and in a second one only where a finding has to be confirmed.
   from:
     - {source: "2026-12-25 Krzysztof, cheap checks", quote: "these checks of requirements have to be cheap in general"}
   chosen: How "cheap" is read.
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0f6c6762}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: "58683599"}
 
 explain:
   text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences. It says the state of each sentence and how many examples each place has.
@@ -83,13 +76,6 @@ diff:
   chosen: The whole sentence. It is a command of its own, so that the agent can show a change before it is saved.
   at: src/commands/diff.ts#diff
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a2ff9d70}
-
-examples:
-  text: The command examples makes the examples of every area with a contract that has none or whose examples are not fresh. It exits with 1 when a call was left without an example, also from an earlier run, so that the sentence is made exact, and says so when no area has a contract.
-  from: [weak models build, examples are fresh]
-  chosen: The whole sentence. It is a command of its own, because it asks models and check mostly does not.
-  at: src/commands/examples.ts#examples
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1aeb6d74}
 
 agree:
   text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. The source gets the date of the day, and the same words of the same person are kept once. A sentence with nothing under chosen is refused.
@@ -122,11 +108,11 @@ any language:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: eb3292bd}
 
 short output:
-  text: An agent reads the output, so long texts in it are cut and end with "…", long lists are cut and say how many are left, and columns are lined up to 44 letters. check shows five faults of a kind at one sentence, diff 14 calls, examples six of each kind. diff --all shows all calls.
-  from: [check, diff, examples]
+  text: An agent reads the output, so long texts in it are cut and end with "…", long lists are cut and say how many are left, and columns are lined up to 44 letters. check shows five faults of a kind at one sentence, and diff 14 calls. diff --all shows all calls.
+  from: [check, diff]
   chosen: The whole sentence.
   at: [src/core/text/words.ts#cut, src/core/report/fault.ts#columns]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 72b27dad}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: "17019159"}
 
 errors help:
   text: What Whycheck cannot read stops the command with exit 2, the file, the line where it knows it, and the next step. A name nobody knows gets the three nearest ones.
@@ -136,32 +122,32 @@ errors help:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 25fc41aa}
 
 settings:
-  text: The settings are read from config.yaml. covers names the files the graph answers for, a pattern after "!" leaves files out, and {a,b} stands for either. Everything else may be left out, and then the built-in runner and the known decision model are used, no words are private and no screens are drawn. A key nobody knows is an error.
+  text: The settings are read from config.yaml. covers names the files the graph answers for, a pattern after "!" leaves files out, and {a,b} stands for either. Everything else may be left out, and then the built-in runner and the known decision model are used, and the product is not private. A key nobody knows is an error.
   from: [every name has a reason, any language]
   chosen: The whole sentence.
   at: [src/core/settings/settings.ts#readSettings, src/core/text/glob.ts#matches]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 12e5290c}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: "14534435"}
 
 the base:
-  text: A change is measured from the last commit it shares with the main branch, or with the branch named by --base. Without a main branch it is the last commit, and without a commit everything is new.
+  text: A change is measured from the last commit it shares with the main branch, called main, master, develop or trunk, or with the one named by --base. Where none of them is known although the repository has a remote or is a shallow copy, the command stops and asks for --base. In a repository of its own without such a branch it is the last commit, and without a commit everything is new. When nothing differs from the base, check without --full stops with 2 and says that nothing was checked.
   from: [only what is touched]
-  chosen: The whole sentence.
-  at: src/adapters/git/git.ts#openGit
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ab729e9d}
+  chosen: The whole sentence. Compared with itself a commit always looks right, and a gate that checks nothing must not say so.
+  at: [src/adapters/git/git.ts#openGit, src/commands/check.ts#check]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 4ebfd115}
 
 own files:
-  text: The copy of the base, the builds and the trials lie in .whycheck/.local/, which keeps itself out of git. What lies there is used again and not made twice. A file is replaced whole, so that a command that was stopped leaves no half of one.
+  text: The copy of the base, the questions and the versions that helpers wrote lie in .whycheck/.local/, which keeps itself out of git. What lies there is used again and not made twice. A file is replaced whole, so that a command that was stopped leaves no half of one.
   from: [cheap, a trial is no change]
   chosen: The whole sentence.
-  at: [src/adapters/disk/disk.ts#openDisk, src/adapters/git/git.ts#openGit, src/steps/builds.ts#oneBuild]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ccf2edc7}
+  at: [src/adapters/disk/disk.ts#openDisk, src/adapters/git/git.ts#openGit, src/steps/builds.ts#buildResults]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 9e5fb05f}
 
 the root:
-  text: A command works in the nearest folder above that holds .whycheck/. When the graph lies elsewhere, and for init, it is the nearest git repository. Where there is no graph, a command stops with an error, except init, which makes one, docs, which needs none, and the hook and prime, which stay silent.
+  text: A command works in the nearest folder above that holds .whycheck/. When the graph lies elsewhere, and for init, it is the nearest git repository. Where there is no graph, a command stops with an error, except init, which makes one, docs, which needs none, and what the hooks call, which stays silent.
   from: [check, prime, asked at every message]
   chosen: The whole sentence.
   at: [src/adapters/disk/disk.ts#findRoot, src/cli.ts#run]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5b1b7e1e}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: fa56456a}
 
 names are read:
   text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, also through files that hand a name on and through an alias that begins with @/, ~/, #/ or a dollar sign, which leads to the file whose path ends the same, in the highest folder that holds both, and a module loaded in the middle of the code counts as used whole. In other languages it goes by the name alone, among the files of that language. In a stylesheet a name is a selector, in HTML an id. The grammar of a language is loaded once in a run.
@@ -174,15 +160,50 @@ names are read:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "56236422"}
 
 read last:
-  text: Models read the sentences only when a program found nothing wrong with them, a missing yes aside, and the code only when nothing else is wrong, because reading costs money and what is mended is read anew.
-  from: [the inside has a reason, cheap]
+  text: When a program finds something wrong with the sentences, nobody is asked and nothing is run, because what is mended would be read anew.
+  from: [check, cheap]
   chosen: The whole sentence.
-  at: src/commands/check.ts#check
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 145809aa}
+  at: src/steps/look-at.ts#lookAt
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: e03cb9d5}
 
 overrule:
-  text: A person can say that a finding of a model is none. The command overrule keeps their words as a source and sets the finding aside, until what the model read changes.
-  from: [the inside has a reason, checked once]
+  text: A person can say that a finding is none. The command overrule asks a helper whether their words really say that, keeps them as a source and sets the finding aside, until what was read changes.
+  from: [a finding is confirmed, checked once]
   chosen: The whole sentence. A model can be wrong, and without this a wrong finding would stop the work for ever.
   at: src/commands/overrule.ts#overrule
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: c2d5151a}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: ecaf902f}
+
+the gate before a commit:
+  text: The command hook puts whycheck check --commit before every commit of the repository, and a commit that does not pass is refused. It writes over no other hook, and gives the lines to add to one. With --commit check also refuses when changed files would stay out of the commit, because all of it was judged. Where the program is missing, the commit goes through and says so, and CI is the gate.
+  from:
+    - {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it."}
+    - check
+  chosen: The whole sentence. A hook of git holds for every harness and for people.
+  at: [src/commands/hook.ts#hook, src/commands/check.ts#unsaved]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 48078d71}
+
+code without a decision is sent back:
+  text: When the agent ends its turn, a program runs the examples whose sentences are as they were and looks for new names without a sentence, in the work since the last commit. When it finds something, the agent is told once to take it back or to finish what the person decided. Nobody is asked for this.
+  from:
+    - {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it."}
+    - nobody asked
+    - every name has a reason
+  chosen: The whole sentence.
+  at: [src/steps/broken-now.ts#brokenNow, src/commands/ended.ts#ended]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 63bb37bd}
+
+review:
+  text: The command review looks at everything that check looks at and at what no run shows. It reads whole files for hidden behaviour and hard bugs, and asks the product's own assistant. It takes what changed since the last tag, or since --base, and with --full or without a tag all of the product. It is for the time before a release, and for whenever somebody asks.
+  from:
+    - {source: "2026-12-27 Krzysztof, check and review", quote: "And the full one, is it still started by a command, and can it be started?"}
+    - check
+  chosen: What it holds, and from where.
+  at: src/commands/review.ts#review
+  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: 97c0855f}
+
+a finding is confirmed:
+  text: What a helper finds counts only when another one, who sees the same question, says that it is right. An answer that points at something that was not asked about is no answer, and the question waits again.
+  from: [check, who answers]
+  chosen: The whole sentence. A finding that is none would stop the work for nothing.
+  at: [src/steps/confirmed.ts#confirmed, src/core/prompts/answer.ts#pointsAt]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 8d1da2d0}

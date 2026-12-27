@@ -1,13 +1,42 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { Stopped } from '../../core/report/fault.ts';
 import type { Git } from '../../ports/git.ts';
 import type { Real } from '../disk/disk.ts';
 
 const run = promisify(execFile);
-const MAIN = ['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master'];
+const MAIN = ['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master', 'origin/develop', 'develop', 'origin/trunk', 'trunk'];
+
+type Run = (...args: string[]) => Promise<string>;
+
+// A file that git does not know yet is new as a whole.
+async function diffOf(root: string, git: Run, from: string | null, path: string): Promise<string> {
+  const known = from !== null && (await git('ls-files', '--', path)) !== '';
+  if (!known) return (await readFile(join(root, path), 'utf8')).replaceAll('\r\n', '\n').split('\n').map((line) => `+${line}`).join('\n');
+  const text = await git('diff', '--no-color', '--no-ext-diff', '-M', '-U12', from, '--', path);
+  // The head of a diff names hashes that differ from clone to clone, and the numbers of lines move with every change above.
+  const start = text.indexOf('\n@@');
+  return start === -1 ? '' : text.slice(start + 1).split('\n').map((line) => line.replace(/^@@.*@@.*/, '@@')).join('\n');
+}
+
+function openHooks(root: string, git: Run): Pick<Git, 'commitHook' | 'setCommitHook'> {
+  const place = async (): Promise<string> => (await git('rev-parse', '--git-path', 'hooks/pre-commit')).trim();
+  return {
+    commitHook: async () => {
+      const path = await place();
+      const file = resolve(root, path);
+      return { path, text: existsSync(file) ? await readFile(file, 'utf8') : null };
+    },
+    setCommitHook: async (text) => {
+      const file = resolve(root, await place());
+      mkdirSync(dirname(file), { recursive: true });
+      await writeFile(file, text, { mode: 0o755 });
+    },
+  };
+}
 
 // root is where git runs, and copies names the folder, among Whycheck's own files, that takes the copies of its commits.
 export function openGit(root: string, real: Real, copies: string): Git {
@@ -29,13 +58,20 @@ export function openGit(root: string, real: Real, copies: string): Git {
         throw new Stopped({ kind: 'git', where: main, why: 'this clone is shallow and does not reach the commit shared with it', next: 'git fetch --unshallow, or fetch-depth: 0 in CI' });
       }
     }
-    return (await maybe('rev-parse', 'HEAD'))?.trim() ?? null;
+    const head = (await maybe('rev-parse', 'HEAD'))?.trim() ?? null;
+    // Compared with its own last commit, a branch from elsewhere would always look unchanged.
+    if (head !== null && ((await git('remote')).trim() !== '' || (await git('rev-parse', '--is-shallow-repository')).trim() === 'true')) throw new Stopped({ kind: 'git', where: 'the base', why: 'no main branch is known here, so there is nothing to compare with', next: 'name it: --base <branch or commit>; in CI fetch it first, with fetch-depth: 0' });
+    return head;
   };
   return {
     base,
     changed: async (from) => [...new Set([...lines(await git('diff', '--name-only', '--no-renames', '--relative', '-z', from)), ...lines(await git('ls-files', '-o', '--exclude-standard', '-z'))])],
-    tracked: async () => lines(await git('ls-files', '-co', '--exclude-standard', '--deduplicate', '-z')).filter((path) => existsSync(join(root, path))),
-    listAt: async (from, folder) => lines(await git('ls-tree', '-r', '--name-only', '-z', from, '--', `./${folder}`)),
+    tracked: async () => lines(await git('ls-files', '-co', '--exclude-standard', '--deduplicate', '-z')).filter((path) => statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true),
+    diff: async (from, paths) => new Map(await Promise.all(paths.map(async (path) => [path, await diffOf(root, git, from, path)] as const))),
+    unstaged: async () => [...lines(await git('diff', '--name-only', '-z')), ...lines(await git('ls-files', '-o', '--exclude-standard', '-z'))],
+    ...openHooks(root, git),
+    lastTag: async () => (await maybe('describe', '--tags', '--abbrev=0'))?.trim() ?? null,
+    listAt: async (from, folder) => lines(await git('ls-tree', '-r', '-z', from, '--', `./${folder}`)).filter((line) => line.split(' ')[1] === 'blob').map((line) => line.slice(line.indexOf('\t') + 1)),
     copyOf: async (from) => {
       const folder = `${copies}/${from}`;
       if (existsSync(real(folder))) return folder;

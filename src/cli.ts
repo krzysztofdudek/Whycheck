@@ -8,23 +8,23 @@ import { openGit } from './adapters/git/git.ts';
 import { openQuestions } from './adapters/models/questions.ts';
 import { openNames } from './adapters/names/names.ts';
 import { openProduct } from './adapters/product/product.ts';
-import { openScreens } from './adapters/screens/browser.ts';
 import { openSieve } from './adapters/sieve/decisions.ts';
 import { add } from './commands/add.ts';
+import { again } from './commands/again.ts';
 import { agree } from './commands/agree.ts';
 import { check } from './commands/check.ts';
 import { diff } from './commands/diff.ts';
 import { docs } from './commands/docs.ts';
 import { doctor } from './commands/doctor.ts';
 import { ended } from './commands/ended.ts';
-import { examples } from './commands/examples.ts';
 import { explain } from './commands/explain.ts';
-import { holes } from './commands/holes.ts';
+import { hook } from './commands/hook.ts';
 import { init } from './commands/init.ts';
 import { open } from './commands/open.ts';
 import { overrule } from './commands/overrule.ts';
 import { owner } from './commands/owner.ts';
 import { onMessage, prime } from './commands/prime.ts';
+import { review } from './commands/review.ts';
 import { say } from './commands/say.ts';
 import { accept, stories } from './commands/stories.ts';
 import { withQuestions } from './commands/with-questions.ts';
@@ -45,10 +45,11 @@ const USAGE = `When somebody speaks
 When you write
   whycheck explain <sentence or place>                  up to the words, down to the code
   whycheck open [<area>]                                what waits
-  whycheck holes [<area>...]                            what the sentences leave open
-  whycheck examples [<area>...]                         new examples from three independent builds
   whycheck diff [--base <ref>] [--all]                  what comes out differently
-  whycheck check [--base <ref>] [--full] [--graph]
+  whycheck check [--base <ref>] [--graph] [--full]      is the change what was agreed? Fast, for every change
+  whycheck again <area>                                 one more independent version, when the first is wrong
+  whycheck review [--base <ref>] [--full]               what no run shows, too. Before a release, and when asked
+  whycheck hook                                         a commit has to pass check from now on
 
   whycheck init [<files>...]    whycheck doctor    whycheck docs [<topic>]    whycheck prime
 
@@ -57,7 +58,7 @@ With --scope <folder>, or WHYCHECK_SCOPE, the graph lies in that folder and not 
 
 const OPTIONS = {
   base: { type: 'string' }, full: { type: 'boolean' }, graph: { type: 'boolean' }, all: { type: 'boolean' },
-  message: { type: 'boolean' }, where: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
+  message: { type: 'boolean' }, commit: { type: 'boolean' }, where: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
 } as const;
 
 function openOutside(root: string, scope: string | null): Outside {
@@ -69,7 +70,6 @@ function openOutside(root: string, scope: string | null): Outside {
     graphGit: scope === null ? null : openGit(scope, real, '.whycheck/.local/graph'),
     models: openQuestions(files, scope === null ? (path) => path : real),
     sieve: openSieve(() => readSettings(files.read('.whycheck/config.yaml')).decisions.provider, process.env),
-    screens: openScreens(real, process.env),
     product: openProduct(real),
     names: openNames(),
     clock: systemClock,
@@ -97,10 +97,11 @@ const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   say: ({ outside, rest: [sentence = '', who = '', words = ''] }) => say(outside, { sentence, who, words }),
   explain: ({ outside, rest }) => explain(outside, rest.join(' ')),
   open: ({ outside, rest }) => open(outside, rest.join(' ') || null),
-  holes: ({ outside, rest }) => holes(outside, rest),
-  examples: ({ outside, rest }) => examples(outside, rest),
   diff: ({ outside, values }) => diff(outside, { base: values.base ?? null, all: values.all === true }),
-  check: ({ outside, values }) => check(outside, { base: values.base ?? null, full: values.full === true, graph: values.graph === true }),
+  check: ({ outside, values }) => check(outside, { base: values.base ?? null, full: values.full === true, graph: values.graph === true, commit: values.commit === true }),
+  review: ({ outside, values }) => review(outside, { base: values.base ?? null, full: values.full === true }),
+  again: ({ outside, rest }) => again(outside, rest.join(' ')),
+  hook: ({ outside }) => hook(outside),
   init: ({ outside, rest }) => init(outside, rest),
   doctor: ({ outside }) => doctor(outside),
   ended: ({ outside }) => ended(outside, input()),

@@ -3,29 +3,29 @@ import type { Decisions } from './decisions.ts';
 import { readDecisions } from './decisions.ts';
 import { onlyKeys, record, wrong } from './read-key.ts';
 
-export interface Screen {
-  page: string;
-  width: number;
-  height: number;
-}
-
 export interface Settings {
   covers: readonly string[];
   run: Readonly<Record<string, string>>;
   decisions: Decisions;
+  // The yes to files that covers leaves out.
+  agreed: { source: string; quote: string; of: string } | null;
   // The words of the sources never go to the decision model.
   private: boolean;
-  screens: Readonly<Record<string, Screen>>;
 }
 
-const KEYS = ['covers', 'run', 'decisions', 'private', 'screens'];
+const KEYS = ['covers', 'run', 'decisions', 'private', 'agreed'];
 
-function screensIn(value: unknown): Settings['screens'] {
-  if (value === undefined) return {};
-  const all = Object.entries(typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : { screens: null });
-  const odd = all.find(([, one]) => typeof one !== 'object' || one === null || !('page' in one && typeof one.page === 'string') || !('width' in one && typeof one.width === 'number') || !('height' in one && typeof one.height === 'number') || Object.keys(one).length !== 3);
-  if (odd !== undefined) throw wrong(`the screen ${odd[0]} does not hold page, width and height, and nothing else`, 'write screens: { month: { page: "http://localhost:3000/month", width: 390, height: 844 } }');
-  return Object.fromEntries(all) as Settings['screens'];
+function agreedIn(value: unknown): Settings['agreed'] {
+  const { source, quote, of } = record(value, 'agreed');
+  if (value === undefined) return null;
+  if (source === undefined || quote === undefined || of === undefined) throw wrong('agreed has no source, quote and of', 'use whycheck agree');
+  return { source, quote, of };
+}
+
+// What an earlier version of the settings covered. Nothing else of them decides anything.
+export function coveredBefore(text: string | null): Settings {
+  const { covers, agreed } = text === null ? { covers: [] } : (keysIn(text) as { covers?: unknown; agreed?: unknown });
+  return { ...readSettings('covers: []'), covers: Array.isArray(covers) ? covers.filter((one) => typeof one === 'string') : [], agreed: agreedIn(agreed) };
 }
 
 function keysIn(text: string): Record<string, unknown> {
@@ -41,5 +41,5 @@ export function readSettings(text: string | null): Settings {
   const covers = all.covers;
   if (!Array.isArray(covers) || covers.some((one) => typeof one !== 'string')) throw wrong('covers is not a list of patterns', 'write covers: ["src/**"]');
   if (all.private !== undefined && typeof all.private !== 'boolean') throw wrong('private is neither true nor false', 'write private: true, or leave it out');
-  return { covers: covers as string[], run: record(all.run, 'run'), decisions: readDecisions(all.decisions), private: all.private === true, screens: screensIn(all.screens) };
+  return { covers: covers as string[], run: record(all.run, 'run'), decisions: readDecisions(all.decisions), private: all.private === true, agreed: agreedIn(all.agreed) };
 }

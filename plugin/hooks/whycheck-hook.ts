@@ -29,11 +29,11 @@ function onStart(given: Given): string {
   return whycheck(['prime'], given).said;
 }
 
-// Sends the agent back once when its last message only promises an answer. A fault of Whycheck does not hold it up.
+// Sends the agent back once, for an answer that is only promised or for code that nobody asked for. A fault of Whycheck does not hold it up.
 function onEnd(given: Given): void {
   const { stop_hook_active: again, last_assistant_message: message } = given;
-  if (again === true || !message) return;
-  const { said: reason, exit } = whycheck(['ended'], given, message);
+  if (again === true) return;
+  const { said: reason, exit } = whycheck(['ended'], given, message ?? '');
   if (exit === 1) process.stdout.write(JSON.stringify({ decision: 'block', reason }));
 }
 

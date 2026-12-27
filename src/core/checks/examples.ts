@@ -9,15 +9,6 @@ export function isFresh(example: Example, areas: readonly Area[]): boolean {
   return areas.some(({ name, hash }) => name === example.area && hash === example.graph);
 }
 
-export function staleExamples(areas: readonly Area[], examples: readonly Example[]): Fault[] {
-  return areas.flatMap(({ name, hash }) => {
-    const own = examples.filter(({ area }) => area === name);
-    if (own.length > 0 && own.every(({ graph }) => graph === hash)) return [];
-    const why = own.length === 0 ? 'the area has a contract and no examples' : 'its sentences or its contract changed after the examples were made';
-    return [{ kind: 'not fresh', where: name, why, next: `whycheck examples ${name}` }];
-  });
-}
-
 export interface Run {
   example: Example;
   result: Result | null;

@@ -22,12 +22,12 @@ who answers:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7505c0d5}
 
 decision models:
-  text: Under decisions the settings name the provider and the model that answers simple questions with a number. The provider is subq with its known model, or none, and then helpers judge everything. Another maker is one more entry in the table of makers, with its address and the shape of its question and answer, and one more name in the settings, with its known model.
+  text: Under decisions the settings name the provider and the model that answers simple questions with a number. The provider is subq with its known model, or none, and then nobody asks one. Another maker is one more entry in the table of makers, with its address and the shape of its question and answer, and one more name in the settings, with its known model.
   from:
     - {source: "2026-12-27 Krzysztof, the same providers", quote: "Here there is also the decision one from SubQ, but maybe we will add other decision ones like it."}
   chosen: The whole sentence but that others may come.
   at: [src/adapters/sieve/decisions.ts#openSieve, src/core/settings/decisions.ts#readDecisions]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 283fa429}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: fcbdd755}
 
 keys:
   text: The decision model gets its key from the variable usual for its maker, SUBQ_API_KEY for SubQ, or else from WHYCHECK_DECISIONS_KEY. WHYCHECK_DECISIONS_ENDPOINT sets another address, which gets only the key in WHYCHECK_DECISIONS_KEY and never the usual one. An address that is not http or https, or that holds a user, a password or more than the base, is refused, as is a key with a character that no header can carry, and a redirect is not followed.
@@ -59,13 +59,6 @@ three systems:
     - {source: "2026-12-27 Krzysztof, three systems", quote: "Yes."}
   chosen: What "yes" is read as, from the question it answers.
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2462bd8e}
-
-programs on Windows:
-  text: A program is looked for in the absolute folders of PATH, on Windows with the endings of PATHEXT, or .COM, .EXE, .BAT and .CMD where it is not set.
-  from: [three systems]
-  chosen: The whole sentence.
-  at: src/adapters/processes/find-program.ts#findProgram
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e40c1fad}
 
 files on Windows:
   text: Lines of a file that end the way of Windows are read as if they ended the usual way, so that a verdict made on one system holds on another.

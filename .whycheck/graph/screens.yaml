@@ -5,16 +5,10 @@ looks belong to the graph:
   chosen: The answer to his question.
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: bb5716e6}
 
-screens are as drawn:
-  text: Every page named under screens has an approved drawing with the same data. When the change touches the code, a drawing or the settings, both are drawn in a browser at the same size, and more than half a percent of points that differ to the eye is a fault, with the frame where they lie. Without a browser check exits with 2.
-  from: [looks belong to the graph]
-  chosen: The whole sentence. Two right builds differed by a hundredth of a percent and a wrong one by eleven percent.
-  at: [src/steps/check-screens.ts#checkScreens, src/core/screens/compare.ts#comparePictures]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a136ae1c}
-
-the browser:
-  text: A page is an address or a file of the product. Pages are drawn by the Chrome, Chromium or Edge that is installed, or by the one named in WHYCHECK_BROWSER, without a window or scroll bars and with a profile of its own. It is looked for once in a run. A page has 30 seconds, and its scripts five seconds of its own clock before the picture is taken. Its profile is removed afterwards, with some tries while the browser still ends.
-  from: [screens are as drawn]
-  chosen: The whole sentence.
-  at: src/adapters/screens/browser.ts#openScreens
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b2a5d9b2}
+no pictures are compared:
+  text: Whycheck compares no pictures of screens. A look is agreed in words, and people see whether it is right.
+  from:
+    - looks belong to the graph
+    - {source: "2026-12-27 Krzysztof, no screens", quote: "I would cut that too."}
+  chosen: That people look at it instead.
+  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: 171a5516}

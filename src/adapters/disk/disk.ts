@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Files } from '../../ports/files.ts';
 
@@ -27,7 +27,7 @@ export function openDisk(real: Real): Files {
   if (!existsSync(ignored)) replace(ignored, '*\n');
   return {
     // git on Windows may end lines its own way, and the hash of a sentence is the same on every machine.
-    read: (path) => (existsSync(real(path)) ? readFileSync(real(path), 'utf8').replaceAll('\r\n', '\n') : null),
+    read: (path) => (existsSync(real(path)) && statSync(real(path)).isFile() ? readFileSync(real(path), 'utf8').replaceAll('\r\n', '\n') : null),
     list: (folder) => (existsSync(real(folder)) ? readdirSync(real(folder)).sort() : []),
     write: (path, text) => replace(real(path), text),
   };

@@ -1,9 +1,8 @@
 import { slots } from '../../core/flow/slots.ts';
 import type { SieveQuestion } from '../../core/sieve/questions.ts';
 import type { Sieve } from '../../ports/sieve.ts';
-import type { Service } from './keys.ts';
+import type { Env, Service } from './keys.ts';
 import { addressOf } from './keys.ts';
-import type { Env } from '../processes/find-program.ts';
 
 const LONGEST = 40_000;
 const TRIES = 3;

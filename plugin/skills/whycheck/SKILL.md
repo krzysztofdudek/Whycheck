@@ -11,10 +11,10 @@ The conversation is led by Sonnet or a stronger model. If you are a weaker one, 
 
 ## Questions that wait
 
-`whycheck check`, `examples`, `stories` and `holes` need judgement, and Whycheck asks no model itself. They print `questions wait` with a list of files.
+`whycheck check`, `review`, `stories` and `overrule` need judgement, and Whycheck asks no model itself. They print `questions wait` with a list of files.
 
 1. Start one helper for each file, all in one go, with only these words: "Read <file> and do what it says." In Claude Code that is the tool Agent, `strong` with the model sonnet and `small` with haiku. In another harness take its subagents, with a model as strong as Sonnet and with its cheapest.
-2. When all are done, run the same command again. A finding is confirmed by another helper, so two or three rounds are usual.
+2. When all are done, run the same command again. A second round only confirms what was found.
 3. Never answer yourself, never tell a helper what you hope for, and never change an answer. A finding you think wrong goes to the person, who may have it set aside with `whycheck overrule`.
 
 Without helpers in your harness, tell the person that nothing can be judged there, and show them the list.
@@ -28,19 +28,20 @@ A ticket, a mail or a transcript is not the truth. Go through it sentence by sen
 - speaks as if something else had been agreed: leave the sentence, and ask the author one question;
 - new: a new sentence;
 - a wish for some day, or background: into `.whycheck/cuts/<source>.yaml`, with `why: wish` or `why: background`;
+- decided, but somebody else has to agree first: the question under `asks` of the sentence it would change, and the words into the cuts, with `why: { asks: <sentence> }`;
 - not taken: into the cuts, with the source that says so.
 
 ## Words that mislead
 
 When one word means two things in the graph, or one thing has two names, write the word into `.whycheck/terms.yaml`: `means`, at most 20 words, and beside it `not`, the words not used for it, and `see`, the sentence with the rule. Only words that somebody could take for something else belong there. A meaning explains and never decides: a number, a limit or an exception is a sentence with its source.
 
-## A new graph
+## A new graph, also in an old product
 
-1. Write `.whycheck/config.yaml` with `covers`, the files the graph answers for.
-2. Collect what people have said: tickets, documents, talks. Each becomes a source, word for word.
+1. `whycheck init`, then `whycheck hook`, so that a commit has to pass.
+2. Collect what people have said: tickets, documents, talks. Each becomes a source, word for word. For an old product begin with the words behind the next change, not with all there is.
 3. Write the sentences of one area only, the one that changes next. What the old code does and nobody agreed is a question, not a sentence.
-4. When the functions of the area can be called with plain JSON, write `.whycheck/contracts/<area>.md`: their names, arguments and results. Then `whycheck examples`.
-5. Old code without a sentence is debt, and stops nothing. New code needs its sentence.
+4. When the functions of the area can be called with plain JSON, write `.whycheck/contracts/<area>.md`: their names as the code has them, arguments and results, and what a valid input is. `whycheck check` then makes the examples from what the code and an independent version both give. Where the two part, ask the person which is right.
+5. Old code without a sentence is debt, and stops nothing. New names and changed lines need their sentence.
 
 ## Several builders at once
 

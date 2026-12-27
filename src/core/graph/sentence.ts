@@ -1,4 +1,5 @@
 import type { Place } from '../places/place.ts';
+import type { Question } from './question.ts';
 
 export interface Quote {
   source: string;
@@ -13,7 +14,7 @@ export interface Sentence {
   parents: readonly string[];
   chosen: string | null;
   agreed: (Quote & { of: string | null }) | null;
-  asks: { text: string; until: string | null } | null;
+  asks: Question | null;
   at: readonly Place[];
 }
 

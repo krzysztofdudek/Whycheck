@@ -27,10 +27,10 @@ a source is data:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 759d1db8}
 
 quotes are exact:
-  text: A sentence quotes the words it follows from. Every quote stands in its source word for word. Only line breaks and runs of spaces may differ.
+  text: A sentence quotes the words it follows from. Every quote stands in its source word for word. Only line breaks, runs of spaces, the shape of quotation marks and the way a letter is put together from its parts may differ.
   from:
     - {source: "2026-12-25 Krzysztof, a change needs consent", quote: "Every such requirement goes down, broken into quotes"}
-  at: src/core/checks/quotes.ts#wrongQuotes
+  at: [src/core/checks/quotes.ts#wrongQuotes, src/core/text/words.ts#flat]
 
 every fragment has a fate:
   text: Every fragment of a source is quoted by a sentence or stands in the cuts with a reason. The rest is named as unread, except leftovers of fewer than three words.
@@ -41,7 +41,7 @@ every fragment has a fate:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "71364873"}
 
 why a fragment is cut:
-  text: A fragment is not taken because another source says so. Three kinds need no such source. Background says nothing about the product, a wish waits on a list that the person sees, and an answer only answers Whycheck, such as a yes to its stories.
+  text: A fragment is not taken because another source says so. Four kinds need no such source. Background says nothing about the product, a wish waits on a list that the person sees, an answer only answers Whycheck, such as a yes to its stories, and words that need somebody else's yes first wait under the question of a sentence, for as long as it is asked.
   from: [every fragment has a fate]
   chosen: The whole sentence.
   at: src/core/checks/fates.ts#wrongCuts
@@ -79,8 +79,16 @@ no agent's own edge case:
   at: src/core/checks/reasons.ts#withoutReason
 
 questions hang on sentences:
-  text: A question about a sentence stands on that sentence under asks, if possible with what holds until it is answered.
+  text: A question about a sentence stands on that sentence under asks. Where they are known, it holds what one has to know to answer it, the options with what each means, what the agent recommends and why, what cannot go on without the answer, and what holds until then.
   from:
+    - {source: "2026-12-27 Krzysztof, whole questions", quote: "Yes"}
     - {source: "2026-12-25 Krzysztof, questions on sentences", quote: "the agent could hang questions on those nodes that need to be made precise"}
-  chosen: The whole sentence. What holds until the answer may be left out.
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a79bc377}
+  chosen: What "yes" is read as, from the question it answers.
+  agreed: {source: "2026-12-27 Krzysztof Dudek, questions hang on sentences", quote: Yes, of: 07b9e654}
+
+what was agreed goes only by words:
+  text: Words of an older source that a sentence or a cut answered for, and that nothing answers for after the change, are a fault. A cut with the newer words that take them back ends it.
+  from: [every fragment has a fate, the newer source wins]
+  chosen: The whole sentence. Otherwise a sentence could be taken out, or an older word put back, and nobody would see it.
+  at: src/core/checks/fates.ts#lostFragments
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: aa9b3515}

@@ -14,18 +14,18 @@ in CI:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ca2592ba}
 
 init:
-  text: The command init writes the first settings, for all of src or for the files that are named, and never over settings that are there. It also tells git to join the verdicts of two branches.
+  text: The command init writes the first settings, for all of src without its tests or for the files that are named, and never over settings that are there. It also tells git to join the verdicts of two branches, and points at the gate before a commit.
   from: [settings]
   chosen: The whole sentence.
   at: src/commands/init.ts#init
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d701f825}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 61cfa411}
 
 doctor:
-  text: The command doctor tries everything outside that Whycheck needs and says what is missing without it. It exits with 2 when a needed browser is missing.
+  text: The command doctor tries everything outside that Whycheck needs, says what is missing without it, and whether the gate before a commit is set.
   from: [errors help]
   chosen: The whole sentence.
   at: src/commands/doctor.ts#doctor
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: bd32d4aa}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: cd1727b0}
 
 docs:
   text: The command docs prints the page about the commands, or the part about one of them.

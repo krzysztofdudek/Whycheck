@@ -50,11 +50,26 @@ test('every fragment is quoted, cut or named', () => {
   assert.equal(unreadFragments(source, sentences, []).length, 2);
   const cuts = readCuts('s', '- { quote: I have to explain it to people., why: background }\n- { quote: One day I want an app for it., why: wish }\n');
   assert.deepEqual(unreadFragments(source, sentences, cuts), []);
-  assert.deepEqual(wrongCuts(cuts, sources), []);
+  assert.deepEqual(wrongCuts(cuts, sources, new Map()), []);
 });
 
 test('a cut needs a reason that counts', () => {
-  assert.deepEqual(kinds(wrongCuts(readCuts('s', '- { quote: One day, why: too hard }\n- { quote: One day, why: { source: s, quote: nobody said this } }\n- { quote: not there, why: wish }\n'), sources)), ['cut', 'cut', 'cut']);
+  assert.deepEqual(kinds(wrongCuts(readCuts('s', '- { quote: One day, why: too hard }\n- { quote: One day, why: { source: s, quote: nobody said this } }\n- { quote: not there, why: wish }\n'), sources, new Map())), ['cut', 'cut', 'cut']);
+});
+
+test('a question that does not fit together is an error', () => {
+  const asks = (rest: string) => () => graph(`x:\n  text: t\n  asks: { text: When?${rest} }\n`);
+  assert.doesNotThrow(asks(', options: [{ choice: Now, means: a }], recommend: { choice: Now, because: b }'));
+  assert.throws(asks(', options: [Now]'), /does not hold its choice and what it means/);
+  assert.throws(asks(', recommend: { choice: Later, because: b }'), /none of its options/);
+  assert.throws(asks(', untill: x'), /"untill" is not a key of a question/);
+  assert.throws(() => graph('x:\n  text: t\n  asks: { until: x }\n'), /a question has no text/);
+});
+
+test('words may wait for the question of a sentence, as long as it is asked', () => {
+  const cuts = readCuts('s', '- { quote: One day, why: { asks: x } }\n');
+  assert.deepEqual(wrongCuts(cuts, sources, graph('x:\n  text: t\n  asks: { text: Does the director agree? }\n')), []);
+  assert.deepEqual(kinds(wrongCuts(cuts, sources, graph('x:\n  text: t\n'))), ['cut']);
 });
 
 test('a changed sentence touches all that follow from it', () => {

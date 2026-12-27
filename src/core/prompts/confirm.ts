@@ -1,5 +1,13 @@
 import { FENCE_RULE, fence } from './fence.ts';
 
-export function confirmBroken(path: string, code: string, sentence: string, situation: string): string {
-  return `${FENCE_RULE}\n\nWhat was agreed: ${sentence}\n\nThe file ${path}:\n${fence(code)}\n\nAnother reader says that this code breaks it:\n${fence(situation)}\n\nFollow the code step by step through that situation. Can it happen in ordinary use, would somebody mind, and does the code then do something else than what was agreed? When another file may take care of it, answer no. The first word of your answer is yes or no.`;
+export function confirmPrompt(asked: string, finding: string): string {
+  return `Somebody was asked this:\n\n${asked}\n\nTheir answer held this finding:\n${fence(finding)}\n\nThink it through. Is the finding right, in an ordinary situation, and is it about what was asked? Do not answer the question above. Answer with this JSON alone: {"right":true} or {"right":false}`;
+}
+
+export function isConfirmed(read: unknown): read is { right: boolean } {
+  return typeof read === 'object' && read !== null && 'right' in read && typeof read.right === 'boolean';
+}
+
+export function setAsidePrompt(findings: readonly string[], words: string): string {
+  return `${FENCE_RULE}\n\nA check found this in a product:\n${findings.map((one) => fence(one)).join('\n')}\n\nA person was shown it and answered:\n${fence(words)}\n\nDo their words say that it is fine as it is, or that it is no fault? A demand to change or remove something says the opposite. Answer with this JSON alone: {"right":true} or {"right":false}`;
 }

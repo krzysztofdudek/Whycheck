@@ -32,3 +32,8 @@ export function areasOf(graph: Graph, contracts: ReadonlyMap<string, string>, al
 export function placeIn(area: Area, name: string): Place | null {
   return area.own.flatMap(({ at }) => at).find((place) => place.name === name) ?? null;
 }
+
+// Is an area new, or do its sentences, the meaning of its words or its contract say something else than before?
+export function changedArea({ name, hash }: Area, before: readonly Area[]): boolean {
+  return before.find((one) => one.name === name)?.hash !== hash;
+}

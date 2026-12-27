@@ -64,7 +64,7 @@ a trial is no change:
   text: A trial build lies outside the product's files and is never committed.
   from: [results are counted, only what is approved]
   chosen: The whole sentence. Code without a yes may exist only to show what would happen.
-  at: [src/steps/trial-build.ts#trialBuild, src/adapters/disk/disk.ts#openDisk]
+  at: src/adapters/disk/disk.ts#openDisk
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19fd147e}
 
 commands of the harness pass:

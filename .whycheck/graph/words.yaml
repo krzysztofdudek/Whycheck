@@ -32,11 +32,11 @@ words are watched:
   agreed: {source: "2026-12-27 Krzysztof, a yes to the words and the ending", quote: "Yes, I want this.", of: 3e6fcd3c}
 
 words are at hand:
-  text: At the start of a session the agent gets the whole list, and is told to ask when a person seems to mean something else by a word. A question to a helper about sentences carries the meanings of the words in them. When a meaning changes, the examples of the areas that use the word are made anew.
+  text: At the start of a session the agent gets the whole list, and is told to ask when a person seems to mean something else by a word. A question to a helper about sentences carries the meanings of the words in them. When a meaning changes, the areas that use the word are compared anew.
   from: [a list of words, prime]
   chosen: The whole sentence but that the agent need not search.
   at: [src/commands/prime.ts#prime, src/core/prompts/terms-text.ts#termsText, src/core/graph/areas.ts#areasOf]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7a275fe0}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 62d02adb}
 
 the answer is not broken off:
   text: When the agent ends its turn, the decision model reads its last message. When it is more likely than not that the message only promises an answer, the agent is told to write it. An agent that a hook has just sent back, this one or another, is not sent back again. No list of words and no length decides that. Without the decision model, with private set to true, and in GitHub Copilot CLI nobody looks. Neither does anybody where there is no graph with a sentence.

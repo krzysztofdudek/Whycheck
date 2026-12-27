@@ -12,8 +12,6 @@ export interface Call {
 export interface Example extends Call {
   area: string;
   of: string;
-  // The hash of the sentence the call was made for. The call is kept while that text stands.
-  said: string;
   graph: string;
   result: Result;
 }
@@ -41,26 +39,17 @@ export function callKey({ at, args }: Call): string {
   return `${placeText(at)} ${shown(args)}`;
 }
 
-// A call on which no two builds agree. It is no example, and it waits until its sentence is exact.
-export interface Unsettled extends Call {
-  area: string;
-  of: string;
-  said: string;
-  graph: string;
-}
-
-export function readExamples(area: string, text: string): (Example | (Unsettled & { result: null }))[] {
+export function readExamples(area: string, text: string): Example[] {
   return text.split('\n').filter((line) => line.trim() !== '').map((line, index) => {
     try {
-      const { of, said, graph, at, args, ...rest } = JSON.parse(line) as { of: string; said: string; graph: string; at: string; args: unknown[] } & (Result | { unsettled: true });
-      const call = { area, of, said, graph, at: parsePlace(at), args };
-      return 'unsettled' in rest ? { ...call, result: null } : { ...call, result: 'throws' in rest ? { throws: rest.throws } : { gives: rest.gives } };
+      const { of, graph, at, args, ...rest } = JSON.parse(line) as { of: string; graph: string; at: string; args: unknown[]; gives?: unknown; throws?: string };
+      return { area, of, graph, at: parsePlace(at), args, result: rest.throws === undefined ? { gives: rest.gives } : { throws: rest.throws } };
     } catch (error) {
-      throw new Stopped({ kind: 'examples', where: `${area}.jsonl`, why: `line ${index + 1}: ${String(error)}`, next: `whycheck examples ${area}` });
+      throw new Stopped({ kind: 'examples', where: `${area}.jsonl`, why: `line ${index + 1}: ${String(error)}`, next: 'take the line out; whycheck check makes new ones' });
     }
   });
 }
 
-export function examplesText(examples: readonly (Example | (Unsettled & { result: null }))[]): string {
-  return examples.map(({ of, said, graph, at, args, result }) => `${JSON.stringify({ of, said, graph, at: placeText(at), args, ...(result ?? { unsettled: true }) })}\n`).join('');
+export function examplesText(examples: readonly Example[]): string {
+  return examples.map(({ of, graph, at, args, result }) => `${JSON.stringify({ of, graph, at: placeText(at), args, ...result })}\n`).join('');
 }

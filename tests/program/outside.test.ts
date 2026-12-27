@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { openDisk, realPaths } from '../../src/adapters/disk/disk.ts';
 import { openGit } from '../../src/adapters/git/git.ts';
-import { openScreens } from '../../src/adapters/screens/browser.ts';
 
 let [root, scope] = ['', ''];
 
@@ -38,17 +37,27 @@ test('the tree at the base is copied, also when the graph lies elsewhere, and fi
   assert.deepEqual(await git.changed(base), ['src/a.txt']);
 });
 
+test('a submodule is no file of this repository, now and at the base', async () => {
+  const own = mkdtempSync(join(tmpdir(), 'whycheck submodule '));
+  try {
+    const run = (...args: string[]): string => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: own, encoding: 'utf8' });
+    run('init', '-q', '-b', 'main');
+    writeFileSync(join(own, 'a.txt'), 'a\n');
+    run('add', 'a.txt');
+    run('commit', '-qm', 'one');
+    mkdirSync(join(own, 'other'));
+    run('update-index', '--add', '--cacheinfo', `160000,${run('rev-parse', 'HEAD').trim()},other`);
+    run('commit', '-qm', 'two');
+    const git = openGit(own, realPaths(own, null), '.whycheck/.local/base');
+    assert.deepEqual(await git.tracked(), ['a.txt']);
+    assert.deepEqual(await git.listAt('HEAD', ''), ['a.txt']);
+  } finally {
+    rmSync(own, { recursive: true, force: true });
+  }
+});
+
 test('a file with the line ends of Windows reads like any other', () => {
   const files = openDisk(realPaths(root, null));
   files.write('src/b.txt', 'one\r\ntwo\r\n');
   assert.equal(files.read('src/b.txt'), 'one\ntwo\n');
-});
-
-test('a page is drawn by the browser of this system', async (t) => {
-  writeFileSync(join(root, 'page.html'), '<!doctype html><body style="margin:0;background:#ff0000">');
-  const picture = await openScreens(realPaths(root, null), process.env).draw('page.html', { width: 600, height: 400 });
-  if (picture === null && process.env.CI === undefined) return t.skip('no browser on this machine');
-  assert.ok(picture !== null);
-  assert.equal(picture.width, 600);
-  assert.deepEqual([...picture.points.slice(0, 3)], [255, 0, 0]);
 });

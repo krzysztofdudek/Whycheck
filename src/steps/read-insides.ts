@@ -1,15 +1,17 @@
 import { sentencesBehind } from '../core/checks/places.ts';
-import type { Graph, Sentence } from '../core/graph/sentence.ts';
+import type { Graph } from '../core/graph/sentence.ts';
 import { jsonIn, word } from '../core/prompts/answer.ts';
-import { confirmPrompt, insidePrompt } from '../core/prompts/build.ts';
-import { matches } from '../core/text/glob.ts';
+import { insidePrompt } from '../core/prompts/build.ts';
+import { agreedText } from '../core/prompts/graph-text.ts';
 import { flat } from '../core/text/words.ts';
 import type { Verdicts } from '../core/verdicts/verdicts.ts';
 import { verdictLine } from '../core/verdicts/verdicts.ts';
 import type { Judged } from '../core/verdicts/judged.ts';
-import { judged, remembered, settledFor, together } from '../core/verdicts/judged.ts';
+import { judged, remembered, together } from '../core/verdicts/judged.ts';
 import type { Outside } from '../ports/outside.ts';
+import { confirmed } from './confirmed.ts';
 import type { Change } from './find-change.ts';
+import { codeChanged } from './find-change.ts';
 
 const SYSTEM = 'You read code beside the sentences that justify it.';
 
@@ -20,17 +22,16 @@ interface Asked {
   line: string;
 }
 
-function agreed({ text, chosen }: Sentence): string {
-  return `- ${flat(text)}${chosen === null ? '' : ` decided: ${flat(chosen)}`}`;
-}
-
-function questions({ files }: Outside, { now, codeNow, files: changed }: Change): Asked[] {
-  return [...changed].filter((path) => matches(path, now.settings.covers) && codeNow.files.has(path)).sort().flatMap((path) => {
+function questions({ files }: Outside, change: Change): Asked[] {
+  const { now, codeNow } = change;
+  return codeChanged(change).flatMap((path) => {
     const code = files.read(path) ?? '';
+    // A picture or another binary file says nothing to a reader.
+    if (code.includes('\0')) return [];
     const behind = sentencesBehind(path, now.graph, codeNow.names);
     const contracts = now.areas.filter(({ name }) => behind.some(({ area }) => area === name)).map(({ contract }) => contract);
-    const near = behind.map(agreed);
-    const others = [...now.graph.values()].filter((one) => !behind.includes(one)).map(agreed);
+    const near = behind.map(agreedText);
+    const others = [...now.graph.values()].filter((one) => !behind.includes(one)).map(agreedText);
     const line = verdictLine('inside', JSON.stringify([path, code, near, contracts]));
     const prompt = insidePrompt({ path, code, near, others, contracts, terms: now.terms });
     return [{ path, code, prompt, line }];
@@ -39,7 +40,7 @@ function questions({ files }: Outside, { now, codeNow, files: changed }: Change)
 
 // Do other sentences stand behind this file than before the change? Then its old lines may have lost their reason.
 function reasonMoved({ before, now, codeBefore, codeNow }: Change, path: string): boolean {
-  const said = (graph: Graph, names: Change['codeNow']['names']): string => sentencesBehind(path, graph, names).map((one) => `${one.name} ${agreed(one)}`).sort().join('\n');
+  const said = (graph: Graph, names: Change['codeNow']['names']): string => sentencesBehind(path, graph, names).map((one) => `${one.name} ${agreedText(one)}`).sort().join('\n');
   return said(before.graph, codeBefore.names) !== said(now.graph, codeNow.names);
 }
 
@@ -54,22 +55,22 @@ function oldLines({ files }: Outside, change: Change, { path, code }: Asked): (l
 
 async function readOne(outside: Outside, change: Change, asked: Asked): Promise<Judged> {
   const { path, code, prompt, line } = asked;
-  const { models } = outside;
-  const found = jsonIn((await models.ask({ who: 'small', shape: 'list', system: SYSTEM, prompt })) ?? '', '[');
+  const found = jsonIn((await outside.models.ask({ who: 'small', shape: 'list', system: SYSTEM, prompt })) ?? '', '[');
   if (!Array.isArray(found)) return judged({ silent: [path] });
   const lines = code.split('\n').map(flat);
   const isOld = oldLines(outside, change, asked);
-  const all = (found as { what?: unknown; line?: unknown }[]).map((one) => ({ what: word(one.what), line: flat(word(one.line)), old: isOld(flat(word(one.line))) }));
+  const all = (found as { what?: unknown; line?: unknown }[]).map((one) => ({ what: word(one.what), line: flat(word(one.line)) }));
   // What is old is debt, and told only when everything is looked at. The file is then not recorded as passed.
-  const told = change.full ? all : all.filter(({ old }) => !old);
-  const said = together(await Promise.all(told.map(async (one) => {
-    const answer = await models.ask({ who: 'strong', shape: 'words', system: SYSTEM, prompt: confirmPrompt(prompt, `${one.what}\n${one.line}`) });
-    if (answer === null) return judged({ silent: [path] });
-    if (!/^\W*yes\b/i.test(answer)) return judged({});
-    const at = lines.indexOf(one.line) + 1;
-    return judged({ faults: [{ kind: 'unasked', where: at === 0 ? path : `${path}:${at}`, why: `${one.what}; no sentence asks for it`, next: 'write the sentence with its source, or take the code out', ...(one.old ? { old: true } : {}) }] });
-  })));
-  return told.length < all.length && said.faults.length === 0 ? said : settledFor(line, said);
+  const told = change.full ? all : all.filter((one) => !isOld(one.line));
+  const said = await confirmed(outside, prompt, told.map((one) => ({ n: 0, text: `${one.what}\n${one.line}` })), [{
+    line, where: path,
+    fault: (why) => {
+      const [what = '', at = ''] = why.split('\n');
+      const row = lines.indexOf(at) + 1;
+      return { kind: 'unasked', where: row === 0 ? path : `${path}:${row}`, why: `${what}; no sentence asks for it`, next: 'write the sentence with its source, or take the code out', ...(isOld(at) ? { old: true as const } : {}) };
+    },
+  }]);
+  return told.length < all.length ? { ...said, passed: [] } : said;
 }
 
 export async function readInsides(outside: Outside, change: Change, verdicts: Verdicts): Promise<Judged> {

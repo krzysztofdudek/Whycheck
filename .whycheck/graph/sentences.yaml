@@ -4,72 +4,59 @@ sentences are compiled:
     - {source: "2026-12-25 Krzysztof, from a source to the code", quote: "a decision model scans such a graph, asking thousands of questions, and we treat this as a \"compilation\": a check whether the layers are right"}
     - check
   chosen: That it comes before the code, that it reads what is touched, like everything else in check, and the option --graph.
-  at: src/commands/check.ts#check
+  at: src/steps/look-at.ts#lookAt
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0f978c7b}
 
-faithful:
-  text: Every touched sentence, six in one reading, says what its words and the sentences above it say, no more and no less. What stands under chosen counts as said. A decision model answers nineteen simple questions about a sentence, and learnt weights say whether it is suspect. A suspect sentence, one with something under chosen, and a changed one that is at least 30% likely to have lost an older rule go to a stronger model, which has to name a situation where the two differ, and a second reading has to confirm it. When chosen begins with the words "The whole sentence", a person agreed to all of it, and it is compared only when a sentence it follows from has changed.
-  from: [sentences are compiled, no agent's own edge case, every fragment has a fate]
-  chosen: The way. In the trials it caught 98 of 100 spoilt sentences and stopped 2 or 3 of 100 good ones.
-  at: [src/steps/faithful.ts#readFaithful, src/core/sieve/weigh.ts#suspicion, src/core/sieve/questions.ts#QUESTIONS]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 76c2d962}
-
-weights belong to a model:
-  text: The weights are learnt from labelled steps that Whycheck carries, and count only for the decision model they were learnt from. For another one, or without an answer of it, the stronger model judges every sentence. A script learns them anew.
-  from: [faithful]
-  chosen: The whole sentence.
-  at: src/core/sieve/weights.ts#WEIGHTS
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ee2829ec}
-
 private words:
-  text: With private set to true, no word of a source goes to the decision model. The stronger model reads in its place, sentences and background alike.
-  from: [faithful]
+  text: With private set to true, nothing goes to the decision model.
+  from: [decision models]
   chosen: The whole sentence. It is for a client's product.
-  at: src/steps/faithful.ts#suspected
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 080aa666}
+  at: src/commands/ended.ts#isPromise
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: bd92d1dd}
 
 decision model out of reach:
   text: A question to the decision model has 40 seconds and three tries, and at most twelve are asked at once.
-  from: [faithful]
+  from: [decision models]
   chosen: The whole sentence.
   at: src/adapters/sieve/decisions.ts#openSieve
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 62f69e26}
 
 kept together:
-  text: Every new or changed sentence is held against the whole graph at once, up to six in one reading. One that cannot be kept together with others in an ordinary situation, also with two or three of them, is a fault.
+  text: Every new or changed sentence is held against the whole graph at once, up to twelve in one reading, as soon as it is written down and before there is code. One that cannot be kept together with others in an ordinary situation, also with two or three of them, is a fault.
   from:
     - {source: "2026-12-26 Krzysztof, sparring partner", quote: "confront everything that cannot be integrated or contradicts, requiring a decision"}
+    - {source: "2026-12-27 Krzysztof, check and review", quote: "And when I add new requirements, will check look at that while the requirements are being formed?"}
     - sentences are compiled
-  chosen: Six, and the whole graph in place of a part of it. Three sentences can exclude each other while each two agree.
-  at: src/steps/read-whole.ts#readWhole
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e75fefe7}
-
-a hidden dependence is told:
-  text: The same reading names other sentences that have to be thought over because of a changed one, when no link says so, and also those that followed from a sentence that is gone. They are told and stop nothing.
-  from: [kept together, a change goes down]
-  chosen: The whole sentence. The links alone named 87 of 100 such sentences, both together 98.
-  at: src/steps/read-whole.ts#readWhole
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 063899d2}
+  chosen: Twelve, and the whole graph in place of a part of it. Three sentences can exclude each other while each two agree.
+  at: src/steps/read-together.ts#readTogether
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 29b2483d}
 
 nothing is left open:
-  text: For an area with a contract, the sentences decide every value of every result for an ordinary input. What they leave open is a fault. The words of an answer that a language model gives are not such a value.
+  text: For an area with a contract, the new and changed sentences decide every value of a result for an ordinary input they are about. What they leave open is a fault. In an area that has a contract for the first time all sentences are read so. The words of an answer that a language model gives are not such a value.
   from:
     - {source: "2026-12-26 Krzysztof, places and layers", quote: "We fill the gaps."}
     - sentences are compiled
   chosen: The whole sentence. In an area without a contract nobody can say what the results are.
-  at: src/steps/read-whole.ts#readCovers
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b99d90c9}
-
-background is read twice:
-  text: What was put aside as background is read a second time, first by the decision model, and what it finds at least 30% likely to say something by a stronger one. Where the decision model is not asked, the stronger one reads all of it. A piece its author could later point at and say "but I told you" is a fault.
-  from: [every fragment has a fate, why a fragment is cut]
-  chosen: The whole sentence.
-  at: src/steps/read-whole.ts#readBackground
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2b5912fd}
+  at: src/steps/read-together.ts#readTogether
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: d99de81d}
 
 a period:
   text: A sentence may hold only in a period, which stands under during, with since, until or both. The day of a decision is not the day from which a rule holds, so a period stands only where a source names one.
-  from: [one decision, faithful]
+  from: [one decision, said so]
   chosen: The whole sentence.
   at: src/core/graph/read-graph.ts#periodOf
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 9625855a}
+
+said so:
+  text: A helper compares every sentence that the change touches with what it follows from, up to twelve in one reading. It sees each quote with the whole sentence of the source around it, because a word before the quote can turn it round. It names an ordinary situation where the two differ. Where the agent chose the whole sentence, only a contradiction counts.
+  from: [sentences are compiled, no agent's own edge case, every fragment has a fate, a finding is confirmed]
+  chosen: The way.
+  at: [src/steps/read-words.ts#readWords, src/core/prompts/words.ts#sentenceItem]
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: c48c77e7}
+
+what is put aside is read:
+  text: The same helper reads every fragment that was newly put aside, for whatever reason. One that claims how the product is to work, or that a newer source does not really take back, is a fault, unless it waits for the answer to a question that asks for all of it.
+  from: [every fragment has a fate, why a fragment is cut, said so]
+  chosen: The whole sentence.
+  at: src/core/prompts/words.ts#cutItem
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 03654f80}

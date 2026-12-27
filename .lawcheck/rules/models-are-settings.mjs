@@ -1,5 +1,4 @@
-// claude-code and gemini-cli are programs. The weights of the decision model carry the name of the model they were learnt from.
-const HOME = /^src\/core\/(?:settings\/|sieve\/weights\.ts$)/;
+const HOME = /^src\/core\/settings\//;
 const MODEL = /['"`](?:claude-(?!code)|subq-|gpt-|gemini-(?!cli)|sonnet|haiku|opus)/i;
 
 export function check({ files: [file] }) {

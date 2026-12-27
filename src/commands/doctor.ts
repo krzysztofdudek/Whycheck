@@ -1,25 +1,22 @@
 import type { Answer } from '../core/report/fault.ts';
 import { columns } from '../core/report/fault.ts';
 import type { Outside } from '../ports/outside.ts';
-import { TOLD } from '../core/sieve/questions.ts';
+import { CUT_SHORT } from '../core/sieve/questions.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
-import { proven } from '../steps/builds.ts';
 
 // Tries each thing outside that Whycheck needs, and says what is missing without it.
 export async function doctor(outside: Outside): Promise<Answer> {
   const { settings, graph, areas } = openWorld(outside.files, TOP);
-  const [base, decision, screen] = await Promise.all([
+  const [gate, base, decision] = await Promise.all([
+    outside.git.commitHook(),
     outside.git.base(null),
-    settings.private || settings.decisions.provider === 'none' ? null : outside.sieve.ask(settings.decisions.model, { fragment: 'We close at five.' }, { told: TOLD }),
-    Object.keys(settings.screens).length === 0 ? undefined : outside.screens.draw('.whycheck/config.yaml', { width: 100, height: 100 }),
+    settings.private || settings.decisions.provider === 'none' ? null : outside.sieve.ask(settings.decisions.model, { message: 'We close at five.' }, { cut: CUT_SHORT }),
   ]);
-  const bare = areas.filter((area) => proven(outside, area) === null).map(({ name }) => name);
   const rows = [
     ['graph', `${graph.size} sentences, ${areas.length} areas with a contract`],
     ['git', base === null ? 'no commit yet, so everything counts as new' : `a change is measured from ${base.slice(0, 8)}`],
-    ['decision model', settings.private ? 'not asked, the sources are private' : settings.decisions.provider === 'none' ? 'none is set, a helper judges every sentence' : decision === null ? `no answer from ${settings.decisions.provider}, a helper judges every sentence; it takes SUBQ_API_KEY, or WHYCHECK_DECISIONS_ENDPOINT with the address of a gateway` : `${settings.decisions.provider} answers`],
-    ['screens', screen === undefined ? 'none are drawn' : screen === null ? 'NO BROWSER: install Chrome, or name one in WHYCHECK_BROWSER' : 'can be drawn'],
-    ['proven builds', bare.length === 0 ? 'at hand' : `missing for ${bare.join(', ')}; until whycheck examples makes them, no odd situations are met`],
+    ['decision model', settings.private ? 'not asked, the product is private' : settings.decisions.provider === 'none' ? 'none is set, so nobody sees when an answer is only promised' : decision === null ? `no answer from ${settings.decisions.provider}, so nobody sees when an answer is only promised; it takes SUBQ_API_KEY, or WHYCHECK_DECISIONS_ENDPOINT with the address of a gateway` : `${settings.decisions.provider} answers`],
+    ['gate', gate.text?.includes('whycheck check --commit') ? 'a commit passes only when check does' : 'NOT SET: whycheck hook sets it'],
   ];
-  return { text: `${columns(rows)}\n`, exit: screen === null ? 2 : 0 };
+  return { text: `${columns(rows)}\n`, exit: 0 };
 }

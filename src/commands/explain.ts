@@ -42,7 +42,7 @@ async function explained(outside: Outside, one: Sentence, { world, code }: { wor
     const by = one.agreed === null ? undefined : world.sources.get(one.agreed.source);
     lines.push('  chosen', `    ${flat(one.chosen)}   ${hasConsent(one) && by !== undefined ? `yes: ${by.who}, ${by.when}` : 'no yes'}`);
   }
-  if (one.asks !== null) lines.push('  asks', `    ${flat(one.asks.text)}${one.asks.until === null ? '' : `   until then: ${flat(one.asks.until)}`}`);
+  if (one.asks !== null) lines.push('  asks', `    ${flat(one.asks.text)}${one.asks.until === null ? '' : `   until then: ${flat(one.asks.until)}`}`, ...one.asks.options.map(({ choice, means }) => `    - ${flat(choice)}: ${flat(means)}`));
   if (one.at.length > 0) lines.push('  at', ...one.at.map((place) => `    ${placeText(place)}   ${world.examples.filter(({ of, at }) => of === one.name && placeText(at) === placeText(place)).length} examples`));
   const below = [...world.graph.values()].filter(({ parents }) => parents.includes(one.name)).map(({ name }) => `    ${name}`);
   if (below.length > 0) lines.push('  below it', ...below);

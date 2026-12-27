@@ -17,8 +17,8 @@ export function differences(examples: readonly Example[], before: readonly (Resu
   });
 }
 
-export function unaskedDifferences(found: readonly Difference[], changedAreas: ReadonlySet<string>): Fault[] {
-  return found.filter(({ example }) => !changedAreas.has(example.area)).map(({ example, before, now }) => ({
+export function unaskedDifferences(found: readonly Difference[]): Fault[] {
+  return found.map(({ example, before, now }) => ({
     kind: 'differs',
     where: example.of,
     why: `${callText(example)} gave ${cut(resultText(before), 160)} and now gives ${cut(resultText(now), 160)}, and no sentence behind it changed`,

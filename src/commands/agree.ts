@@ -1,12 +1,17 @@
 import { approvedHash } from '../core/checks/consent.ts';
+import { coversHash } from '../core/checks/covered.ts';
 import type { Graph, Sentence } from '../core/graph/sentence.ts';
 import { writeAgreed } from '../core/graph/write-agreed.ts';
 import type { Answer } from '../core/report/fault.ts';
 import { Stopped } from '../core/report/fault.ts';
 import { flat, nearest } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
-import { keepSource } from '../steps/keep-source.ts';
+import { keepAnswer, keepSource } from '../steps/keep-source.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
+
+// The one thing to approve that is no sentence: which files are held against the graph.
+const COVERS = 'covers';
+const CONFIG = '.whycheck/config.yaml';
 
 export interface AgreeOptions {
   who: string;
@@ -23,14 +28,17 @@ function toApprove(graph: Graph, name: string): Sentence {
 
 export async function agree(outside: Outside, { who, words, names }: AgreeOptions): Promise<Answer> {
   const { files } = outside;
-  const { graph, sources } = openWorld(files, TOP);
-  const sentences = names.map((name) => toApprove(graph, name));
+  const { graph, sources, settings } = openWorld(files, TOP);
+  const covers = names.includes(COVERS);
+  const sentences = names.filter((name) => name !== COVERS).map((name) => toApprove(graph, name));
   const [first] = sentences;
-  if (first === undefined || flat(words) === '') throw new Stopped({ kind: 'agree', where: who, why: 'the words or the sentences are missing', next: 'whycheck agree "<who>" "<their words>" <sentence>...' });
-  const source = keepSource(outside, sources, { who, matter: first.name, where: 'a talk with an agent', words });
+  if ((first === undefined && !covers) || flat(words) === '') throw new Stopped({ kind: 'agree', where: who, why: 'the words or the sentences are missing', next: 'whycheck agree "<who>" "<their words>" <sentence>...' });
+  // Words that only say which files count wait for no sentence.
+  const source = (first === undefined ? keepAnswer : keepSource)(outside, sources, { who, matter: first?.name ?? COVERS, where: 'a talk with an agent', words });
   for (const [area, group] of Map.groupBy(sentences, (one) => one.area)) {
     const path = `.whycheck/graph/${area}.yaml`;
     files.write(path, group.reduce((text, one) => writeAgreed(text, one.name, { source, quote: flat(words) }, approvedHash(one)), files.read(path) ?? ''));
   }
-  return { text: `kept as   sources/${source}.md\n${sentences.map((one) => `approved  ${one.name}\n`).join('')}`, exit: 0 };
+  if (covers) files.write(CONFIG, writeAgreed(files.read(CONFIG) ?? '', null, { source, quote: flat(words) }, coversHash(settings.covers)));
+  return { text: `kept as   sources/${source}.md\n${sentences.map((one) => `approved  ${one.name}\n`).join('')}${covers ? 'approved  which files are held against the graph\n' : ''}`, exit: 0 };
 }

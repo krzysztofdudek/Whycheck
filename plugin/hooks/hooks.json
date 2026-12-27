@@ -2,6 +2,6 @@
   "hooks": {
     "SessionStart": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/whycheck-hook.ts", "start"], "timeout": 30 }] }],
     "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/whycheck-hook.ts", "message"], "timeout": 30 }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/whycheck-hook.ts", "end"], "timeout": 15 }] }]
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/whycheck-hook.ts", "end"], "timeout": 60 }] }]
   }
 }

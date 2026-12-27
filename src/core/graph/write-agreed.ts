@@ -3,9 +3,9 @@ import type { Quote } from './sentence.ts';
 
 const FORM = { lineWidth: 0, flowCollectionPadding: false } as const;
 
-export function writeAgreed(text: string, name: string, yes: Quote, of: string): string {
+export function writeAgreed(text: string, name: string | null, yes: Quote, of: string): string {
   const document = parseDocument(text);
-  document.setIn([name, 'agreed'], document.createNode({ ...yes, of }, { flow: true }));
+  document.setIn(name === null ? ['agreed'] : [name, 'agreed'], document.createNode({ ...yes, of }, { flow: true }));
   return document.toString(FORM);
 }
 

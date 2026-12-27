@@ -2,6 +2,8 @@ import { LineCounter, isMap, isScalar, parseDocument } from 'yaml';
 import { parsePlace } from '../places/place.ts';
 import { Stopped } from '../report/fault.ts';
 import { nearest } from '../text/words.ts';
+import type { Question } from './question.ts';
+import { readQuestion } from './question.ts';
 import type { Graph, Quote, Sentence } from './sentence.ts';
 
 const KEYS = ['text', 'from', 'chosen', 'agreed', 'asks', 'at', 'during'];
@@ -64,15 +66,29 @@ function periodOf(during: unknown): string | null {
   return ` (holds${since === null ? '' : ` from ${since}`}${until === null ? '' : ` to ${until}`})`;
 }
 
-function sentence({ area, name, line, value }: Written): Sentence {
+function chosenOf({ area, name, line, value }: Written): string | null {
+  const chosen = textIn(value, 'chosen');
+  if (value.chosen !== undefined && chosen === null) throw wrong(area, line, `chosen of "${name}" is no text`, 'write it as one text, in quotes when it holds a colon');
+  return chosen;
+}
+
+function asksOf({ area, name, line, value }: Written): Question | null {
+  if (value.asks === undefined || value.asks === null) return null;
+  const read = readQuestion(value.asks);
+  if ('problem' in read) throw wrong(area, line, `asks of "${name}": ${read.problem}`, read.next);
+  return read.question;
+}
+
+function sentence(one: Written): Sentence {
+  const { area, name, line, value } = one;
   const text = textIn(value, 'text');
   if (text === null) throw wrong(area, line, `"${name}" has no text`, 'write what was agreed');
   const from = Array.isArray(value.from) ? (value.from as unknown[]) : value.from === undefined ? [] : [value.from];
   const quotes: Quote[] = [];
   const parents: string[] = [];
-  for (const one of from) {
-    const quote = quoteOf(one);
-    if (typeof one === 'string') parents.push(one);
+  for (const ground of from) {
+    const quote = quoteOf(ground);
+    if (typeof ground === 'string') parents.push(ground);
     else if (quote !== null) quotes.push(quote);
     else throw wrong(area, line, `"${name}" follows from something that is neither a name nor a source with a quote`, 'write the name of a sentence, or { source, quote }');
   }
@@ -80,14 +96,13 @@ function sentence({ area, name, line, value }: Written): Sentence {
   if (value.agreed !== undefined && yes === null) throw wrong(area, line, `agreed of "${name}" has no source and quote`, 'use whycheck agree');
   const period = periodOf(value.during);
   if (period === null) throw wrong(area, line, `during of "${name}" is not since, until or both, each with a day`, 'write during: { since: 2027-01-01, until: 2027-03-31 }');
-  const question = textIn(value.asks, 'text');
   const at = Array.isArray(value.at) ? (value.at as unknown[]) : value.at === undefined ? [] : [value.at];
   if (!at.every((one) => typeof one === 'string')) throw wrong(area, line, `at of "${name}" is no place`, 'write file#name, or a list of them');
   return {
     name, area, text: `${text}${period}`, quotes, parents,
-    chosen: textIn(value, 'chosen'),
+    chosen: chosenOf(one),
     agreed: yes === null ? null : { ...yes, of: textIn(value.agreed, 'of') },
-    asks: question === null ? null : { text: question, until: textIn(value.asks, 'until') },
+    asks: asksOf(one),
     at: at.map(parsePlace),
   };
 }
