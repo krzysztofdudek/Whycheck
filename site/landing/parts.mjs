@@ -50,7 +50,7 @@ export function copied(commands, what) {
 export function agentTabs(agents, notes) {
   const all = Object.entries(agents).map(([name, commands], at) => ({ name, commands, id: `agent-${at + 1}`, on: at === 0 ? ' checked' : '' }));
   const heads = all.map(({ name, id, on }) => `<input type="radio" name="agent" id="${id}"${on}><label for="${id}">${escape(name)}</label>`);
-  const note = (name) => (notes[name] ? `<p class="hint">${escape(notes[name])}</p>` : '');
+  const note = (name) => (notes[name] ? `<p class="hint">${notes[name]}</p>` : '');
   const panel = ({ name, commands }) => `<div class="tab" data-for="${escape(name)}">${copied(commands, `the commands for ${name}`)}${note(name)}</div>`;
   return `${heads.join('')}${all.map(panel).join('')}`;
 }
@@ -77,7 +77,7 @@ export function trialTable([[, ...heads], ...rows]) {
 }
 
 const AHEAD = (version) =>
-  `<p class="ahead">This page already describes the next release. The <a href="${GITHUB}/blob/main/CHANGELOG.md">changelog</a> lists under Unreleased what ${version} does not have.</p>`;
+  `<p class="ahead">The <a href="${GITHUB}/blob/main/CHANGELOG.md">changelog</a> lists under Unreleased what ${version} does not have yet.</p>`;
 
 export function factParts(shown) {
   const { github, npm } = shown.links;
@@ -102,6 +102,7 @@ export function factParts(shown) {
     license: shown.license,
     author: `<a href="${AUTHOR.url}">${AUTHOR.name}</a>`,
     'llms:install': shown.install.join('\n'),
+    'llms:codex-note': shown.notes.Codex.replace(/<\/?code>/g, '`'),
     'llms:gate': shown.gate.join('\n'),
     'llms:limits': shown.limits.map(({ text }) => `- ${text.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)').replace(/<\/?code>/g, '`')}`).join('\n'),
     definition: shown.head.definition,

@@ -6,7 +6,7 @@
 - What the agent does: The plugin has the agent hold each message about the product against what was decided. When somebody asks for the opposite, the agent says who agreed the present rule and asks before it changes anything.
 - When it checks: {{said:when}} A commit that does not pass is refused, once `whycheck hook` has put the check there.
 - Whose yes counts: Whycheck does not decide who may say yes. It writes down who said it and when.
-- AI model: Whycheck itself calls no language model and needs no key. Subagents of your own agent answer its questions, and the talk needs a model at least as strong as Claude Sonnet.
+- AI model: Whycheck itself needs no language model and no key. Subagents of your own agent answer its questions, and the talk needs a model at least as strong as Claude Sonnet.
 - Cost: The tool is free and open source under the {{license}}. {{cost:check}} {{cost:review}}
 - Systems: {{said:needs}}
 
@@ -30,7 +30,11 @@
 {{llms:codex}}
 ```
 
+{{llms:codex-note}}
+
 ### Copilot CLI
+
+The plugin has had no live session in Copilot CLI yet.
 
 ```
 {{llms:copilot-cli}}
@@ -38,7 +42,7 @@
 
 ### Antigravity
 
-No session of Antigravity has run the plugin yet.
+The plugin has had no live session in Antigravity yet.
 
 ```
 {{llms:antigravity}}

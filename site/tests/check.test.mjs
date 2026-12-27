@@ -92,11 +92,11 @@ test('every address of the page and of 404.html lies under its path', () => {
   assert.deepEqual(checked(outside, pathProblems), [`${PAGE} names /, outside ${PATH}`, `${PAGE} names /assets/x.png, outside ${PATH}`, `404.html names ${PATH}-old/x.png, outside ${PATH}`]);
 });
 
-test('every link inside the page leads to a part or a file that is there, and the front of the documentation is the one address that may be missing', () => {
+test('every link inside the page leads to a part or a file that is there, and only the documentation may be missing, by the names of its topics', () => {
   const linked = (links, more = {}) => checked({ [PAGE]: links.map((link) => `<a class="x" href="${link}">x</a>`).join(''), ...more }, linkProblems);
   assert.deepEqual(linked([PATH, `${PATH}/docs`, 'https://example.com/']), []);
-  assert.deepEqual(linked(['#start', `${PATH}/docs/files`, '/toolbox/lawcheck']), [`${PAGE} links to ${PATH}/docs/files, which is not there`, `${PAGE} links to /toolbox/lawcheck, which is not there`, `${PAGE} links to #start, which is not there`]);
-  assert.deepEqual(linked([`${PATH}/docs/files`], { 'toolbox/whycheck/docs/files/index.html': 'x' }), []);
+  assert.deepEqual(linked(['#start', `${PATH}/docs/nothing`, '/toolbox/lawcheck']), [`${PAGE} links to ${PATH}/docs/nothing, which is not there`, `${PAGE} links to /toolbox/lawcheck, which is not there`, `${PAGE} links to #start, which is not there`]);
+  assert.deepEqual(linked([`${PATH}/docs/nothing`], { 'toolbox/whycheck/docs/nothing/index.html': 'x' }), []);
 });
 
 const SHEET = '.pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}@media(max-width:860px){.pair{grid-template-columns:minmax(0,1fr)}}@media(max-width:400px){.bar{gap:8px}}';

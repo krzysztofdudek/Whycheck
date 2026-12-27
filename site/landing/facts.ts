@@ -67,10 +67,18 @@ export function agentsOf(step: string): Record<string, string[]> {
   if (found.length !== 3) throw new Error(`site/landing: README.md gives the commands of ${found.length} agents, not of three`);
   if (!step.includes('- Antigravity: clone this repository, then `agy plugin install <clone>/plugin`')) throw new Error('site/landing: README.md no longer says how to add the plugin to Antigravity');
   const plugins = found.map(([, agent, commands]) => [agent!, [...commands!.matchAll(/`([^`]+)`/g)].map(([, command]) => command!)]);
-  return { ...Object.fromEntries(plugins), Antigravity: [`git clone ${GITHUB}`, 'agy plugin install ./Whycheck/plugin'] };
+  return { ...Object.fromEntries(plugins), Antigravity: [`git clone ${GITHUB}`, 'agy plugin install Whycheck/plugin'] };
 }
 
 const LIMITS = 'What it does not do';
+
+// What stands under the commands of an agent: the step that Codex asks of a person, and which agents no live session has tried.
+export function notesOf(step: string, tried: string): Record<string, string> {
+  const trust = /- Codex: .*?`\. (In the new session .+?\.)(?=\s*(?:\n|- |$))/.exec(step)?.[1];
+  const untried = sentencesOf(tried).find((one) => one.endsWith('have had no live session yet.'));
+  if (!trust || !untried) throw new Error('site/landing: README.md no longer says how to trust the hooks in Codex, or which agents have had no live session');
+  return { Codex: inline(trust), ...Object.fromEntries(['Copilot CLI', 'Antigravity'].filter((agent) => untried.includes(agent)).map((agent) => [agent, `The plugin has had no live session in ${agent} yet.`])) };
+}
 
 // A short heading for each limit of README.md, by its opening words. The build stops when README.md gains a limit that the page does not show.
 const LIMIT_NAMES: Record<string, string> = {
@@ -78,9 +86,10 @@ const LIMIT_NAMES: Record<string, string> = {
   'A model reads the changed lines': 'It can miss something.',
   'I have not measured': 'It may stop a good change.',
   'A hook can be skipped': 'A commit can go around it.',
-  'The plugin for Antigravity': 'Most is tried in Claude Code.',
+  'It was tried live in Claude Code': 'It is tried in one agent.',
   'It is no cure for code': 'Some bugs need tests.',
   'Speed under load': 'Load is not tried.',
+  'It does not look at screens': 'It sees no screens.',
 };
 const COST = 'It costs time and tokens';
 
@@ -122,7 +131,7 @@ export function facts() {
     license: `${manifest.license} license`,
     install: ['npm install --global whycheck'].filter((command) => step('Install the tool').join(' ').includes(`\`${command}\``)),
     agents: agentsOf(fragments.item('README.md', START, 'Add the plugin')),
-    notes: { Antigravity: sentencesOf(fragments.item('README.md', LIMITS, 'The plugin for Antigravity'))[1]! } as Record<string, string>,
+    notes: notesOf(fragments.item('README.md', START, 'Add the plugin'), fragments.item('README.md', LIMITS, 'It was tried live')),
     gate: ['whycheck init', 'whycheck hook'],
     example: exampleOf({ code: block('const HOUR'), graph: block('lost ticket:'), without, output: block('$ whycheck check') }),
     explained: block('$ whycheck explain'),

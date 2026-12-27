@@ -34,6 +34,7 @@ On a strong model and a small program the list did as well, in half the time. Wh
 - It was tried on small products, and in trials where a model played the person. No team has worked with it yet.
 - It is no cure for code where many events cross, such as a sync between devices. In my trials precise sentences led to one in three of the real bugs there. The rest needed tests of their own.
 - Speed under load, networks and a real database are not tried.
+- It was tried live in Claude Code alone ([Supported environments](support.md#agents)).
 - It does not look at screens. How a page looks is for you to see.
 - It cannot see whether the person whose yes was kept said it ([Whose yes counts](whose-yes.md#what-whycheck-cannot-see)).
 - `git commit --no-verify` goes around the commit hook. Run the check in CI too ([The commit hook and CI](ci.md)).

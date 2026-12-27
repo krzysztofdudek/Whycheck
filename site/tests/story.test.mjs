@@ -87,7 +87,7 @@ test('README.md, the page, its data, the card and the pictures open with one sen
   assert.ok(!INDEX.replace(/<style>[\s\S]*?<\/style>/g, '').includes('forgets'), 'only the styles write the crossed-out word');
 });
 
-test('the page says that it is ahead of its release while CHANGELOG.md holds text under Unreleased', () => {
+test('the page points at what its release does not have while CHANGELOG.md holds text under Unreleased', () => {
   const changelog = (text) => ['# Changelog', '', '## Unreleased', '', text, '', '## 1.2.3 (2026-01-01)', '', 'Old text.'].join('\n');
   assert.equal(isAhead(changelog('A new flag.')), true);
   assert.equal(isAhead(changelog('')), false);
@@ -120,12 +120,13 @@ test('the text is set with curly apostrophes, short commands that stay whole, an
 });
 
 // Names a reader may meet here: products, people of the example, and what the program calls its own things.
-const NAMES = new Set('Whycheck Lawcheck Claude Code Codex Copilot CLI Antigravity Haiku Sonnet SubQ GitHub Google Krzysztof Dudek Ania Mark Node Linux Windows JavaScript TypeScript Python Go Rust Java Kotlin C PHP Ruby Swift AI ADR API CI MIT HTML October December I Terminal'.split(' '));
+const NAMES = new Set('Whycheck Lawcheck Claude Code Codex Copilot CLI Antigravity Haiku Sonnet GitHub Google Krzysztof Dudek Ania Mark Node Linux Windows JavaScript TypeScript Python Go Rust Java Kotlin C PHP Ruby Swift AI ADR API CI MIT HTML October December I Terminal Unreleased'.split(' '));
 const TAKEN = /\b(governance|trust|control|confidence|AI-native|guardrails)\b/i;
 const BRITISH = /\b(behaviour|colour|licence|organis\w+|judgement|catalogue|centre)\b/i;
 
 function copyProblems(text) {
-  const out = [TAKEN, BRITISH].map((pattern) => pattern.exec(text)?.[0]).filter(Boolean).map((word) => `the word ${word}`);
+  // Codex itself calls it trust when a person lets hooks run.
+  const out = [TAKEN, BRITISH].map((pattern) => pattern.exec(text.replace(/trust the hooks/g, ''))?.[0]).filter(Boolean).map((word) => `the word ${word}`);
   if (/[–—]/.test(text)) out.push('a dash as punctuation');
   const inside = text.replace(/`[^`]*`/g, 'x').matchAll(/(?<=[a-z,;] )[A-Z][A-Za-z]*/g);
   return [...out, ...[...inside].map(([name]) => name).filter((name) => !NAMES.has(name)).map((name) => `the name ${name}`)];
@@ -182,6 +183,6 @@ test('the workflow holds the token in one job that runs no code of the repositor
 });
 
 test('the package on npm holds nothing of the page', () => {
-  assert.deepEqual(JSON.parse(read('package.json')).files, ['dist', 'design/commands.md', 'CHANGELOG.md']);
+  assert.deepEqual(JSON.parse(read('package.json')).files, ['dist', 'docs', 'CHANGELOG.md']);
   assert.ok(manifest.name === 'whycheck' && !read('tsconfig.build.json').includes('site'));
 });

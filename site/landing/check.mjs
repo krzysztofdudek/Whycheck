@@ -207,8 +207,9 @@ export function pathProblems(dir) {
   });
 }
 
-// The documentation is built on its own. Until it lies beside the page, its front page is the one address that is known and not there.
-const AWAITED = [DOCS];
+// The documentation is built on its own. Until it lies beside the page, the page may link to its front page and to each topic of docs/topics.json, and to nothing else that is not there.
+const TOPICS = JSON.parse(readFileSync(join(import.meta.dirname, '../../docs/topics.json'), 'utf8')).map(({ id }) => id);
+const AWAITED = [DOCS, ...TOPICS.filter((id) => id !== 'index').map((id) => `${DOCS}/${id}`)];
 
 export function linkProblems(dir) {
   const isBuilt = (path) => [path, `${path}/index.html`].some((file) => /\.\w+$/.test(file) && existsSync(join(dir, file)));

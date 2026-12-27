@@ -79,7 +79,7 @@ Whycheck needs Node 24 or later and git. It runs on Linux, macOS and Windows.
 1. Install the tool: `npm install --global whycheck`.
 2. Add the plugin to your agent, then start a new session:
    - Claude Code: `claude plugin marketplace add krzysztofdudek/Whycheck`, then `claude plugin install whycheck@whycheck-marketplace`
-   - Codex: `codex plugin marketplace add krzysztofdudek/Whycheck`, then `codex plugin add whycheck@whycheck-marketplace`
+   - Codex: `codex plugin marketplace add krzysztofdudek/Whycheck`, then `codex plugin add whycheck@whycheck-marketplace`. In the new session type `/hooks` and trust the hooks of Whycheck, because Codex runs no hook of a plugin before you do.
    - Copilot CLI: `copilot plugin marketplace add krzysztofdudek/Whycheck`, then `copilot plugin install whycheck@whycheck-marketplace`
    - Antigravity: clone this repository, then `agy plugin install <clone>/plugin`
 3. In your repository run `whycheck init`, and then `whycheck hook`. The first writes the settings into `.whycheck/`, the second puts the check before every commit.
@@ -131,11 +131,12 @@ The 3 came from the talk and not from the code: Haiku did not tell the person wh
 - It was tried on small products and in trials where a model played the person. No team has worked with it yet.
 - It is no cure for code where many events cross, such as a sync between devices. In my trials precise sentences led to one in three of the real bugs there, and the rest needed tests of their own.
 - Speed under load, networks and a real database are not tried.
-- The plugin for Antigravity installs and its hooks answer as its documentation asks. No session of Antigravity has run it yet. The helpers were tried live in Claude Code alone.
+- It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. The plugin for Antigravity installs, and its hooks answer as its documentation asks. Copilot CLI and Antigravity have had no live session yet.
+- It does not look at screens. How a page looks is for you to see.
 - A hook can be skipped with `git commit --no-verify`. Run the check in CI too: [ci.yml](design/ci.yml) is a workflow to copy.
 
 ## More
 
-Every command, with what it prints: [design/commands.md](design/commands.md), or `whycheck docs` in the terminal. How Whycheck is made: [design/architecture.md](design/architecture.md). Its own sentences, with the talks they come from: [.whycheck](.whycheck).
+[The docs](docs/index.md) say how to install Whycheck, how to begin in a product you already have, how to talk with your agent, and what every command, file and finding is. `whycheck docs` lists the same pages in the terminal, and `whycheck docs <topic>` prints one. How Whycheck is made: [design/architecture.md](design/architecture.md). Its own sentences, with the talks they come from: [.whycheck](.whycheck).
 
 Whycheck is free and open source under the [MIT license](LICENSE). Made by [Krzysztof Dudek](https://chrisdudek.com). Its sibling [Lawcheck](https://lawcheck.dev) holds how the code is built. Whycheck holds what the product does.
