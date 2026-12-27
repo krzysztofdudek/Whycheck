@@ -60,7 +60,7 @@ cheap:
   from:
     - {source: "2026-12-25 Krzysztof, cheap checks", quote: "these checks of requirements have to be cheap in general"}
   chosen: How "cheap" is read.
-  agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: 7183e5bf}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to four sentences", quote: Yes., of: 87f2dfee}
 
 explain:
   text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences. It says the state of each sentence and how many examples each place has.
@@ -126,7 +126,7 @@ settings:
   from: [every name has a reason, any language]
   chosen: The whole sentence.
   at: [src/core/settings/settings.ts#readSettings, src/core/text/glob.ts#matches]
-  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: "14534435"}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to four sentences", quote: Yes., of: "14534435"}
 
 the base:
   text: A change is measured from the last commit it shares with the main branch, called main, master, develop or trunk, or with the one named by --base. Where none of them is known although the repository has a remote or is a shallow copy, the command stops and asks for --base. In a repository of its own without such a branch it is the last commit, and without a commit everything is new. When nothing differs from the base, check without --full stops with 2 and says that nothing was checked.
@@ -199,7 +199,7 @@ review:
     - check
   chosen: What it holds, and from where.
   at: src/commands/review.ts#review
-  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: 97c0855f}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to four sentences", quote: Yes., of: 97c0855f}
 
 a finding is confirmed:
   text: What a helper finds counts only when another one, who sees the same question, says that it is right. An answer that points at something that was not asked about is no answer, and the question waits again.

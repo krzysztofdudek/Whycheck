@@ -25,7 +25,7 @@ doctor:
   from: [errors help]
   chosen: The whole sentence.
   at: src/commands/doctor.ts#doctor
-  agreed: {source: "2026-12-27 Krzysztof Dudek, doctor", quote: I would cut that too., of: cd1727b0}
+  agreed: {source: "2026-12-27 Krzysztof, a yes to four sentences", quote: Yes., of: cd1727b0}
 
 docs:
   text: The command docs prints the page about the commands, or the part about one of them.
