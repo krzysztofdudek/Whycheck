@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { cardHead } from '../theme/card.mjs';
 import { GITHUB, REPOSITORY } from '../theme/brand.ts';
-import { barColor, docsSiteBar, footer } from '../theme/frame.mjs';
+import { barColor, footer, siteBar } from '../theme/frame.mjs';
 import { build, site } from '../landing/build.mjs';
 
 export const HOME = 'https://chrisdudek.com/toolbox/whycheck';
@@ -52,6 +52,6 @@ export const cardTags = () => tagsOf(cardHead());
 
 // What stands around the text of a page of the documentation: the shared bars, VitePress's bar with the two links, and the footer.
 export const docsFrame = {
-  open: (isFirst) => `<meta name="theme-color" content="${barColor}"></head><body>${docsSiteBar}<a class="title" href="${HOME}" target="_self">Whycheck</a><a class="VPLink link VPNavBarMenuLink" href="${PATH}/docs" aria-current="${isFirst ? 'page' : 'true'}">Docs</a><a class="VPLink link VPNavBarMenuLink" href="${GITHUB}">GitHub</a><main id="main">`,
+  open: (isFirst) => `<meta name="theme-color" content="${barColor}"></head><body>${siteBar}<a class="title" href="${HOME}" target="_self">Whycheck</a><a class="VPLink link VPNavBarMenuLink" href="${PATH}/docs" aria-current="${isFirst ? 'page' : 'true'}">Docs</a><a class="VPLink link VPNavBarMenuLink" href="${GITHUB}">GitHub</a><main id="main">`,
   close: `</main>${footer}</body></html>`,
 };

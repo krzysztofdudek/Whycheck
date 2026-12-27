@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOCS_HOME, HOME } from './address.mjs';
 import { GITHUB } from './brand.ts';
-import { barColor, docsSiteBar, footer, lostBars, pageBars } from './frame.mjs';
+import { barColor, footer, lostBars, pageBars, siteBar } from './frame.mjs';
 import copy from './navigation/copy.json' with { type: 'json' };
 import { BLOCKS, hashOf } from './navigation/take.mjs';
 
@@ -47,7 +47,7 @@ const holds = (tag, ...parts) => parts.every((part) => tag.includes(part));
 
 // The bar of the tool is VitePress's own in the documentation, because it holds the search and the switch too.
 export function docsFrameProblems(html, page, isFirst) {
-  const out = sharedProblems(html, page, docsSiteBar);
+  const out = sharedProblems(html, page, siteBar);
   const name = attributesOf(html, /<a class="title"[^>]*>/);
   const links = [...html.matchAll(/<a class="[^"]*\bVPNavBarMenuLink\b[^>]*>/g)].map(([tag]) => tag);
   if (!holds(name, `href="${HOME}"`, 'target="_self"')) out.push(`${page}: the name in the bar does not lead to ${HOME}`);

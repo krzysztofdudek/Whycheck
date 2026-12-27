@@ -107,9 +107,9 @@ function lastLines(within, blocks) {
   return faults;
 }
 
-// The first rule that names a button gives the least size of its shorter side. A rule may hold for some windows alone.
+// The first rule that names a button gives the least size of its shorter side.
 function pressed(within, rules) {
-  const leastOf = (element) => rules.find(([selector, , windows = 'all']) => element.matches(selector) && matchMedia(windows).matches)[1];
+  const leastOf = (element) => rules.find(([selector]) => element.matches(selector))[1];
   return [...within.querySelectorAll(rules.map(([selector]) => selector).join(', '))].filter(shows).flatMap((element) => {
     const { width, height } = element.getBoundingClientRect();
     if (Math.min(width, height) >= leastOf(element) - 0.1) return [];

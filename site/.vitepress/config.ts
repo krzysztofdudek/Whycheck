@@ -6,7 +6,7 @@ import { DOCS, PATH } from '../theme/address.mjs';
 import { manifest, REPOSITORY } from '../theme/brand.ts';
 import { cardHead, twitterHead } from '../theme/card.mjs';
 import { addedOn, changedOn } from '../theme/dates.mjs';
-import { barColor, docsBar, docsEnd, docsSiteBar, footer } from '../theme/frame.mjs';
+import { barColor, docsBar, docsEnd, footer, siteBar } from '../theme/frame.mjs';
 import { AUTHOR, iconHead, jsonLdText } from '../theme/seo.mjs';
 import { TOPICS } from '../theme/topics.mjs';
 import { countVisits } from '../theme/visits.mjs';
@@ -102,7 +102,7 @@ export default defineConfig({
     return [...headTags(head, trail.length > 0 ? [...trail.map((step) => step.text), heading] : []), ...fonts];
   },
   // The site bar and the footer stand outside the app, so they need no script and no part of the page's data.
-  transformHtml: (html) => html.replace('<body>', () => `<body>\n${docsSiteBar}`).replace('</body>', () => `${footer}\n</body>`),
+  transformHtml: (html) => html.replace('<body>', () => `<body>\n${siteBar}`).replace('</body>', () => `${footer}\n</body>`),
   buildEnd(site) {
     const problems = headProblems(heads, textOf);
     for (const name of readdirSync(site.outDir, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.html') && path !== '404.html')) {

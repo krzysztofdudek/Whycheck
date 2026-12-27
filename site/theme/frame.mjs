@@ -11,7 +11,7 @@ export const sharedStyles = shared('bars.css');
 // The bar of a phone's browser takes the color of the site bar.
 export const barColor = /--cd-ground: (#\w+);/.exec(sharedStyles)[1];
 
-const siteBar = shared('site-bar.html');
+export const siteBar = shared('site-bar.html');
 
 // `current` is "page" on the page a link leads to, and "true" on a page below that place.
 function toolBar(current) {
@@ -21,8 +21,6 @@ function toolBar(current) {
 
 export const pageBars = `${siteBar}\n${toolBar('page')}`;
 export const lostBars = `${siteBar}\n${toolBar('true')}`;
-// The router of VitePress keeps a click on a link without a target, and the focus would stay behind.
-export const docsSiteBar = siteBar.replace('href="#main"', 'href="#main" target="_self"');
 
 export const footer = shared('footer.html').replace(/(&copy; )\d{4}/, `$1${new Date().getFullYear()}`);
 

@@ -8,10 +8,7 @@ const SHAPE = {
   unseen: '.cd-skip, .cd-hidden, script',
   boxes: ".cd-row, .cd-foot, .tasks a, .pager a, .related, div[class*='language-'], .custom-block, .opening, .foot, .VPNavBar, .VPLocalNav, .VPSidebar, .aside, .content-container",
   pressed: [
-    // The shared navigation gives a finger 44 px up to this width, and a mouse less above it.
-    ['.cd-row a, .cd-foot a', 44, '(max-width: 64rem)'],
-    ['.cd-row a, .cd-foot a', 24],
-    ['button.copy, .VPLocalNav button, .tasks a, .pager a, .related a, .foot .links a', 44],
+    ['.cd-row a, .cd-foot a, button.copy, .VPLocalNav button, .tasks a, .pager a, .related a, .foot .links a', 44],
     ['button, .trail a, .VPSidebarItem .link, .outline-link, .VPNavBarMenuLink', 24],
   ],
   blocks: '.opening h1, .vp-doc h2, .vp-doc h3, .tasks a',
