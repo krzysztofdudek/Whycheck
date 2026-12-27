@@ -62,7 +62,7 @@ Lines that begin with `think over` are no findings. They name a word that no sen
 
 A program finds most of these, and such a finding is right about the facts: the call did give that result. If the result is what people want, the sentence has to change, with their words.
 
-A helper finds `not said so`, `excludes`, `open`, `unasked` at a line, and `broken` in a review. A second helper confirmed each of them, and both can be wrong. You have three ways:
+A helper finds `not said so`, `excludes`, `open`, `unasked` at a line, and `broken` and `answer` in a review. A second helper confirmed each of them, and both can be wrong. You have three ways:
 
 - It is right. Mend what it names.
 - The code does what people want, and nobody wrote it down. Write the sentence, with the person's words as its source.
@@ -77,7 +77,7 @@ kept as   sources/2026-12-27 Ania, not a fault in src fee.mjs 4.md
 set aside 1 finding of one reading at src/fee.mjs:4
 ```
 
-First a helper reads whether the words say that. The finding stays away until the text that was judged changes. Do not bend the code for a finding you do not believe.
+First a helper reads whether the words say that. The finding stays away until the text that was judged changes. For `answer` that text is what your assistant said, so a yes to one answer does not cover the next one. Do not bend the code for a finding you do not believe.
 
 ## Errors
 

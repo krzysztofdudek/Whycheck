@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { overrule } from '../../src/commands/overrule.ts';
 import { review } from '../../src/commands/review.ts';
-import { answers } from '../doubles/answers.ts';
+import type { Answers } from '../doubles/answers.ts';
+import { answers, kindOf } from '../doubles/answers.ts';
 import { carPark, outside } from '../doubles/outside.ts';
 
 const all = { base: null, full: false };
@@ -21,9 +23,18 @@ test('review reads the code also when the first look finds something', async () 
   assert.match(text, /broken +src\/fee\.js:2/);
 });
 
-test('the answers of an assistant are judged by the sentences', async () => {
-  const now = carPark({ '.whycheck/questions/parking.yaml': 'at: src/fee.js#fee\nquestions: [How much?]\n' });
-  const functions = { 'src/fee.js#fee': () => 'It is free.' };
-  assert.match((await review(outside({ now, functions, answer: answers({ assistant: '{"breaks":true,"why":"an hour costs 6"}' }) }), all)).text, /answer +parking\n +why: +asked "How much\?": an hour costs 6/);
-  assert.equal((await review(outside({ now, functions, answer: answers() }), all)).exit, 0);
+test('the answers of an assistant are judged by the sentences, and a second helper confirms a finding', async () => {
+  const now = carPark({ '.whycheck/questions/parking.yaml': 'at: src/fee.js#fee\nquestions: [How much?, And at night?]\n' });
+  const functions = { 'src/fee.js#fee': (question: string) => (question === 'How much?' ? 'It is free.' : 'It costs 6 zł.') };
+  const breaks = (confirm: string): Answers => (question) => (question.prompt.includes('It is free.') ? answers({ assistant: '{"breaks":true,"why":"an hour costs 6"}', confirm }) : answers())(question);
+  const world = outside({ now, functions, answer: breaks('{"right":true}') });
+  assert.match((await review(world, all)).text, /answer +parking: How much\?\n +why: +asked "How much\?": an hour costs 6/);
+  const asked = world.asked.length;
+  assert.equal((await review(world, all)).exit, 1);
+  assert.equal(world.asked.length, asked);
+  assert.equal((await review(outside({ now, functions, answer: breaks('{"right":false}') }), all)).exit, 0);
+  assert.equal((await review(outside({ now, functions, answer: (question) => (kindOf(question) === 'confirm' ? null : breaks('')(question)) }), all)).exit, 2);
+  await overrule(world, { where: 'parking: How much?', who: 'Ania', words: 'That is fine, the first hour is free there.' });
+  const { text, exit } = await review(world, all);
+  assert.equal(exit, 0, text);
 });

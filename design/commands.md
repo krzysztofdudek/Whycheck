@@ -321,14 +321,14 @@ What it looks at:
 | `story` | an accepted story ends otherwise |
 | `unasked` | a name or a line that no sentence asks for |
 | `term` | a meaning in terms.yaml is too long, holds a number, points nowhere or decides something |
-| `answer` | only in review: an answer of the product's language model breaks a sentence |
+| `answer` | only in review: an answer of the product's language model breaks a sentence; the place is the area and the question |
 | `not read` | something could not be looked at; exit 2 |
 
 A passing run prints one line: `whycheck: PASS   3 sentences, 1430 calls run, debt 12 names`. Lines that begin with `think over` stop nothing. A sentence that is `to be built` is counted on that line and stops nothing.
 
 ## whycheck review [--base <ref>] [--full]
 
-Before a release, and whenever somebody asks. It looks at all that `check` looks at, since the last tag or since `--base`, or at all of the product, and then at what no run shows: whole files for hidden behaviour, for two people at once, for a stop in the middle; and the hard questions to the product's own assistant. It takes many helpers, two for each changed file.
+Before a release, and whenever somebody asks. It looks at all that `check` looks at, since the last tag or since `--base`, or at all of the product, and then at what no run shows: whole files for hidden behaviour, for two people at once, for a stop in the middle; and the hard questions to the product's own assistant. A second helper confirms every finding, that about an answer too. It takes many helpers, two for each changed file.
 
 ```
 $ whycheck review
