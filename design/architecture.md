@@ -19,7 +19,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `adapter` | One folder for each port, and the only door to the thing. |
 | `runner` | The separate process that runs calls of the product and prints their results. |
 | `hook` | `plugin/hooks/`: takes the message from the harness, starts the program, hands back its output. |
-| `hook-list` | `plugin/hooks/*.json`: which hook each harness starts, and when; `hooks.json` is for Claude Code. |
+| `hook-list` | `plugin/hooks/*.json`, `plugin/hooks.json`: which hook each harness starts, and when; `hooks/hooks.json` is for Claude Code, and `hooks.json` beside it, at the top of the plugin, for Antigravity, which reads no other. |
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
 | `script` | `scripts/`: what whoever works on Whycheck runs by hand. |

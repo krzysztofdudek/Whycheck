@@ -1,0 +1,7 @@
+{
+  "whycheck": {
+    "SessionStart": [{ "type": "command", "command": "node ./hooks/whycheck-hook.ts start antigravity", "timeout": 30 }],
+    "PreInvocation": [{ "type": "command", "command": "node ./hooks/whycheck-hook.ts message antigravity", "timeout": 30 }],
+    "Stop": [{ "type": "command", "command": "node ./hooks/whycheck-hook.ts end antigravity", "timeout": 60 }]
+  }
+}

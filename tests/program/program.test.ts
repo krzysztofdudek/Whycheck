@@ -62,6 +62,24 @@ test('the hook begins a session and stands under every message, but not under a 
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: tmpdir(), prompt: 'cheaper' })).out, '');
 });
 
+test('Antigravity gets the same texts in its own words, once in a turn, and a helper gets none', () => {
+  const given = (more: Record<string, unknown> = {}): string => JSON.stringify({ cwd: '', workspacePaths: [root], conversationId: 'a', rootConversationId: 'a', lastUserInput: 'cheaper', invocationNum: 0, ...more });
+  const hook = (event: string, more: Record<string, unknown> = {}): string => run(HOOK, [event, 'antigravity'], given(more)).out;
+  assert.match(hook('start'), /^\{"injectSteps":\[\{"systemMessage":\{"systemMessage":"Whycheck holds this product[\s\S]*the command whycheck is: node /);
+  assert.match(hook('message'), /^\{"injectSteps":\[\{"systemMessage":\{"systemMessage":"Whycheck\. Do this/);
+  assert.equal(hook('message', { invocationNum: 1 }), '{}');
+  assert.equal(hook('message', { rootConversationId: 'b' }), '{}');
+  assert.equal(hook('start', { rootConversationId: 'b' }), '{}');
+  assert.equal(hook('message', { lastUserInput: '/clear' }), '{}');
+  assert.equal(hook('message', { workspacePaths: [] }), '{}');
+  const end = { terminationReason: 'NO_TOOL_CALL', fullyIdle: true, continuationActive: false };
+  assert.equal(hook('end', end), '{}');
+  put('src/spare.js', 'export const spare = 1;\n');
+  assert.match(hook('end', end), /^\{"decision":"continue","reason":"The code does something that nobody agreed/);
+  for (const more of [{ continuationActive: true }, { terminationReason: 'USER_CANCELED' }, { fullyIdle: false }]) assert.equal(hook('end', { ...end, ...more }), '{}');
+  rmSync(join(root, 'src/spare.js'));
+});
+
 test('what has to be judged waits as files, and the same command goes on with the answers', () => {
   put('src/fee.js', 'export function fee(hours) {\n  return hours * 6; // six\n}\n');
   const files = (out: string): string[] => [...out.matchAll(/^ {2}(?:strong|small) +(\S+)/gm)].map(([, file]) => file ?? '');

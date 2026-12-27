@@ -116,7 +116,7 @@ The hook puts one text under each message of the person, and `whycheck prime --m
 
 The hook runs `whycheck ended`. Two things send the agent back, once:
 
-- Its last message only promises an answer. The decision model judges that; without one, or with `private: true`, nobody does.
+- Its last message only promises an answer. The decision model judges that; without one, or with `private: true`, nobody does, and neither in Copilot CLI and Antigravity, which do not give the message.
 - The work since the last commit breaks an example whose sentence nobody changed, or brings a name without a sentence. A program sees that and asks nobody.
 
 ## Questions

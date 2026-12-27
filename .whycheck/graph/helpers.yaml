@@ -53,6 +53,20 @@ what a harness gives:
   at: [plugin/hooks/whycheck-hook.ts#whycheck, plugin/hooks/whycheck-hook.ts#respond]
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cc087aad}
 
+Antigravity too:
+  text: The plugin works in Google Antigravity as well, with the same texts at the start of a session and under the messages of the person.
+  from:
+    - {source: "2026-12-27 Krzysztof, Antigravity", quote: "Add support for plugins for Antigravity."}
+    - the same harnesses as Lawcheck
+  at: plugin/hooks/whycheck-hook.ts#respondToAntigravity
+
+what Antigravity gives:
+  text: Antigravity has no event for a message of the person, so the first call of the model in a turn stands for it. The texts go in as injectSteps. A helper of the agent gets none of them, because it is to see only its question. The start of the session also says how the command whycheck is called there, because the programs of a plugin are not on PATH. When the agent ends its turn by itself and nothing runs in the background, the work since the last commit is looked at, and the agent is sent back once for code that nobody agreed.
+  from: [Antigravity too, code without a decision is sent back]
+  chosen: The whole sentence.
+  at: plugin/hooks/whycheck-hook.ts#respondToAntigravity
+  agreed: {source: "2026-12-27 Krzysztof Dudek, what Antigravity gives", quote: I approve., of: 0ddbdc00}
+
 three systems:
   text: Whycheck works on Linux, macOS and Windows, and its tests run on all three.
   from:
