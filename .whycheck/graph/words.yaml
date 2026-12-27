@@ -46,4 +46,4 @@ the answer is not broken off:
     - effects are told
   chosen: The whole sentence but that no words are hardcoded. In the trials three answers of 81 broke off, and a stricter order did not help.
   at: [plugin/hooks/whycheck-hook.ts#onEnd, src/commands/ended.ts#ended, src/core/sieve/questions.ts#CUT_SHORT]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "72947271"}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, what Antigravity gives", quote: I approve., of: 2ac13642}
