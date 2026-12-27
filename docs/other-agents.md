@@ -42,7 +42,7 @@ Antigravity has no event for a message of yours. So the text stands before the f
 
 ## The helpers
 
-When a command prints `questions wait`, the agent starts one [helper](concepts.md#helper) for each question with these words: "Read <file> and do what it says." In each agent that means its own subagents, a model as strong as Claude Sonnet for the questions marked `strong`, and the cheapest one for those marked `small`.
+When a command prints `questions wait`, the agent starts one [helper](concepts.md#helper) for each question with these words: `Read <file> and do what it says.` In each agent that means its own subagents, a model as strong as Claude Sonnet for the questions marked `strong`, and the cheapest one for those marked `small`.
 
 If your agent cannot start subagents, a new session can stand in for one: open it, give it those words with the name of the file, and nothing else. Use one session for each question.
 
