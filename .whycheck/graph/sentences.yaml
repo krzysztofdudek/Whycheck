@@ -5,7 +5,7 @@ sentences are compiled:
     - check
   chosen: That it reads what is touched, like everything else in check, the option --graph, and that both are read at once otherwise, which saves a round.
   at: src/steps/look-at.ts#lookAt
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0f978c7b}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, sentences are compiled", quote: Yes., of: 1312f85f}
 
 private words:
   text: With private set to true, nothing goes to the decision model.

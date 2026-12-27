@@ -1,4 +1,4 @@
-- { quote: "Move it to Runes, for example.", why: { source: "2026-12-27 Krzysztof, a yes to the simple way", quote: "Yes, I want this simplification." } }
-- { quote: "And use it in both.", why: { source: "2026-12-27 Krzysztof, a yes to the simple way", quote: "Yes, I want this simplification." } }
+- { quote: "Move it to Runes, for example.", why: { source: "2026-12-27 Krzysztof Dudek, no shared providers", quote: "Yes." } }
+- { quote: "And use it in both.", why: { source: "2026-12-27 Krzysztof Dudek, no shared providers", quote: "Yes." } }
 - { quote: "Does it make sense?", why: background }
-- { quote: "There are several providers there and I want the same ones.", why: { source: "2026-12-27 Krzysztof, a yes to the simple way", quote: "Yes, I want this simplification." } }
+- { quote: "There are several providers there and I want the same ones.", why: { source: "2026-12-27 Krzysztof Dudek, no shared providers", quote: "Yes." } }

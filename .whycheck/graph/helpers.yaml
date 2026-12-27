@@ -65,7 +65,7 @@ what Antigravity gives:
   from: [Antigravity too, code without a decision is sent back]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#respondToAntigravity
-  agreed: {source: "2026-12-27 Krzysztof Dudek, what Antigravity gives", quote: I approve., of: 0ddbdc00}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, sentences are compiled", quote: Yes., of: cb3b3539}
 
 the program comes from npm:
   text: Whycheck is a package on npm, and the plugin holds only the hooks and the skill.
@@ -78,6 +78,7 @@ without the program:
   from: [the program comes from npm]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#onStart
+  agreed: {source: "2026-12-27 Krzysztof Dudek, sentences are compiled", quote: Yes., of: 94b857f9}
 
 three systems:
   text: Whycheck works on Linux, macOS and Windows, and its tests run on all three.

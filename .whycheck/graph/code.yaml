@@ -60,7 +60,7 @@ the inside has a reason:
     - quality is a requirement
   chosen: The way, and what is debt.
   at: [src/steps/read-lines.ts#readLines, src/steps/read-insides.ts#readInsides]
-  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 967959b7}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, sentences are compiled", quote: Yes., of: ccf7773e}
 
 no trace in the code:
   text: The code holds no ticket number and no name of a sentence.
@@ -118,4 +118,4 @@ covers shrinks with a yes:
   from: [every name has a reason, what counts as a yes]
   chosen: The whole sentence. Otherwise anything could be let through that way.
   at: [src/core/checks/covered.ts#leftOut, src/commands/agree.ts#agree]
-  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 33011f00}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, sentences are compiled", quote: Yes., of: 1a2633e4}
