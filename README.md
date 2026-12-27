@@ -6,7 +6,7 @@ The name is a working name.
 
 ## Use it
 
-It needs Node 24, git and one of Claude Code, Codex and GitHub Copilot CLI, on Linux, macOS or Windows. `npm ci && npm run pack` makes `dist/plugin/`, a plugin for all three; `claude --plugin-dir <that folder>` starts a session with it. In a repository with `.whycheck/`, every message is then held against the graph before the agent answers. The skill `whycheck` says how to begin a graph, also in a product that is there already.
+It needs Node 24, git and one of Claude Code, Codex, GitHub Copilot CLI and Google Antigravity, on Linux, macOS or Windows. `npm ci && npm run pack` makes `dist/plugin/`, a plugin for all four; `claude --plugin-dir <that folder>` starts a session with it, and `agy plugin install <that folder>` puts it into Antigravity. Outside Claude Code put `bin/` of that folder on `PATH`, or the gate before a commit cannot find the program and lets the commit through, with a note. In a repository with `.whycheck/`, every message is then held against the graph before the agent answers. The skill `whycheck` says how to begin a graph, also in a product that is there already.
 
 - `whycheck check` says whether a change is what was agreed. It is quick, and `whycheck hook` puts it before every commit.
 - `whycheck review` reads what no run shows, before a release or when somebody asks.
