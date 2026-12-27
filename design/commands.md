@@ -180,7 +180,7 @@ kept as   sources/2026-12-26 Ania, lost ticket 2.md
 approved  lost ticket
 ```
 
-The same words of the same person are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
+The source says under `Where:` what the person was shown. A yes stands on a source that is there already only when it is of the same day, and the sentences follow from it or nothing uses it yet. Other words of the same person about the same matter are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
 
 ## whycheck add "<who>" "<matter>" --where "<where>"
 

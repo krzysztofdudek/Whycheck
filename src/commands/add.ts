@@ -3,14 +3,14 @@ import type { Answer } from '../core/report/fault.ts';
 import { Stopped } from '../core/report/fault.ts';
 import { cut, flat } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
-import type { Said } from '../steps/keep-source.ts';
+import type { Said } from '../core/graph/kept.ts';
 import { keepSource } from '../steps/keep-source.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
 
 // Takes in a source, word for word, and shows its fragments, each of which needs a fate.
 export async function add(outside: Outside, said: Said): Promise<Answer> {
   if (said.who === '' || said.matter === '' || said.where === '' || flat(said.words) === '') throw new Stopped({ kind: 'add', where: said.matter, why: 'the person, the matter, the place or the words are missing', next: 'whycheck add "<who>" "<matter>" --where "<where>", with the words on standard input' });
-  const name = keepSource(outside, openWorld(outside.files, TOP).sources, said);
+  const name = keepSource(outside, openWorld(outside.files, TOP), said);
   const { sources, graph, cuts } = openWorld(outside.files, TOP);
   const source = sources.get(name);
   const left = source === undefined ? [] : unreadFragments(source, [...graph.values()], cuts);

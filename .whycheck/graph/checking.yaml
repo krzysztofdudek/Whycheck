@@ -78,11 +78,14 @@ diff:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a2ff9d70}
 
 agree:
-  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. The source gets the date of the day, and the same words of the same person are kept once. A sentence with nothing under chosen is refused.
-  from: [what counts as a yes, a yes is for this text]
-  chosen: The whole sentence. It is a command, so that the hash is written by a program.
-  at: src/commands/agree.ts#agree
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "4e371583"}
+  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. The source gets the date of the day, and the same words of the same person about one matter are kept once. A yes stands on a source that is there already only when it is of the same day, and the sentences it approves follow from it or nothing uses it yet. Otherwise a new source is written, which says what the person was shown. A sentence with nothing under chosen is refused.
+  from:
+    - what counts as a yes
+    - a yes is for this text
+    - {source: "2026-12-27 Krzysztof, the same words", quote: "Yes."}
+  chosen: The whole sentence. It is a command, so that the hash is written by a program. A short yes means something else each time it is said.
+  at: [src/commands/agree.ts#agree, src/core/graph/kept.ts#keptYes, src/core/graph/kept.ts#keptWords]
+  agreed: {source: "2026-12-27 Krzysztof, the same words", quote: Yes., of: 6e70891b}
 
 prime:
   text: At the start of a session the agent is told how to work with the graph and in what order, how to answer a person, and how many sentences, areas with a contract, questions and choices without a yes there are.

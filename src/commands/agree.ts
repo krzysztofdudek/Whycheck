@@ -6,7 +6,7 @@ import type { Answer } from '../core/report/fault.ts';
 import { Stopped } from '../core/report/fault.ts';
 import { flat, nearest } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
-import { keepAnswer, keepSource } from '../steps/keep-source.ts';
+import { keepAnswer, keepYes } from '../steps/keep-source.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
 
 // The one thing to approve that is no sentence: which files are held against the graph.
@@ -28,13 +28,15 @@ function toApprove(graph: Graph, name: string): Sentence {
 
 export async function agree(outside: Outside, { who, words, names }: AgreeOptions): Promise<Answer> {
   const { files } = outside;
-  const { graph, sources, settings } = openWorld(files, TOP);
+  const world = openWorld(files, TOP);
+  const { graph, settings } = world;
   const covers = names.includes(COVERS);
   const sentences = names.filter((name) => name !== COVERS).map((name) => toApprove(graph, name));
   const [first] = sentences;
   if ((first === undefined && !covers) || flat(words) === '') throw new Stopped({ kind: 'agree', where: who, why: 'the words or the sentences are missing', next: 'whycheck agree "<who>" "<their words>" <sentence>...' });
   // Words that only say which files count wait for no sentence.
-  const source = (first === undefined ? keepAnswer : keepSource)(outside, sources, { who, matter: first?.name ?? COVERS, where: 'a talk with an agent', words });
+  const shown = [...sentences.map(({ name, text }) => `${name}: ${flat(text)}`), ...(covers ? [`only these files are held against the graph: ${settings.covers.join(', ')}`] : [])];
+  const source = (first === undefined ? keepAnswer : keepYes)(outside, world, { who, matter: first?.name ?? COVERS, where: `an answer to: ${shown.join(' | ')}`, words }, names);
   for (const [area, group] of Map.groupBy(sentences, (one) => one.area)) {
     const path = `.whycheck/graph/${area}.yaml`;
     files.write(path, group.reduce((text, one) => writeAgreed(text, one.name, { source, quote: flat(words) }, approvedHash(one)), files.read(path) ?? ''));

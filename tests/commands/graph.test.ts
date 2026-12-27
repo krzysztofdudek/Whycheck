@@ -90,6 +90,21 @@ test('a source comes in, its question goes to the owner, and the answer comes ba
   await assert.rejects(say(world, { sentence: 'price', who: 'Ania', words: 'x' }), /no question waits there/);
 });
 
+test('a short yes stands under what it was given to, and not under an older yes', async () => {
+  const two = `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n  chosen: The sum.\nnight:\n  text: The night is free.\n  from: [price]\n  chosen: All.\n`;
+  const world = outside({ now: carPark({ '.whycheck/graph/parking.yaml': two }) });
+  const yes = (names: string[], words = 'Yes.'): Promise<{ text: string }> => agree(world, { who: 'Ania', words, names });
+  assert.match((await yes(['lost'])).text, /Ania, lost\.md/);
+  assert.match(world.tree['.whycheck/sources/2026-12-26 Ania, lost.md'] ?? '', /Where: an answer to: lost: A lost ticket costs 80 zł\./);
+  assert.match((await yes(['night'])).text, /Ania, night\.md/);
+  const told = { who: 'Ania', matter: 'a call', where: 'a call', words: 'So be it.' };
+  await add(world, told);
+  assert.match((await add(world, told)).text, /Ania, a call\.md/);
+  assert.match((await yes(['night'], 'So be it.')).text, /Ania, a call\.md/);
+  world.tree['.whycheck/sources/old.md'] = 'Who: Ania\nWhen: 2026-12-01\nWhere: a call\n\nFine.\n';
+  assert.match((await yes(['lost'], 'Fine.')).text, /Ania, lost 2\.md/);
+});
+
 test('stories come from an independent version, wait for a yes, and a refusal is no yes', async () => {
   const telling = (question: Question): string => (question.prompt.includes('Give 14 calls') ? '[{"of":"price","name":"fee","args":[1]},{"of":"price","name":"fee","args":[2]}]' : question.prompt.includes('Tell each') ? '["Ania stays an hour and pays 6 zł.","Two hours cost 12 zł."]' : (answers()(question) ?? ''));
   const world = outside({ now: carPark({ '.whycheck/contracts/parking.md': 'fee(hours) -> grosze' }), functions: { 'build#fee': (hours: number) => hours * 600 }, answer: telling });

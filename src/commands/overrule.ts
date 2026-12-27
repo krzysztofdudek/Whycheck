@@ -25,7 +25,7 @@ export async function overrule(outside: Outside, { where, who, words }: Overrule
   const said = jsonIn((await outside.models.ask({ who: 'strong', shape: 'object', fits: isConfirmed, system: 'You read what a person answered.', prompt: setAsidePrompt(faults.map(({ why }) => why), words) })) ?? '', '{');
   if (!isConfirmed(said)) return { text: '', exit: 2 };
   if (!said.right) throw new Stopped({ kind: 'overrule', where, why: 'these words do not say that the finding is none', next: 'do what the person said, or ask them again' });
-  const source = keepAnswer(outside, openWorld(files, TOP).sources, { who, matter: `not a fault in ${where}`, where: `an answer to: ${faults.map(({ why }) => why).join(' ')}`, words });
+  const source = keepAnswer(outside, openWorld(files, TOP), { who, matter: `not a fault in ${where}`, where: `an answer to: ${faults.map(({ why }) => why).join(' ')}`, words }, []);
   files.write(VERDICTS, verdictsText([...passed, line]));
   files.write(FAILED, JSON.stringify([...failed].filter(([one]) => one !== line)));
   return { text: `kept as   sources/${source}.md\nset aside ${faults.length} findings of one reading at ${where}\n`, exit: 0 };
