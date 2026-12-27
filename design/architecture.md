@@ -22,6 +22,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `hook-list` | `plugin/hooks/*.json`, `plugin/hooks.json`: which hook each harness starts, and when; `hooks/hooks.json` is for Claude Code, and `hooks.json` beside it, at the top of the plugin, for Antigravity, which reads no other. |
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
+| `page` | `site/`: the page on the web, its words, its look, and the scripts and tests that build and check it. It uses nothing of the program. |
 | `script` | `scripts/`: what whoever works on Whycheck runs by hand. |
 | `command-page` | [commands.md](commands.md): the drawing of what the user meets, for whoever builds Whycheck. |
 | `docs-page` | `docs/`: the docs for the user, with `docs/topics.json`, the list of its pages. The command `docs` prints them. |
@@ -74,7 +75,7 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 
 ## Tests
 
-`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model.
+`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model. It also runs `site/tests/`, which builds the page with stand-ins for the fonts and opens no browser.
 
 ## The plugin
 
@@ -90,9 +91,10 @@ A page says what this version does. How Whycheck is made stands here and not the
 
 ## The page on the web
 
-Decided on 27 December 2026, not built yet. chrisdudek.com is the hub of the tools, in the repository LandingPage. The page of Whycheck will be at `https://chrisdudek.com/toolbox/whycheck`, beside `/toolbox/lawcheck`.
+chrisdudek.com is the hub of the tools, a site with a repository of its own. The page of Whycheck is made for `https://chrisdudek.com/toolbox/whycheck`, beside `/toolbox/lawcheck`, and its documentation for `/toolbox/whycheck/docs`.
 
-- Its source lives here, in `site/`, and not in LandingPage, so that it changes with a release and says what the program does.
-- It is built for the path `/toolbox/whycheck`, with every file it asks for below that path, and is deployed at a release to a project of its own on Vercel.
-- LandingPage serves the path from that project by a rewrite, so the reader sees chrisdudek.com. The list of tools on the home page, the rewrite and the sitemap are LandingPage's. They change there, by the one who leads it.
-- The look is the one that LandingPage and Lawcheck share: the colours of `brand/tokens.json` in Lawcheck, Archivo, Inter and JetBrains Mono, light only.
+- Its source lives here, in `site/`, so that it changes with a release and says what the program does. The build takes every fact, the example and the limits from the [README](../README.md) and stops when a sentence it needs is gone. [site/landing/README.md](../site/landing/README.md) says how to change it.
+- It is built for that path, with every file it asks for below it, and `.github/workflows/landing.yml` deploys it at a release to a project of its own on Vercel.
+- chrisdudek.com serves the path from that project by a rewrite, so the reader stays there. The list of tools on its home page, the rewrite and its `robots.txt` change there. The sitemap of everything below the path is built here.
+- The look is the one that chrisdudek.com and Lawcheck share: the colors of `brand/tokens.json` in Lawcheck, Archivo, Inter and JetBrains Mono, light only.
+- Its tests lie in `site/tests/` and run with `npm test`, because the tests of the program may use nothing outside it.

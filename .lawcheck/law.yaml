@@ -75,6 +75,11 @@ types:
     paths: ["tests/**"]
     may_use: [test, source, hook]
     rules: [files-stay-small, catches-say-why]
+  page:
+    about: The page on the web, its words, its look, and the scripts and tests that build and check it. It uses nothing of the program.
+    paths: ["site/**"]
+    may_use: [page]
+    rules: [catches-say-why, functions-stay-small, files-stay-small, no-import-cycles]
   script:
     about: What whoever works on Whycheck runs by hand.
     paths: ["scripts/*.ts"]

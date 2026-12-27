@@ -1,0 +1,72 @@
+# Whycheck
+
+> {{definition}}
+
+- What it keeps: Each decision is a sentence in `.whycheck/graph/`, with the words it comes from, who said them, when, and the place in the code. The whole messages lie beside it, in `.whycheck/sources/`.
+- What the agent does: The plugin has the agent hold each message about the product against what was decided. When somebody asks for the opposite, the agent says who agreed the present rule and asks before it changes anything.
+- When it checks: {{said:when}} A commit that does not pass is refused, once `whycheck hook` has put the check there.
+- Whose yes counts: Whycheck does not decide who may say yes. It writes down who said it and when.
+- AI model: Whycheck itself calls no language model and needs no key. Subagents of your own agent answer its questions, and the talk needs a model at least as strong as Claude Sonnet.
+- Cost: The tool is free and open source under the {{license}}. {{cost:check}} {{cost:review}}
+- Systems: {{said:needs}}
+
+## Install the tool
+
+```
+{{llms:install}}
+```
+
+## Add the plugin to your agent, then start a new agent session
+
+### Claude Code
+
+```
+{{llms:claude-code}}
+```
+
+### Codex
+
+```
+{{llms:codex}}
+```
+
+### Copilot CLI
+
+```
+{{llms:copilot-cli}}
+```
+
+### Antigravity
+
+No session of Antigravity has run the plugin yet.
+
+```
+{{llms:antigravity}}
+```
+
+## Check before every commit
+
+Run both in your repository. {{said:gate}} If there is a pre-commit hook already, `whycheck hook` leaves it as it is and prints the lines to add.
+
+```
+{{llms:gate}}
+```
+
+## Tell your agent what you want
+
+Use your own words. {{said:tell}} {{said:debt}}
+
+## What it does not do
+
+{{llms:limits}}
+
+## Links
+
+- [This page]({{home}})
+- [The documentation]({{docs:whole}})
+- [A CI workflow to copy]({{ci}})
+- [GitHub]({{github}})
+- [Report a problem]({{github}}/issues)
+- [npm]({{npm}})
+- [Changelog]({{github}}/blob/main/CHANGELOG.md)
+- [Lawcheck, its sibling, which holds how the code is built]({{lawcheck}})

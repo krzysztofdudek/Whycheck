@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whycheck: your AI agent remembers what you decided</title>
+<meta name="description" content="Whycheck is an open-source tool and plugin for coding agents. It keeps what people decided beside the code, and holds every commit against it.">
+{{early}}
+{{head}}
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="bar">
+  <a class="name" href="{{path}}">Whycheck</a>
+  <nav aria-label="Whycheck"><a href="#start">Start</a><a href="{{docs}}">Docs</a><a href="{{github}}">GitHub</a></nav>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="first">
+  <div class="view">
+  <h1>Your AI agent <br class="tall"><span class="old" aria-hidden="true"></span><b>remembers</b> <br class="fold">what you decided.</h1>
+  <p class="sub">Whycheck keeps each decision beside the code: who, when, in their own words. A change against it needs a new yes.</p>
+  <div class="story">
+    <section class="field rule" aria-labelledby="one">
+      <h2 id="one">You decide.</h2>
+      <div class="thing note"><p class="tag">{{example:day}}</p><p class="big">A lost parking ticket costs {{example:price}} dollars now, not&nbsp;{{example:old}}.</p></div>
+    </section>
+    <section class="field code" aria-labelledby="two">
+      <h2 id="two">Your agent undoes it.</h2>
+      <div class="thing file"><p class="tag">{{example:file}}</p><p class="line big"><span class="at">{{example:line}}</span><code>{{example:undone}}</code></p><p class="say">“Done! I fixed the bug.”</p></div>
+    </section>
+    <section class="field stop" aria-labelledby="three">
+      <h2 id="three">Whycheck stops it.</h2>
+      <div class="thing refused"><p class="tag">git commit</p><p class="big"><span class="cross" aria-hidden="true"></span>Commit refused</p><p class="reason">{{example:price}} was decided on {{example:day}}. {{example:old}} needs a&nbsp;new&nbsp;yes.</p></div>
+    </section>
+  </div>
+  </div>
+  <div class="what" id="what">
+    <p class="is">Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds every request and every commit against it.</p>
+    {{install}}
+  </div>
+</div>
+
+  <section id="example" aria-labelledby="example-title">
+    <div class="open">
+      <h2 id="example-title">The same story, file by file.</h2>
+      <p>{{said:story}}</p>
+    </div>
+    <div class="halves">
+      <div class="field rule">
+        <h3>The decision</h3>
+        <p>{{said:graph}}</p>
+        <figure class="paper"><figcaption>.whycheck/graph/</figcaption>{{example:graph}}</figure>
+      </div>
+      <div class="field code">
+        <h3>The code</h3>
+        <p>{{said:code}}</p>
+        <figure class="paper"><figcaption>{{example:file}}</figcaption>{{example:code}}</figure>
+      </div>
+    </div>
+    <div class="field script letter">
+      <h3>Then Mark writes to the agent</h3>
+      <blockquote class="note">{{asked}}</blockquote>
+    </div>
+    <div class="field code beside">
+      <h3>Without Whycheck</h3>
+      <p class="big">{{said:without}}</p>
+    </div>
+    <div class="field model beside">
+      <h3>With Whycheck</h3>
+      <blockquote><p class="big">{{answered:first}}</p>{{answered}}</blockquote>
+    </div>
+    <div class="field stop printed">
+      <div><h3>The commit</h3>
+      <p>{{said:refused}} {{said:first}}</p></div>
+      <figure class="paper"><figcaption>Terminal</figcaption>{{example:output}}</figure>
+    </div>
+  </section>
+
+  <section class="field plain" id="start" aria-labelledby="start-title">
+    <h2 id="start-title">Start in four steps.</h2>
+    <p class="lead">{{said:needs}}</p>
+    <ol class="steps">
+      <li><h3>Install the tool</h3>
+        <div>{{install}}</div></li>
+      <li><h3>Add the plugin to your agent</h3>
+        <p class="aside">The plugin has the agent look up what was decided before it answers you. Start a new agent session after you add it.</p>
+        <div>
+          <div class="tabs" role="group" aria-label="Your agent">{{agents}}</div>
+        </div></li>
+      <li><h3>Check before every commit</h3>
+        <p class="aside">Run both commands in your repository. {{said:gate}}</p>
+        <div>{{gate}}
+          <div class="hint"><p>If you have a <span class="keep">pre-commit</span> hook already, <code>whycheck hook</code> leaves it as it is and prints the lines to add.</p>
+          <p>Run <code>whycheck hook</code> again in each clone, because git does not copy hooks.</p></div></div></li>
+      <li><h3>Tell your agent what you want</h3>
+        <p class="aside">Use your own words. {{said:tell}}</p>
+        <div><figure class="paper said"><figcaption>For example</figcaption><p class="big">“From now on, a lost ticket costs {{example:price}} dollars.”</p></figure>
+          <div class="hint"><p>{{said:debt}}</p><p>{{said:tried}}</p></div></div></li>
+    </ol>
+  </section>
+
+  <section id="checks" aria-labelledby="checks-title">
+    <div class="open"><h2 id="checks-title">What it checks.</h2><p>{{said:when}}</p></div>
+    <div class="fourths">
+{{checks}}
+    </div>
+    <div class="field plain two judges">
+      <p class="big">{{said:runs}}</p>
+      <p>{{said:helpers}}</p>
+    </div>
+  </section>
+
+  <section class="field code" id="yes" aria-labelledby="yes-title">
+    <h2 id="yes-title">Whose yes counts?</h2>
+    <div class="two">
+      <div><p class="big">Whycheck does not decide who may say yes. Your team does.</p>
+      <p>Whycheck writes down who said it and when. Whoever asks for the opposite gets to see that.</p>
+      <p>Your agent writes the words down, and Whycheck cannot see a yes that the agent made up. So <code>whycheck explain</code> names the person, and you can ask them.</p></div>
+      <figure class="paper"><figcaption>Terminal</figcaption>{{explained}}</figure>
+    </div>
+  </section>
+
+  <section class="halves" id="why" aria-label="Whycheck beside what you have">
+    <div class="field plain">
+      <h2>Why&nbsp;not <code>CLAUDE.md</code>?</h2>
+      <p class="more">{{said:claude-md}}</p>
+    </div>
+    <div class="field plain">
+      <h2>Why not tests?</h2>
+      <p class="more">{{said:tests}}</p>
+    </div>
+  </section>
+
+  <section class="field plain ruled" id="list" aria-labelledby="list-title">
+    <h2 id="list-title">Why not a list of decisions?</h2>
+    <div class="two">
+      <div><p class="big">It is a good start, and on a strong model it may be enough.</p>
+      <p>{{said:trial}}</p>
+      <p>{{said:talk}}</p>
+      <p>{{said:refusal}}</p></div>
+      {{table}}
+    </div>
+  </section>
+
+  <section class="field rule" id="where" aria-labelledby="where-title">
+    <h2 id="where-title">Where it runs, and what it costs.</h2>
+    <dl class="facts way">
+      <div><dt>In your agent</dt><dd>Claude Code, Codex, Copilot CLI and Antigravity have a plugin. It has the agent compare your message with what was decided.</dd></div>
+      <div><dt>Before a commit</dt><dd>{{said:waits}}</dd></div>
+      <div><dt>In CI</dt><dd>{{said:verdicts}} <a href="{{ci}}">The workflow to copy</a></dd></div>
+    </dl>
+    <dl class="facts">
+      <div><dt>The tool is free</dt><dd>It is open source under the {{license}}. {{said:pay}}</dd></div>
+      <div><dt>A check takes tokens</dt><dd>{{cost:check}}</dd></div>
+      <div><dt>A review takes more</dt><dd>{{cost:review}}</dd></div>
+    </dl>
+  </section>
+
+  <section class="field code" id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What it does not do.</h2>
+    <ul class="limits">
+{{limits}}
+<li><h3>It judges nothing alone.</h3><p>Whycheck calls no language model of its own. Helpers of your agent answer its questions, so it needs an agent that can start them.</p></li>
+<li><h3>A weak model is not enough.</h3><p>At least Claude Sonnet, or a model as strong, has to lead the talk with you.</p></li>
+    </ul>
+  </section>
+
+  <section class="field plain" id="questions" aria-labelledby="questions-title">
+    <h2 id="questions-title">Questions.</h2>
+    <div class="asked">
+      <details><summary><h3>How do I make Claude Code remember decisions?</h3></summary><p>Keep each decision in the repository, and check every commit against it. With Whycheck you tell Claude Code what you want, and it writes down your words, who said them and when. Later sessions read that, and a commit that goes against it does not pass.</p></details>
+      <details><summary><h3>Does Claude Code remember decisions between sessions?</h3></summary><p>It remembers only what stands in files that a new session reads: your code, <code>CLAUDE.md</code>, and notes that Claude Code may keep for itself on your computer. The rest of an earlier talk is there only if you resume that session. With Whycheck the decision itself is a file in your repository, so the next session and the next person have it too.</p></details>
+      <details><summary><h3>Why does my AI agent undo what we decided?</h3></summary><p>It sees the code and your message, and often neither says who decided what, and why. A price that somebody chose looks like a price that somebody got wrong. Whycheck keeps the decision beside the code, and its plugin has the agent read it before it answers.</p></details>
+      <details><summary><h3>Is <code>CLAUDE.md</code> enough to keep decisions?</h3></summary><p>For a few decisions and a strong model it may be. Claude Code reads the file, but nobody checks the code against it. It also does not say who decided a line, when, and what it replaced.</p></details>
+      <details><summary><h3>How do I use architecture decision records (ADR) with Claude Code?</h3></summary><p>Put the records in your repository and name their folder in <code>CLAUDE.md</code>, so that Claude Code reads them. A record is a document, and nothing refuses a commit that goes against it. Whycheck keeps each decision about the product as one sentence, with the words it came from and the place in the code, and checks the code against it.</p></details>
+      <details><summary><h3>How do I see who decided a line of code?</h3></summary><p>Run <code>whycheck explain</code> with the place, such as <code>whycheck explain src/parking.mjs#fee</code>. It prints the decisions behind that function, who said each one, when, and in what words. <code>git blame</code> says who changed the line, and not who wanted it so.</p></details>
+      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself calls no language model and needs no key. It writes its questions into files, and your agent starts one subagent for each. One extra is optional: with <code>SUBQ_API_KEY</code>, a small model notices when the agent ends its turn with only the promise of an answer.</p></details>
+      <details><summary><h3>Does my code leave my computer?</h3></summary><p>Whycheck sends your code nowhere. Your agent and its subagents read it, so it goes to the model provider you already use. If you set <code>SUBQ_API_KEY</code>, the last message of each turn goes to SubQ, and <code>private: true</code> in the settings stops that.</p></details>
+      <details><summary><h3>What does Whycheck cost?</h3></summary><p>The tool costs nothing. It is free and open source under the {{license}}. You pay for the tokens of your agent. {{cost:check}}</p></details>
+      <details><summary><h3>Which coding agents does it work with?</h3></summary><p>Claude Code, Codex, GitHub Copilot CLI and Google Antigravity have a plugin. The helpers were tried live in Claude Code alone, and no session of Antigravity has run the plugin yet.</p></details>
+      <details><summary><h3>Which programming languages does it work with?</h3></summary><p>It runs JavaScript and TypeScript functions by itself. For another language you name a small program of your own that runs the calls. It finds new names without a decision in Python, Go, Rust, Java, Kotlin, C#, PHP, Ruby and Swift too.</p></details>
+      <details><summary><h3>Can I use it on an old code base?</h3></summary><p>Yes. {{said:debt}} Begin with the decisions behind the next change.</p></details>
+      <details><summary><h3>What do I do when a decision changes?</h3></summary><p>Tell your agent what you want now. It shows you what would change and who agreed the present rule, and asks. After your yes it changes the sentence first and then the code. The older words stay in the repository.</p></details>
+      <details><summary><h3>Can my agent get around it?</h3></summary><p>Yes. An agent can commit with <code>git commit --no-verify</code>, so run the check in CI too. It could also write down a yes that nobody gave. <code>whycheck explain</code> names the person, so you can ask them.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="field end" aria-labelledby="end-title">
+  <h2 id="end-title">What do you want to do?</h2>
+  <div class="two ways"><div><h3>Know more about Whycheck</h3>
+  <ul class="tasks">
+    <li><a class="rule" href="{{docs}}">Read the documentation</a></li>
+    <li><a class="script" href="{{ci}}">Copy the CI workflow</a></li>
+    <li><a class="model" href="{{github}}">See the code on GitHub</a></li>
+  </ul></div>
+  <div><h3>Hold how the code is built</h3>
+  <ul class="tasks">
+    <li><a href="{{lawcheck}}">Look at Lawcheck, its sibling</a></li>
+  </ul>
+  <p class="aside">Lawcheck holds how the code is built. Whycheck holds what the product does.</p></div></div>
+  <div class="made">
+    <p>Whycheck is its own first user. The decisions behind it, with the words they come from, lie in <a href="{{github}}/tree/main/.whycheck">its repository</a>.</p>
+    <div>
+    <p>Made by {{author}}. <span class="keep">Whycheck {{version}}</span>, {{license}}.</p>
+    <p class="links"><a href="{{github}}">GitHub</a><a href="{{github}}/issues">Report a problem</a><a href="{{npm}}">npm</a><a href="{{github}}/blob/main/CHANGELOG.md">Changelog</a></p>
+    {{ahead}}
+    </div>
+  </div>
+</footer>
+{{script}}
+</body>
+</html>
