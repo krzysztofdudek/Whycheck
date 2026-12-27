@@ -2,6 +2,7 @@ import { termNotes } from '../core/graph/terms.ts';
 import type { Answer } from '../core/report/fault.ts';
 import { Stopped } from '../core/report/fault.ts';
 import { outcomeText } from '../core/report/verdict-text.ts';
+import { counted } from '../core/text/words.ts';
 import { unanswered } from '../core/verdicts/judged.ts';
 import type { Outside } from '../ports/outside.ts';
 import { findChange } from '../steps/find-change.ts';
@@ -19,7 +20,7 @@ export interface CheckOptions {
 
 async function unsaved({ git }: Outside, commit: boolean): Promise<Answer | null> {
   const left = commit ? await git.unstaged() : [];
-  return left.length === 0 ? null : { text: `whycheck: this commit would leave out ${left.length} changed files, such as ${left[0]}. What was judged is all of it, so add them: git add -A\n`, exit: 1 };
+  return left.length === 0 ? null : { text: `whycheck: this commit would leave out ${counted(left.length, 'changed file')}, such as ${left[0]}. What was judged is all of it, so add ${left.length === 1 ? 'it' : 'them'}: git add -A\n`, exit: 1 };
 }
 
 export async function check(outside: Outside, { base, full, graph, commit }: CheckOptions): Promise<Answer> {
@@ -33,7 +34,7 @@ export async function check(outside: Outside, { base, full, graph, commit }: Che
     faults, debt, waits,
     unread: waits ? [] : unanswered([...said.silent, ...ran.silent]),
     notes: [...termNotes(now.terms, now.graph, touched), ...ran.notes],
-    counts: [`${touched.size} sentences`, graph ? '' : `${ran.calls} calls run`, names.toBuild.length > 0 ? `to be built ${names.toBuild.length}` : '', names.debt.length > 0 ? `debt ${names.debt.length} names` : ''],
+    counts: [counted(touched.size, 'sentence'), graph ? '' : `${counted(ran.calls, 'call')} run`, names.toBuild.length > 0 ? `to be built ${names.toBuild.length}` : '', names.debt.length > 0 ? `debt ${counted(names.debt.length, 'name')}` : ''],
   });
   return outcome.exit === 0 ? ((await unsaved(outside, commit)) ?? outcome) : outcome;
 }

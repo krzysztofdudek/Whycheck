@@ -26,7 +26,7 @@ const DEARER = GRAPH.replace('6.00', '7.00');
 
 test('a product as agreed passes, and nobody is asked twice', async () => {
   const world = outside({ now: carPark(), answer: answers() });
-  assert.match((await check(world, plain)).text, /^whycheck: PASS +1 sentences, 0 calls run\n$/);
+  assert.match((await check(world, plain)).text, /^whycheck: PASS +1 sentence, 0 calls run\n$/);
   const asked = world.asked.length;
   assert.equal((await check(world, plain)).exit, 0);
   assert.equal(world.asked.length, asked);
@@ -121,10 +121,10 @@ test('a name without a sentence is a fault, a helper of a place is not, and an o
   const rest = { 'src/fee.js': 'import { round } from "./round.js";\nexport function fee(hours) { return round(hours * 6); }\n', 'src/round.js': 'export const round = (x) => x;\nexport const spare = 1;\n' };
   const { text } = await look({ now: carPark(rest), before: carPark() });
   assert.match(text, /unasked +src\/round\.js#spare/);
-  assert.match(text, /FAIL +1 faults/);
+  assert.match(text, /FAIL +1 fault;/);
   const debt = await look({ now: carPark({ ...rest, 'src/fee.js': `${rest['src/fee.js']}// a note\n` }), before: carPark(rest) });
   assert.equal(debt.exit, 0, debt.text);
-  assert.match(debt.text, /debt 1 names/);
+  assert.match(debt.text, /debt 1 name\n/);
 });
 
 test('a place that goes is a fault, and one that was never there is to be built', async () => {
@@ -145,7 +145,7 @@ test('what guards the product does not vanish quietly', async () => {
   const story = { '.whycheck/stories/parking.jsonl': `${JSON.stringify({ of: 'price', story: 'One hour is 6 zł.', at: 'src/fee.js#fee', args: [1], gives: 600, yes: 'letter' })}\n` };
   const { '.whycheck/contracts/parking.md': _, ...bare } = old;
   assert.match((await look({ now: bare, before: old, functions: rate(600) })).text, /gone +parking\n +why: +its contract was taken away/);
-  assert.match((await look({ now: { ...old, '.whycheck/examples/parking.jsonl': examples((hours) => hours * 600, GRAPH, [1]) }, before: old, functions: rate(600) })).text, /gone +parking\n +why: +1 of its examples were taken away/);
+  assert.match((await look({ now: { ...old, '.whycheck/examples/parking.jsonl': examples((hours) => hours * 600, GRAPH, [1]) }, before: old, functions: rate(600) })).text, /gone +parking\n +why: +1 of its examples was taken away/);
   assert.match((await look({ now: old, before: { ...old, ...story }, functions: rate(600) })).text, /gone +price\n +why: +a story that somebody accepted/);
 });
 
@@ -204,7 +204,7 @@ test('a function that is not built yet does not hide a broken one', async () => 
 test('with --full old differences are debt, and only the change stops', async () => {
   const past = carPark({ 'src/old.js': 'export const old = 1;\n' });
   assert.equal((await look({ now: past, before: past }, { full: true })).exit, 0);
-  assert.match((await look({ now: { ...past, 'src/new.js': 'export const fresh = 1;\n' }, before: past }, { full: true })).text, /debt, not from this change: 1[\s\S]*src\/old\.js#old[\s\S]*unasked +src\/new\.js#fresh[\s\S]*FAIL +1 faults/);
+  assert.match((await look({ now: { ...past, 'src/new.js': 'export const fresh = 1;\n' }, before: past }, { full: true })).text, /debt, not from this change: 1[\s\S]*src\/old\.js#old[\s\S]*unasked +src\/new\.js#fresh[\s\S]*FAIL +1 fault;/);
 });
 
 test('a commit takes everything that was judged', async () => {

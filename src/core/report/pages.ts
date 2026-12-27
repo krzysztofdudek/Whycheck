@@ -1,3 +1,4 @@
+import { counted } from '../text/words.ts';
 import { columns } from './fault.ts';
 
 export interface Topic {
@@ -8,7 +9,7 @@ export interface Topic {
 
 export function topicList(topics: readonly Topic[]): string {
   const sections = [...Map.groupBy(topics, ({ section }) => section)].map(([section, own]) => `\n${section}\n${columns(own.map(({ id, title }) => [id, title]))}\n`);
-  return `whycheck docs: ${topics.length} topics; whycheck docs <topic> prints one\n${sections.join('')}`;
+  return `whycheck docs: ${counted(topics.length, 'topic')}; whycheck docs <topic> prints one\n${sections.join('')}`;
 }
 
 const CODE_OR_LINK = /(`+)[^`][\s\S]*?\1|\[([^\]]+)\]\(([a-z0-9-]+)\.md(?:#[^)\s]*)?\)/g;

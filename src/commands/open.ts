@@ -5,7 +5,7 @@ import { isThere, unaskedNames } from '../core/checks/places.ts';
 import type { Sentence } from '../core/graph/sentence.ts';
 import type { Answer } from '../core/report/fault.ts';
 import { columns } from '../core/report/fault.ts';
-import { cut, flat } from '../core/text/words.ts';
+import { counted, cut, flat } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import type { World } from '../steps/open-world.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
@@ -23,7 +23,7 @@ function counts({ graph, stories }: World, code: Code): string {
   const below = new Set([...graph.values()].flatMap(({ parents }) => parents));
   const areas = Map.groupBy([...graph.values()], ({ area }) => area);
   const waits = (one: Sentence): boolean => one.asks !== null || !hasConsent(one) || (one.at.length === 0 && !below.has(one.name)) || one.at.some((place) => !isThere(place, code)) || stories.some(({ of, yes }) => yes === null && of === one.name);
-  return part('areas', [...areas].sort(([, a], [, b]) => b.filter(waits).length - a.filter(waits).length).map(([name, own]) => [name, `${own.length} sentences`, own.some(waits) ? `${own.filter(waits).length} need work` : 'settled']));
+  return part('areas', [...areas].sort(([, a], [, b]) => b.filter(waits).length - a.filter(waits).length).map(([name, own]) => [name, counted(own.length, 'sentence'), own.some(waits) ? counted(own.filter(waits).length, 'needs work', 'need work') : 'settled']));
 }
 
 // What waits, in the whole graph or in one area.

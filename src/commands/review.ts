@@ -1,5 +1,6 @@
 import type { Answer } from '../core/report/fault.ts';
 import { outcomeText } from '../core/report/verdict-text.ts';
+import { counted } from '../core/text/words.ts';
 import { judged, unanswered } from '../core/verdicts/judged.ts';
 import type { Outside } from '../ports/outside.ts';
 import { askAssistant } from '../steps/ask-assistant.ts';
@@ -28,6 +29,6 @@ export async function review(outside: Outside, { base, full }: ReviewOptions): P
     faults: [...first.faults, ...second.faults], debt: [...first.debt, ...second.debt], waits,
     unread: unanswered(waits ? [] : [...said.silent, ...ran.silent, ...last.silent]),
     notes: ran.notes,
-    counts: [`${change.files.size} files ${since === null ? 'in all' : `since ${since}`}`, `${ran.calls} calls run`, wrong ? 'the code is read once the sentences are mended' : ''],
+    counts: [`${counted(change.files.size, 'file')} ${since === null ? 'in all' : `since ${since}`}`, `${counted(ran.calls, 'call')} run`, wrong ? 'the code is read once the sentences are mended' : ''],
   });
 }

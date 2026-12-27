@@ -99,7 +99,7 @@ A name it does not know gets the three nearest ones, and exit 2.
 Runs all known calls on the base and on your code, and shows those that differ:
 
 ```output
-1 of 4 calls give another result than at c13dce5b
+1 of 4 calls gives another result than at c13dce5b
   fee({"hours":720,"lostTicket":false})  4320 -> 60  near most for a stay
 ```
 
@@ -117,7 +117,7 @@ chosen without a yes
 wishes
   Ania  One day an app would be nice.
 areas
-  parking  3 sentences  1 need work
+  parking  3 sentences  1 needs work
 ```
 
 When nothing waits and there is no sentence yet, it prints `whycheck: nothing waits`.
@@ -202,7 +202,7 @@ Sets aside a finding of a helper that is none, on a person's word ([A finding yo
 
 ```output
 kept as   sources/2026-12-27 Ania, not a fault in src fee.mjs 4.md
-set aside 1 findings of one reading at src/fee.mjs:4
+set aside 1 finding of one reading at src/fee.mjs:4
 ```
 
 ## whycheck again
@@ -274,7 +274,7 @@ Puts `whycheck check --commit` before each commit of this clone ([The commit hoo
 Tries what Whycheck needs from outside, and says what is missing without it: git, the decision model and the commit hook. It exits with 0, also when something is missing.
 
 ```output
-  graph           2 sentences, 1 areas with a contract
+  graph           2 sentences, 1 area with a contract
   git             a change is measured from c13dce5b
   decision model  no answer from subq, so nobody sees when an answer is only promised; it takes SUBQ_API_KEY, or WHYCHECK_DECISIONS_ENDPOINT with the address of a gateway
   gate            a commit passes only when check does

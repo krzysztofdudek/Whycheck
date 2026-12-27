@@ -76,7 +76,7 @@ $ whycheck overrule src/fee.mjs:4 "Ania" "That is fine, the prices are to be kep
 
 ```output
 kept as   sources/2026-12-27 Ania, not a fault in src fee.mjs 4.md
-set aside 1 findings of one reading at src/fee.mjs:4
+set aside 1 finding of one reading at src/fee.mjs:4
 ```
 
 First a helper reads whether the words say that. The finding stays away until the text that was judged changes. Do not bend the code for a finding you do not believe.

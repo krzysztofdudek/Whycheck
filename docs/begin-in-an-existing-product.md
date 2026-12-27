@@ -20,7 +20,7 @@ Leaving files out later takes a person's yes, because anything could slip throug
 Commit the setup. With one old file in `src`, the check prints this:
 
 ```output
-whycheck: PASS   0 sentences, 0 calls run, debt 1 names
+whycheck: PASS   0 sentences, 0 calls run, debt 1 name
 ```
 
 ## 2. Begin with the next change
@@ -51,7 +51,7 @@ questions
 wishes
   Ania  One day an app would be nice.
 areas
-  parking  3 sentences  1 need work
+  parking  3 sentences  1 needs work
 ```
 
 ## What stops a commit from the first day

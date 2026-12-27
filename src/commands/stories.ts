@@ -3,7 +3,7 @@ import { callKey } from '../core/examples/example.ts';
 import { setOf, storiesText } from '../core/examples/story.ts';
 import type { Answer } from '../core/report/fault.ts';
 import { Stopped } from '../core/report/fault.ts';
-import { flat } from '../core/text/words.ts';
+import { counted, flat } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import { keepAnswer, keepYes } from '../steps/keep-source.ts';
 import type { World } from '../steps/open-world.ts';
@@ -55,5 +55,5 @@ export async function accept(outside: Outside, { set, who, words, except }: Acce
   const keep = taken.length === waiting.length ? keepAnswer : keepYes;
   const source = keep(outside, world, { who, matter: `stories of ${name}`, where: 'a talk with an agent', answers: `${waiting.map(({ story }, index) => `${index + 1}. ${flat(story)}`).join(' ')}`, words }, taken.map(({ of }) => of));
   outside.files.write(path(name), storiesText([...own.filter((one) => one.yes !== null && !taken.some((other) => callKey(other) === callKey(one))), ...taken.map((one) => ({ ...one, yes: source }))]));
-  return { text: `kept as   sources/${source}.md\naccepted  ${taken.length} of ${waiting.length} stories of ${name}\n`, exit: 0 };
+  return { text: `kept as   sources/${source}.md\naccepted  ${taken.length} of ${counted(waiting.length, 'story', 'stories')} of ${name}\n`, exit: 0 };
 }

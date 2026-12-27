@@ -10,7 +10,7 @@ import type { Area } from '../core/graph/areas.ts';
 import { changedArea, placeIn } from '../core/graph/areas.ts';
 import { placeText } from '../core/places/place.ts';
 import type { Fault } from '../core/report/fault.ts';
-import { cut } from '../core/text/words.ts';
+import { counted, cut } from '../core/text/words.ts';
 import type { Verdicts } from '../core/verdicts/verdicts.ts';
 import { isJudged, verdictLine } from '../core/verdicts/verdicts.ts';
 import type { Outside } from '../ports/outside.ts';
@@ -59,7 +59,7 @@ function apart(area: Area, calls: readonly Call[], { now, builds }: { now: reado
   const who = builds.length === 1 ? 'a version written from the sentences alone gives' : `${builds.length} versions written from the sentences alone give`;
   return wrong.filter((_, index) => index % every === 0).map(({ call, index }) => ({
     kind: 'apart', where: area.name,
-    why: `${callText(call)} gives ${shown(now[index])}, and ${who} ${builds.map((one) => shown(one[index])).join(' and ')} (${wrong.length} of ${calls.length} calls)`,
+    why: `${callText(call)} gives ${shown(now[index])}, and ${who} ${builds.map((one) => shown(one[index])).join(' and ')} (${wrong.length} of ${counted(calls.length, 'call')})`,
     next: `find the sentence that decides it. The code breaks it: mend ${placeText(call.at)}. It can be read in two ways: make it exact, with a yes. It is clear and the version is wrong: whycheck again ${area.name}`,
   }));
 }

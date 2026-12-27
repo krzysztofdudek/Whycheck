@@ -1,5 +1,6 @@
 import type { Fault } from './fault.ts';
 import { faultText } from './fault.ts';
+import { counted } from '../text/words.ts';
 
 const MOST_SHOWN = 5;
 
@@ -21,7 +22,7 @@ export function shownFaults(faults: readonly Fault[]): string {
 }
 
 function verdict({ faults, waits, unread }: Outcome): string {
-  if (faults.length > 0) return `FAIL   ${faults.length} faults;`;
+  if (faults.length > 0) return `FAIL   ${counted(faults.length, 'fault')};`;
   if (waits) return 'NOT YET, questions wait;';
   return unread.length > 0 ? 'STOPPED  ' : 'PASS  ';
 }

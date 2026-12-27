@@ -181,7 +181,7 @@ test('the version to compare with is asked for while the sentences are read, and
 
 test('prime fits on a page, and the text under a message is not there without a sentence', async () => {
   const { text } = await prime(outside({ now: carPark() }));
-  assert.match(text, /1 sentences, 0 areas with a contract, 0 questions, 0 choices without a yes/);
+  assert.match(text, /1 sentence, 0 areas with a contract, 0 questions, 0 choices without a yes/);
   assert.ok(text.split('\n').length < 40);
   assert.match((await onMessage(outside({ now: carPark() }))).text, /^Whycheck\. Do this before you answer/);
   assert.equal((await onMessage(outside({ now: { '.whycheck/config.yaml': 'covers: []' } }))).text, '');

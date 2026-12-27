@@ -9,7 +9,7 @@ $ whycheck check
 ```
 
 ```output
-whycheck: NOT YET, questions wait; 1 sentences, 23 calls run
+whycheck: NOT YET, questions wait; 1 sentence, 23 calls run
 
 questions wait: 1
   small  .whycheck/.local/ask/b0736c5e.md

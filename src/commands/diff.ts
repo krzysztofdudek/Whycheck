@@ -5,7 +5,7 @@ import { differences } from '../core/checks/unasked.ts';
 import { callText, resultText } from '../core/examples/example.ts';
 import type { Answer } from '../core/report/fault.ts';
 import { columns } from '../core/report/fault.ts';
-import { cut } from '../core/text/words.ts';
+import { counted, cut } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import { findChange } from '../steps/find-change.ts';
 
@@ -24,7 +24,7 @@ export async function diff(outside: Outside, { base, all }: DiffOptions): Promis
   const [was, is] = await Promise.all([product.run(copy, now.examples, now.settings), product.run('', now.examples, now.settings)]);
   const found = differences(now.examples, was, is);
   const place = base ?? (copy.split('/').at(-1) ?? '').slice(0, 8);
-  if (found.length === 0) return { text: `whycheck: ${now.examples.length} calls give the same as at ${place}\n`, exit: 0 };
+  if (found.length === 0) return { text: `whycheck: ${counted(now.examples.length, 'call gives', 'calls give')} the same as at ${place}\n`, exit: 0 };
   const changed = meaningChanged(before.graph, now.graph);
   const touched = touchedBy(changed, now.graph);
   const areas = new Set([...changed].map((name) => (now.graph.get(name) ?? before.graph.get(name))?.area));
@@ -32,5 +32,5 @@ export async function diff(outside: Outside, { base, all }: DiffOptions): Promis
   const behind = (of: string, area: string): string => (touched.has(of) ? [of, ...above(of, now.graph)].filter((name) => changed.has(name)).join(', ') : areas.has(area) ? `near ${[...changed].filter((name) => (now.graph.get(name) ?? before.graph.get(name))?.area === area).join(', ')}` : NOBODY);
   const rows = found.slice(0, all ? found.length : MOST).map(({ example, before: old, now: fresh }) => [cut(callText(example), 160), `${cut(resultText(old), 120)} -> ${cut(resultText(fresh), 120)}`, behind(example.of, example.area) === NOBODY && mends({ example, before: old, now: fresh }) ? 'mends it: the graph says so' : behind(example.of, example.area)]);
   const more = found.length > rows.length ? `  and ${found.length - rows.length} more, with --all\n` : '';
-  return { text: `${found.length} of ${now.examples.length} calls give another result than at ${place}\n${columns(rows)}\n${more}`, exit: 0 };
+  return { text: `${found.length} of ${counted(now.examples.length, 'call')} ${found.length === 1 ? 'gives' : 'give'} another result than at ${place}\n${columns(rows)}\n${more}`, exit: 0 };
 }

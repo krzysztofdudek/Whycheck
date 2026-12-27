@@ -1,6 +1,6 @@
 import type { Answer } from '../core/report/fault.ts';
 import { Stopped } from '../core/report/fault.ts';
-import { flat } from '../core/text/words.ts';
+import { counted, flat } from '../core/text/words.ts';
 import { FAILED, VERDICTS, readVerdicts, verdictsText } from '../core/verdicts/verdicts.ts';
 import { jsonIn } from '../core/prompts/answer.ts';
 import { isConfirmed, setAsidePrompt } from '../core/prompts/confirm.ts';
@@ -30,5 +30,5 @@ export async function overrule(outside: Outside, { where, who, words }: Overrule
   const fresh = readVerdicts(files.read(VERDICTS), files.read(FAILED));
   files.write(VERDICTS, verdictsText([...fresh.passed, line]));
   files.write(FAILED, JSON.stringify([...fresh.failed].filter(([one]) => one !== line)));
-  return { text: `kept as   sources/${source}.md\nset aside ${faults.length} findings of one reading at ${where}\n`, exit: 0 };
+  return { text: `kept as   sources/${source}.md\nset aside ${counted(faults.length, 'finding')} of one reading at ${where}\n`, exit: 0 };
 }

@@ -125,7 +125,7 @@ Whycheck asks no language model. What has to be judged waits as files, after the
 
 ```
 $ whycheck check
-whycheck: NOT YET, questions wait; 1 sentences, 12 examples
+whycheck: NOT YET, questions wait; 1 sentence, 12 examples
 
 questions wait: 2
   strong  .whycheck/.local/ask/7bd1c2e0.md
@@ -243,7 +243,7 @@ now       change its text so that it says what the answer says
 ```
 $ whycheck overrule src/parking.mjs:41 "Ania" "That is fine, the cache was there on purpose."
 kept as   sources/2026-12-26 Ania, not a fault in src parking.mjs 41.md
-set aside 1 findings of one reading at src/parking.mjs:41
+set aside 1 finding of one reading at src/parking.mjs:41
 ```
 
 It is for a finding that is none. When the person wants what the code does, that is a new sentence and not this.
@@ -336,7 +336,7 @@ broken      src/ledger.mjs:88
    why:  Two people save in the same second and one entry is lost. The graph says: No entry is ever lost.
    next: mend it here
 
-whycheck: FAIL   1 faults; 41 files since v0.3.0, 1430 calls run
+whycheck: FAIL   1 fault; 41 files since v0.3.0, 1430 calls run
 ```
 
 ## whycheck hook

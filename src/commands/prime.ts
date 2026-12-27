@@ -1,5 +1,6 @@
 import { hasConsent } from '../core/checks/consent.ts';
 import type { Answer } from '../core/report/fault.ts';
+import { counted } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
 
@@ -28,7 +29,7 @@ export async function prime({ files }: Outside): Promise<Answer> {
 ${terms.map(({ name, means, not }) => `- ${name}: ${means}${not.length === 0 ? '' : ` Not: ${not.join(', ')}.`}`).join('\n')}\n\n`;
   return {
     exit: 0,
-    text: `Whycheck holds this product. The graph in .whycheck/graph/ says how it works, sentence by sentence, and the code follows the graph. ${all.length} sentences, ${areas.length} areas with a contract, ${questions} questions, ${waiting} choices without a yes.
+    text: `Whycheck holds this product. The graph in .whycheck/graph/ says how it works, sentence by sentence, and the code follows the graph. ${counted(all.length, 'sentence')}, ${counted(areas.length, 'area')} with a contract, ${counted(questions, 'question')}, ${counted(waiting, 'choice')} without a yes.
 
 ${words}No code may be there that an approved sentence does not justify. This holds for speed, protection and the fix of a hard bug too.
 

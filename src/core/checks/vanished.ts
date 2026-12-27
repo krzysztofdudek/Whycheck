@@ -4,7 +4,7 @@ import type { Story } from '../examples/story.ts';
 import type { Area } from '../graph/areas.ts';
 import type { Graph } from '../graph/sentence.ts';
 import type { Fault } from '../report/fault.ts';
-import { cut } from '../text/words.ts';
+import { counted, cut } from '../text/words.ts';
 
 export interface Guards {
   graph: Graph;
@@ -22,7 +22,7 @@ export function vanished(before: Guards, now: Guards): Fault[] {
   const stories = before.stories.filter((one) => one.yes !== null && same(one.area) && !now.stories.some(({ story, yes }) => story === one.story && yes !== null));
   return [
     ...contracts.map(({ name }) => ({ kind: 'gone', where: name, why: 'its contract was taken away, so nothing of it is run any more', next: `bring back .whycheck/contracts/${name}.md` })),
-    ...[...Map.groupBy(lost, ({ area }) => area)].map(([area, own]) => ({ kind: 'gone', where: area, why: `${own.length} of its examples were taken away, and its sentences are as they were`, next: `bring them back in .whycheck/examples/${area}.jsonl` })),
+    ...[...Map.groupBy(lost, ({ area }) => area)].map(([area, own]) => ({ kind: 'gone', where: area, why: `${counted(own.length, 'of its examples was', 'of its examples were')} taken away, and its sentences are as they were`, next: `bring ${own.length === 1 ? 'it' : 'them'} back in .whycheck/examples/${area}.jsonl` })),
     ...stories.map((one) => ({ kind: 'gone', where: one.of, why: `a story that somebody accepted was taken away: ${cut(one.story, 160)}`, next: 'bring it back, or show the person new ones: whycheck stories' })),
   ];
 }
