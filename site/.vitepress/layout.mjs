@@ -1,6 +1,7 @@
-// Opens the built documentation on every screen of screens.mjs, one page of each kind: ../landing/README.md, "Look at every screen".
+// Opens the built documentation on every screen of screens.mjs, each page, and its menu, its list of headings and its search: ../landing/README.md, "Look at every screen".
 import { join, resolve } from 'node:path';
 import { DOCS } from '../theme/address.mjs';
+import { TOPICS } from '../theme/topics.mjs';
 import { lookAtScreens } from '../theme/layout/screens.mjs';
 
 const SHAPE = {
@@ -12,8 +13,6 @@ const SHAPE = {
   ],
   blocks: '.opening h1, .vp-doc h2, .vp-doc h3, .tasks a',
 };
-const PAGES = ['', '/quick-start', '/findings', '/commands', '/files', '/claude-code', '/changelog'].map((page) => `${DOCS}${page}`);
-
 async function* still() {
   yield;
 }
@@ -42,7 +41,7 @@ async function* search(page) {
 
 const root = resolve(process.env.PAGE ?? join(import.meta.dirname, '..', 'dist'));
 await lookAtScreens(root, [
-  ...PAGES.map((path) => ({ path, shape: SHAPE, open: still })),
+  ...TOPICS.map(({ path }) => ({ path, shape: SHAPE, open: still })),
   { name: 'menu', path: `${DOCS}/quick-start`, shape: { ...SHAPE, within: '.VPSidebar' }, open: behind('.VPLocalNav .menu') },
   { name: 'headings', path: `${DOCS}/findings`, shape: { ...SHAPE, within: '.VPLocalNavOutlineDropdown .items', boxes: '.items' }, open: behind('.VPLocalNavOutlineDropdown > button') },
   { name: 'search', path: `${DOCS}/quick-start`, shape: { ...SHAPE, within: '.VPLocalSearchBox' }, open: search },

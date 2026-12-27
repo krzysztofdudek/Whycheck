@@ -9,6 +9,7 @@
 ### Added
 
 - Whycheck has docs: how to install it, a quick start by hand, how to begin in a product you already have, how to talk with your agent, every command, every file and every finding. `whycheck docs` lists the pages by section, and `whycheck docs <topic>` prints one. The pages come with the package, so they fit the version you have and need no network.
+- The same pages are on the web, with a search, at [chrisdudek.com/toolbox/whycheck/docs](https://chrisdudek.com/toolbox/whycheck/docs).
 
 ### Changed
 

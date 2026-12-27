@@ -119,17 +119,18 @@ const nameWord = (word: string): string =>
 // In a table a path or a name with dots goes on in the next line after one of its parts, so that a narrow column stays in the page.
 const partWord = (word: string): string => nameWord(word).replace(/(?<=\w[/._])(?=\w)/g, '<wbr>');
 
-const keepFlags = (html: string): string => html.replace(/(?<![\w-])\[?--[a-z][\w-]*/g, '<span class="flag">$&</span>');
+// The same holds for a day, such as 2026-12-27.
+const keepWhole = (html: string): string => html.replace(/(?<![\w-])(?:\[?--[a-z][\w-]*|\d{4}-\d{2}-\d{2}(?![\w-]))/g, '<span class="flag">$&</span>');
 
 // Shiki sets the line feed between the lines. Inside its line, a line can be a block of its own, and a copy still holds the text of the file.
-function linesOf(html: string, content: string, terminal: boolean): string {
+function linesOf(html: string, { content, info }: Token, terminal: boolean): string {
   const rows = content.split('\n');
   let at = 0;
   const rowOf = (inner: string): string => {
     const row = rows[at++] ?? '';
     const typed = row.startsWith('$ ');
     const shown = terminal && !typed ? verdict(isFinding(rows[at]) ? finding(inner) : inner) : inner;
-    return `<span class="line in${depth(row)}${terminal && typed ? ' typed' : ''}">${terminal ? keepFlags(shown) : inner}`;
+    return `<span class="line in${depth(row)}${terminal && typed ? ' typed' : ''}">${info === 'text' ? keepWhole(shown) : inner}`;
   };
   return html
     .replace(/<\/span>\n(?=<span class="line">)/g, '\n</span>')
@@ -140,7 +141,7 @@ function linesOf(html: string, content: string, terminal: boolean): string {
 function dress(html: string, token: Token): string {
   const { label, terminal, goesOn, output } = token.meta;
   const names = [terminal && 'terminal', terminal && !output && 'language-shell', goesOn && 'goes-on'].filter(Boolean);
-  const dressed = linesOf(html, token.content, terminal)
+  const dressed = linesOf(html, token, terminal)
     .replace(/^<div class="([^"]*)"/, (_, own: string) => `<div class="${[own, ...names].join(' ')}"`)
     .replace(/<span class="lang">[^<]*<\/span>/, () => (goesOn ? '' : `<span class="lang">${escapeHtml(label)}</span>`))
     .replace(/ tabindex="0"/, '');

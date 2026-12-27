@@ -75,7 +75,7 @@ test('the host redirects / alone, adds and takes no slash, and rewrites only to 
   assert.deepEqual(hosted((config) => config.redirects.push({ source: PATH, destination: HOME })), ['vercel.json redirects another address than /']);
   for (const key of ['trailingSlash', 'cleanUrls']) assert.deepEqual(hosted((config) => (config[key] = false)), ['vercel.json sets trailingSlash or cleanUrls, which redirect the page']);
   assert.deepEqual(hosted((config) => (config.rewrites = [{ source: PATH, destination: `/${PAGE}` }])), []);
-  assert.deepEqual(hosted((config) => (config.rewrites = [{ source: `${PATH}/docs`, destination: `${PATH}/docs/index.html` }])), [`vercel.json rewrites ${PATH}/docs to ${PATH}/docs/index.html, which is no built file below ${PATH}`]);
+  assert.deepEqual(hosted((config) => (config.rewrites = [{ source: `${PATH}/docs/nothing`, destination: `${PATH}/docs/nothing.html` }])), [`vercel.json rewrites ${PATH}/docs/nothing to ${PATH}/docs/nothing.html, which is no built file below ${PATH}`]);
   assert.deepEqual(JSON.parse(HOST).redirects, [{ source: '/', destination: HOME, permanent: false }]);
 });
 

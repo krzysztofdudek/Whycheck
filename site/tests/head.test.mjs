@@ -11,7 +11,7 @@ import { REPOSITORY } from '../theme/brand.ts';
 import { CARD, cardHead, cardProblems, pngProblems, twitterHead, twitterProblems } from '../theme/card.mjs';
 import { FINDING } from '../theme/og.mjs';
 import { AUTHOR, authorProblems, copyIcons, icoOf, iconFileProblems, iconHead, iconLinkProblems, pngOf } from '../theme/seo.mjs';
-import { sitemap, sitemapProblems } from '../theme/sitemap.mjs';
+import { docsPages, sitemap, sitemapProblems } from '../theme/sitemap.mjs';
 import { countVisits, visitProblems, VISITS } from '../theme/visits.mjs';
 import { cardTags, HOME, inTemp, PATH, png, read, tagsOf } from './bench.mjs';
 
@@ -144,14 +144,16 @@ test('the footer links the name of the author to chrisdudek.com', () => {
   assert.deepEqual(authorProblems('<p>Made by <a href="https://chrisdudek.com">Krzysztof Dudek</a></p>', 'p'), ['p: the page has no footer']);
 });
 
-test('the sitemap lists the page with the day its words last changed, and nothing outside its address', () => {
-  const home = { address: HOME, date: '2026-01-02' };
-  assert.deepEqual(sitemapProblems(site().texts['toolbox/whycheck/sitemap.xml'], { address: HOME, date: dated().date }), []);
-  assert.deepEqual(sitemapProblems(sitemap([home, { address: `${HOME}/docs`, date: '2026-01-03' }]), home), []);
-  assert.deepEqual(sitemapProblems(sitemap([home]), { ...home, date: '2026-01-03' }), [`sitemap.xml does not list ${HOME} with the day 2026-01-03`]);
-  assert.deepEqual(sitemapProblems(sitemap([home, { address: 'https://chrisdudek.com/work', date: '2026-01-02' }]), home), [`sitemap.xml lists https://chrisdudek.com/work, outside ${HOME}`]);
-  assert.deepEqual(sitemapProblems(sitemap([home, { address: `${HOME}/docs`, date: '' }, home]), home), [`sitemap.xml gives no day for ${HOME}/docs`, 'sitemap.xml lists an address twice']);
-  assert.deepEqual(sitemapProblems(null, home), ['sitemap.xml is missing']);
+test('the sitemap lists each page with the day it last changed, and nothing outside the address of the page', () => {
+  const [home, docs] = [{ address: HOME, date: '2026-01-02' }, { address: `${HOME}/docs`, date: '2026-01-03' }];
+  assert.deepEqual(sitemapProblems(site().texts['toolbox/whycheck/sitemap.xml'], [{ address: HOME, date: dated().date }, ...docsPages()]), []);
+  assert.deepEqual(sitemapProblems(sitemap([home, docs]), [home, docs]), []);
+  assert.deepEqual(sitemapProblems(sitemap([home]), [home, docs]), [`sitemap.xml does not list ${HOME}/docs`]);
+  assert.deepEqual(sitemapProblems(sitemap([home]), [{ ...home, date: '2026-01-03' }]), [`sitemap.xml gives the day 2026-01-02 for ${HOME}, not the day 2026-01-03`]);
+  assert.deepEqual(sitemapProblems(sitemap([home, { ...docs, date: undefined }]), [home, docs]), [`sitemap.xml gives no day for ${HOME}/docs, not the day 2026-01-03`]);
+  assert.deepEqual(sitemapProblems(sitemap([home, { address: 'https://chrisdudek.com/work', date: '2026-01-02' }]), [home]), [`sitemap.xml lists https://chrisdudek.com/work, outside ${HOME}`]);
+  assert.deepEqual(sitemapProblems(sitemap([home, docs, home]), [home]), [`sitemap.xml lists ${HOME}/docs, which is no page`, 'sitemap.xml lists an address twice']);
+  assert.deepEqual(sitemapProblems(null, [home]), ['sitemap.xml is missing']);
 });
 
 test('a visit counts on chrisdudek.com and on a preview, and on any other host the page asks for nothing', () => {

@@ -10,7 +10,7 @@ export const TERMINAL = 'Terminal';
 const LANGUAGES: Record<string, string> = { js: 'JavaScript', yaml: 'YAML', json: 'JSON', markdown: 'Markdown', python: 'Python', text: 'Text' };
 const ENDINGS: Record<string, RegExp> = {
   js: /[\w>-]\.[cm]?js$/,
-  yaml: /[\w-]\.ya?ml$/,
+  yaml: /[\w>-]\.ya?ml$/,
   json: /\.jsonl?$/,
   markdown: /\.md$/,
   python: /\.py$/,
@@ -24,7 +24,7 @@ function named({ language, before }: Block): string | undefined {
   const ending = ENDINGS[language];
   if (ending === undefined) return undefined;
   for (const sentence of before.split(/(?<=[.:])\s+/).reverse()) {
-    const names = [...sentence.matchAll(/`([^`*<]+)`/g)].map((match) => match[1]!);
+    const names = [...sentence.matchAll(/`([^`*]+)`/g)].map((match) => match[1]!);
     const found = names.find((name) => ending.test(name) && !name.startsWith('whycheck '));
     if (found !== undefined) return found;
   }

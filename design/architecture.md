@@ -91,10 +91,11 @@ A page says what this version does. How Whycheck is made stands here and not the
 
 ## The page on the web
 
-chrisdudek.com is the hub of the tools, a site with a repository of its own. The page of Whycheck is made for `https://chrisdudek.com/toolbox/whycheck`, beside `/toolbox/lawcheck`, and its documentation for `/toolbox/whycheck/docs`.
+chrisdudek.com is the hub of the tools, a site with a repository of its own. The page of Whycheck is made for `https://chrisdudek.com/toolbox/whycheck`, beside `/toolbox/lawcheck`, and its documentation for `/toolbox/whycheck/docs` and `/toolbox/whycheck/docs/<topic>`.
 
 - Its source lives here, in `site/`, so that it changes with a release and says what the program does. The build takes every fact, the example and the limits from the [README](../README.md) and stops when a sentence it needs is gone. [site/landing/README.md](../site/landing/README.md) says how to change it.
-- It is built for that path, with every file it asks for below it, and `.github/workflows/landing.yml` deploys it at a release to a project of its own on Vercel.
-- chrisdudek.com serves the path from that project by a rewrite, so the reader stays there. The list of tools on its home page, the rewrite and its `robots.txt` change there. The sitemap of everything below the path is built here.
-- The look is the one that chrisdudek.com and Lawcheck share: the colors of `brand/tokens.json` in Lawcheck, Archivo, Inter and JetBrains Mono, light only.
+- The documentation is made by VitePress from the files of `docs/`, which `whycheck docs` prints, so the web and the terminal have one text. It is built after the page, into the same folder, and has the look of Lawcheck's documentation. `site/` holds a title, a description and the links between the pages, and no text of a page.
+- Both are built for that path, with every file they ask for below it, and `.github/workflows/landing.yml` deploys them at a release to a project of its own on Vercel.
+- chrisdudek.com serves the path from that project by a rewrite, so the reader stays there. The list of tools on its home page, the rewrite and its `robots.txt` change there. The sitemap of everything below the path is built here, with the documentation in it.
+- The look is the one that chrisdudek.com and Lawcheck share: the colors of `brand/tokens.json` in Lawcheck, Archivo, Inter and JetBrains Mono. The page is light only. The documentation is light until a reader turns its switch.
 - Its tests lie in `site/tests/` and run with `npm test`, because the tests of the program may use nothing outside it.
