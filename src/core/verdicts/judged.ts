@@ -29,7 +29,7 @@ export function remembered<Asked extends { line: string }>(all: readonly Asked[]
 
 // Without an answer nobody knows, and that is no pass.
 export function unanswered(silent: readonly string[]): Fault[] {
-  return [...new Set(silent)].map((where) => ({ kind: 'not read', where, why: 'the model did not answer, so nobody knows whether it is as agreed', next: 'run whycheck check again, where a model can be reached' }));
+  return [...new Set(silent)].map((where) => ({ kind: 'not read', where, why: 'the model did not answer, so nobody knows whether it is as agreed', next: 'run whycheck doctor, which says why, and then whycheck check again' }));
 }
 
 export function groupsOf<One>(all: readonly One[], most: number): One[][] {

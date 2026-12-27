@@ -8,7 +8,7 @@ async function run(line: string): Promise<{ gives: unknown } | { throws: string 
   try {
     const module = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
     const called = module[name];
-    if (typeof called !== 'function') return { throws: `${name} is not exported by ${file.split('/').at(-1)}` };
+    if (typeof called !== 'function') return { throws: `${name} is not exported by ${file.split(/[\\/]/).at(-1)}` };
     return { gives: (await (called as (...given: unknown[]) => unknown)(...args)) ?? null };
   } catch (error) {
     return { throws: error instanceof Error ? error.message : String(error) };

@@ -29,11 +29,11 @@ private words:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 080aa666}
 
 decision model out of reach:
-  text: The decision model is reached at the address in WHYCHECK_MODEL_URL. A question to it has 40 seconds and three tries, and at most twelve are asked at once.
+  text: A question to the decision model has 40 seconds and three tries, and at most twelve are asked at once.
   from: [faithful]
   chosen: The whole sentence.
-  at: src/adapters/sieve/gateway.ts#openSieve
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1eb71ee6}
+  at: src/adapters/sieve/decisions.ts#openSieve
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 62f69e26}
 
 kept together:
   text: Every new or changed sentence is held against the whole graph at once, up to six in one reading. One that cannot be kept together with others in an ordinary situation, also with two or three of them, is a fault.

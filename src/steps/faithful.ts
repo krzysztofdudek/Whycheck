@@ -31,11 +31,13 @@ interface Asked {
 }
 
 async function suspected({ sieve }: Outside, { now, before }: Change, { one }: Asked): Promise<boolean> {
-  const { sieve: model } = now.settings.models;
-  if (one.chosen !== null || now.settings.private || WEIGHTS.model !== model) return true;
+  const { model } = now.settings.decisions;
+  const weights = WEIGHTS[model];
+  if (one.chosen !== null || now.settings.private || weights === undefined) return true;
   const answers = await sieve.ask(model, { from: groundsOf(one, now.graph), sentence: flat(one.text) }, QUESTIONS);
   if (answers === null) return true;
-  return suspicion(features(answers), WEIGHTS) >= WEIGHTS.limit || (before.graph.has(one.name) && (answers.lost1 ?? 0) >= LOST);
+  const old = before.graph.get(one.name);
+  return suspicion(features(answers), weights) >= weights.limit || (old !== undefined && old.text !== one.text && (answers.lost1 ?? 0) >= LOST);
 }
 
 function fault(one: Sentence, situation: string): Fault {

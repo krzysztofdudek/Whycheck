@@ -56,7 +56,7 @@ export async function clash(outside: Outside, { words, talk, message }: ClashOpt
   const answer = await outside.models.ask({ model: world.settings.models.talk, effort: 'low', system, prompt: clashPrompt(words, talk) });
   const reading = answer === null ? null : readClash(answer);
   if (reading === null) {
-    return { text: faultText({ kind: 'clash', where: 'the words', why: 'the model did not answer', next: 'say that the effects are not known, change nothing, and run whycheck clash again' }), exit: 2 };
+    return { text: faultText({ kind: 'clash', where: 'the words', why: `the model did not answer: ${outside.models.problem()}`, next: 'say that the effects are not known, change nothing, and run whycheck clash again' }), exit: 2 };
   }
   const counted = await countEffects(outside, world, reading);
   return { text: `${report(reading, counted, world)}\nwhycheck: read ${world.graph.size} sentences and changed nothing\n`, exit: 0 };

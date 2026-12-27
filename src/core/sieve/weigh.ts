@@ -1,8 +1,6 @@
 import { QUESTIONS } from './questions.ts';
 
 export interface Weights {
-  // The model whose answers these weights were learnt from, and no other.
-  model: string;
   middle: readonly number[];
   spread: readonly number[];
   weights: readonly number[];

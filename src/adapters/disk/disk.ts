@@ -26,7 +26,8 @@ export function openDisk(real: Real): Files {
   const ignored = real('.whycheck/.local/.gitignore');
   if (!existsSync(ignored)) replace(ignored, '*\n');
   return {
-    read: (path) => (existsSync(real(path)) ? readFileSync(real(path), 'utf8') : null),
+    // git on Windows may end lines its own way, and the hash of a sentence is the same on every machine.
+    read: (path) => (existsSync(real(path)) ? readFileSync(real(path), 'utf8').replaceAll('\r\n', '\n') : null),
     list: (folder) => (existsSync(real(folder)) ? readdirSync(real(folder)).sort() : []),
     write: (path, text) => replace(real(path), text),
   };

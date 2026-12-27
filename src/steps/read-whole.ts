@@ -63,7 +63,7 @@ export async function readCovers({ models }: Outside, { before, now, full }: Cha
 export async function readBackground({ models, sieve }: Outside, { before, now, full }: Change, verdicts: Verdicts): Promise<Judged> {
   const asked = now.cuts.filter(({ source, quote, why }) => why === 'background' && (full || !before.cuts.some((one) => one.source === source && one.quote === quote && one.why === why))).map((one) => ({ ...one, line: verdictLine('background', one.quote) })).filter(({ line }) => !isJudged(verdicts, line));
   const { settings } = now;
-  const scores = await Promise.all(asked.map(async ({ quote }) => (settings.private ? null : ((await sieve.ask(settings.models.sieve, { fragment: quote }, { told: TOLD }))?.told ?? null))));
+  const scores = await Promise.all(asked.map(async ({ quote }) => (settings.private ? null : ((await sieve.ask(settings.decisions.model, { fragment: quote }, { told: TOLD }))?.told ?? null))));
   const doubted = asked.filter((_, index) => (scores[index] ?? 1) >= TOLD_LIMIT);
   if (doubted.length === 0) return judged({ passed: asked.map(({ line }) => line) });
   const found = jsonIn((await models.ask({ model: settings.models.talk, effort: 'low', system: 'You read what people said.', prompt: toldPrompt(doubted.map(({ quote }) => quote)) })) ?? '', '[');

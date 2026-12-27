@@ -1,11 +1,12 @@
 import type { Weights } from './weigh.ts';
 
-// Written by scripts/learn.ts from scripts/steps.jsonl.
-export const WEIGHTS: Weights = {
- model: 'subq-snap-1.3',
+// By the name of the decision model whose answers they were learnt from. Written by scripts/learn.ts from scripts/steps.jsonl.
+export const WEIGHTS: Readonly<Record<string, Weights>> = {
+'subq-snap-1.3': {
  middle: [ 0.23377, 0.57436, -1.06747, -0.94355, -0.463, -0.2602, -1.02133, -2.85639, 1.40079, -1.95817, -2.08651, -1.44684, 2.8457, 1.46675, -0.24632, 0.97503, 0.22995, 1.85799, -2.86157, 4.12372, 3.94679],
  spread: [ 2.88415, 3.26964, 2.8365, 2.81872, 2.09059, 2.62017, 2.23402, 3.06781, 2.64472, 1.65955, 1.76, 2.61826, 2.3742, 2.78193, 2.76613, 3.05892, 1.98499, 1.53121, 3.03382, 0.75155, 0.8693],
  weights: [ 0.27811, 0.28932, 0.05496, 0.03491, 0.65712, 0.14381, 0.16942, 0.1021, 0.44075, -0.00335, -0.10201, -0.55588, 0.41406, 0.32191, -0.22307, 0.2891, -0.09812, 0.15482, 0.16459, 0.55068, 0.46052],
  bias: 1.60977,
  limit: -1.20642
+}
 };

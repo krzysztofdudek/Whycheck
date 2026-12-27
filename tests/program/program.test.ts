@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openProduct } from '../../src/adapters/product/product.ts';
@@ -12,6 +12,7 @@ import { reachedFrom, usesBetween } from '../../src/core/places/reached.ts';
 import { parsePlace } from '../../src/core/places/place.ts';
 import { readSettings } from '../../src/core/settings/settings.ts';
 import { carPark } from '../doubles/outside.ts';
+import { fakeProgram, withPath } from '../doubles/programs.ts';
 
 const CLI = fileURLToPath(new URL('../../src/cli.ts', import.meta.url));
 const HOOK = fileURLToPath(new URL('../../plugin/hooks/whycheck-hook.ts', import.meta.url));
@@ -22,18 +23,15 @@ function put(path: string, text: string): void {
   writeFileSync(join(root, path), text);
 }
 
-// A program named claude, which gives a fixed answer in place of the real one.
 function run(file: string, args: string[], input = '', env: Record<string, string> = {}): { out: string; exit: number | null } {
-  const path = `${join(root, 'bin')}${delimiter}${process.env.PATH}`;
-  const { stdout, stderr, status } = spawnSync(process.execPath, [file, ...args], { cwd: root, input, encoding: 'utf8', env: { ...process.env, PATH: path, ...env } });
+  const { stdout, stderr, status } = spawnSync(process.execPath, [file, ...args], { cwd: root, input, encoding: 'utf8', env: withPath(join(root, 'bin'), env) });
   return { out: stdout + stderr, exit: status };
 }
 
 before(() => {
   root = mkdtempSync(join(tmpdir(), 'whycheck-program-'));
   for (const [path, text] of Object.entries(carPark({ '.gitignore': 'bin/\n' }))) put(path, text);
-  put('bin/claude', '#!/bin/sh\ncat > /dev/null\necho \'{"result":"{}","is_error":false}\'\n');
-  chmodSync(join(root, 'bin/claude'), 0o755);
+  fakeProgram(join(root, 'bin'), 'claude', 'process.stdin.resume().on("end", () => console.log(JSON.stringify({ result: "{}", is_error: false })));\n');
   const git = (...args: string[]): void => void execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root });
   git('init', '-q', '-b', 'main');
   git('add', '-A');
@@ -57,13 +55,27 @@ test('a wrong command, a wrong option and a wrong base exit with 2', () => {
 });
 
 test('the hook primes a session, and is silent inside a question of Whycheck', () => {
-  assert.match(run(HOOK, ['start'], JSON.stringify({ cwd: root })).out, /^Whycheck holds this product/);
+  assert.match(run(HOOK, ['start'], JSON.stringify({ cwd: root })).out, /^\{"hookSpecificOutput":\{"hookEventName":"SessionStart","additionalContext":"Whycheck holds this product/);
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' }), { WHYCHECK_INSIDE: '1' }).out, '');
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: tmpdir(), prompt: 'cheaper' })).out, '');
   put('talk.jsonl', `${JSON.stringify({ type: 'user', message: { content: 'hello' } })}\n{"type":"assis\n`);
-  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper', transcript_path: join(root, 'talk.jsonl') })).out, /^Whycheck held these words against the graph:/);
-  put('bin/claude', '#!/bin/sh\nexit 1\n');
-  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' })).out, /^Whycheck could NOT hold/);
+  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper', transcript_path: join(root, 'talk.jsonl') })).out, /"additionalContext":"Whycheck held these words against the graph:/);
+  fakeProgram(join(root, 'bin'), 'claude', 'process.exit(1);\n');
+  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' })).out, /"additionalContext":"Whycheck could NOT hold/);
+});
+
+test('the hook reads the talk of every harness, and answers Copilot its own way', () => {
+  const seen = join(root, 'seen.txt');
+  fakeProgram(join(root, 'bin'), 'claude', `import { readFileSync, writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(seen)}, readFileSync(0, 'utf8'));\nconsole.log('{"result":"{}"}');\n`);
+  const codex = (role: string, type: string, text: string): string => JSON.stringify({ type: 'response_item', payload: { type: 'message', role, content: [{ type, text }] } });
+  put('codex.jsonl', [codex('developer', 'input_text', 'rules'), codex('user', 'input_text', '<environment_context>x'), codex('user', 'input_text', '[Request interrupted by user]'), JSON.stringify({ type: 'user', message: { content: [{ type: 'text', text: '<ide_opened_file>a</ide_opened_file>' }, { type: 'text', text: 'is it free?' }] } }), codex('assistant', 'output_text', 'no')].join('\n'));
+  run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper', transcript_path: join(root, 'codex.jsonl') }));
+  assert.match(readFileSync(seen, 'utf8'), /Person: is it free\?\s+Agent: no/);
+  assert.doesNotMatch(readFileSync(seen, 'utf8'), /environment_context|rules|ide_opened|interrupted/);
+  put('session-state/s1/events.jsonl', [{ type: 'user.message', data: { content: 'and at night?' } }, { type: 'assistant.message', data: { content: 'the same' } }].map((one) => JSON.stringify(one)).join('\n'));
+  const { out } = run(HOOK, ['message', 'copilot'], JSON.stringify({ cwd: root, prompt: 'cheaper', sessionId: 's1' }), { COPILOT_HOME: root });
+  assert.match(out, /^\{"additionalContext":"Whycheck held/);
+  assert.match(readFileSync(seen, 'utf8'), /Person: and at night\?\s+Agent: the same/);
 });
 
 test('a run gives results, takes a throw, and cannot write or start anything', async () => {
@@ -72,7 +84,7 @@ import { execFileSync } from 'node:child_process';
 export const add = async (a, b) => { console.log('noise'); return a + b; };
 export const fail = () => { throw new Error('no'); };
 export const write = () => writeFileSync('x', 'x');
-export const start = () => String(execFileSync('ls'));
+export const start = () => String(execFileSync(process.execPath, ['-v']));
 export const leave = () => process.exit(0);
 `);
   const call = (name: string, ...args: unknown[]): { at: ReturnType<typeof parsePlace>; args: unknown[] } => ({ at: parsePlace(`src/run.mjs#${name}`), args });

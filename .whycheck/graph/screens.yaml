@@ -13,8 +13,8 @@ screens are as drawn:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a136ae1c}
 
 the browser:
-  text: A page is an address or a file of the product. Pages are drawn by the Chrome or Chromium that is installed, or by the one named in WHYCHECK_BROWSER, without a window or scroll bars and with a profile of its own. It is looked for once in a run. A page has 30 seconds, and its scripts five seconds of its own clock before the picture is taken. Its profile is removed afterwards, with some tries while the browser still ends.
+  text: A page is an address or a file of the product. Pages are drawn by the Chrome, Chromium or Edge that is installed, or by the one named in WHYCHECK_BROWSER, without a window or scroll bars and with a profile of its own. It is looked for once in a run. A page has 30 seconds, and its scripts five seconds of its own clock before the picture is taken. Its profile is removed afterwards, with some tries while the browser still ends.
   from: [screens are as drawn]
   chosen: The whole sentence.
   at: src/adapters/screens/browser.ts#openScreens
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f2020377}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b2a5d9b2}

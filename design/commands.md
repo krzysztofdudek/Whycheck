@@ -89,8 +89,20 @@ covers: ["src/**", "!src/**/*.test.ts"]
 run: { "**/*.py": "python3 tools/run_calls.py" }
 screens: { month: { page: "http://localhost:3000/month", width: 390, height: 844 } }
 private: true          # the words of the sources never go to the decision model
-models: { talk: claude-sonnet-5-6, build: claude-haiku-5-5, read: claude-haiku-5-5, sieve: subq-snap-1.3 }
+models: { provider: claude-code, talk: claude-sonnet-5-6, build: claude-haiku-5-5, read: claude-haiku-5-5 }
+decisions: { provider: subq, model: subq-snap-1.3 }
 ```
+
+| `models.provider` | What answers | Signs in with |
+|---|---|---|
+| `claude-code`, `codex`, `gemini-cli`, `copilot-cli` | the program on this machine | its own sign-in |
+| `anthropic`, `openai`, `google` | the service | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, or `WHYCHECK_KEY` |
+| `openai-compatible` | the server at `WHYCHECK_ENDPOINT` | `WHYCHECK_KEY`, when it wants one |
+| `ollama` | Ollama on this machine, or at `WHYCHECK_ENDPOINT` | nothing |
+
+For every provider but `claude-code` and `anthropic` name `talk`, `build` and `read` yourself; `talk` has to be as strong as Sonnet. `decisions.provider` is `subq`, with `SUBQ_API_KEY`, or with `WHYCHECK_DECISIONS_ENDPOINT` and `WHYCHECK_DECISIONS_KEY` for a gateway, or `none`. An address is the base alone, such as `https://api.subq.ai/v1`, and gets no key but the one in the variable of Whycheck.
+
+One machine may differ: `.whycheck/.local/config.yaml` holds `models` and `decisions` of its own and is not committed.
 
 The program under `run` gets one line of JSON for each call, `{"at":"file#name","args":[…]}`, and prints one line for each result, `{"gives":…}` or `{"throws":"message"}`.
 

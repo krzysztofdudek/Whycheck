@@ -19,7 +19,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `adapter` | One folder for each port, and the only door to the thing. |
 | `runner` | The separate process that runs calls of the product and prints their results. |
 | `hook` | `plugin/hooks/`: takes the message from the harness, starts the program, hands back its output. |
-| `hook-list` | `plugin/hooks/hooks.json`: which hook the harness starts, and when. |
+| `hook-list` | `plugin/hooks/*.json`: which hook each harness starts, and when; `hooks.json` is for Claude Code. |
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
 | `script` | `scripts/`: what whoever works on Whycheck runs by hand. |
@@ -37,12 +37,16 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 |---|---|
 | files | the disk below the root; with `--scope` the folder of the graph lies elsewhere, and `realPaths` is the one place that knows |
 | git | the base, the changed files, a copy of the base in `.whycheck/.local/base/` |
-| models | the program `claude`, with no tools, no settings and no session |
+| models | `models/`: the programs `claude`, `codex`, `gemini` and `copilot`, with no tools and no session, and five services over HTTP, each one entry of a table |
 | product | the runner for JavaScript and TypeScript, else the command from `config.yaml` |
 | names | Runes |
-| sieve | the gateway of the decision model, at `WHYCHECK_MODEL_URL` |
-| screens | Chrome without a window |
+| sieve | the services of decision models, each one entry of a table |
+| screens | Chrome, Chromium or Edge without a window |
 | clock | the date of a new source |
+
+`processes/` is behind no port: the other adapters find and start programs through it, which is where the systems differ.
+
+Nothing in `models/` but `models.ts` knows of Whycheck, and Lawcheck asks the same nine providers. The folder is written so that the two can share it one day.
 
 A product's code runs in a process of its own with a limit of time, under Node's permission model: it reads the root, writes nothing and starts nothing. A command from `config.yaml` gets one JSON call on each line of its input, `{"at","args"}`, and prints one result on each line, `{"gives"}` or `{"throws"}`.
 

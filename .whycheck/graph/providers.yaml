@@ -1,0 +1,81 @@
+the same providers as Lawcheck:
+  text: Models are asked through one of the nine providers that Lawcheck has, the programs claude-code, codex, gemini-cli and copilot-cli, and the services anthropic, openai, google, openai-compatible and ollama. Without a setting it is claude-code.
+  from:
+    - {source: "2026-12-27 Krzysztof, the same providers", quote: "There are several providers there and I want the same ones."}
+  chosen: That claude-code is used without a setting, because it was the only one until now.
+  at: [src/adapters/models/models.ts#openModels, src/adapters/models/programs.ts#PROGRAMS, src/adapters/models/services.ts#SERVICES]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ee24aa02}
+
+names of models:
+  text: Under models the settings name one provider for all three parts, talk, build and read. For claude-code and anthropic the models are known, and for any other provider all three have to be named. A name that tells of a small model, such as haiku, mini, nano, lite, flash, terra or hydrogen, is refused for talk. How strong a model with another name is, the person knows who names it.
+  from: [the same providers as Lawcheck, talk needs a strong model]
+  chosen: The whole sentence.
+  at: src/core/settings/models.ts#readModels
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "63370586"}
+
+settings of one machine:
+  text: The file .whycheck/.local/config.yaml, which is not committed, may hold models and decisions for one machine and nothing else. What it names wins. When it names another provider, only the models it names itself count.
+  from: [names of models]
+  chosen: The whole sentence. People of one team have different programs.
+  at: src/core/settings/settings.ts#readSettings
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7ac3928e}
+
+keys:
+  text: A service takes its key from the variable usual for it, ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY or SUBQ_API_KEY, or else from WHYCHECK_KEY, and for decisions from WHYCHECK_DECISIONS_KEY. WHYCHECK_ENDPOINT and WHYCHECK_DECISIONS_ENDPOINT set another address, which gets only the key in the variable of Whycheck and never the usual one. An address that is not http or https, or that holds a user, a password or more than the base, is refused, as is a key with a character that no header can carry, and a redirect is not followed. A program gets the variables of its own sign-in, and none of another program or of Whycheck.
+  from: [the same providers as Lawcheck]
+  chosen: The whole sentence. The rules are those of Lawcheck, so that a key never reaches somebody it was not meant for.
+  at: [src/adapters/models/keys.ts#addressOf, src/adapters/models/run-program.ts#environmentOf, src/adapters/models/post.ts#post]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f9b920c1}
+
+why no answer:
+  text: When a question had no answer, the reason is kept, the last one, cut to 300 characters, with every key of eight characters or more written as [key]. A program that ended without a word is said to have said nothing. The command doctor shows it.
+  from: [errors help, keys]
+  chosen: The whole sentence.
+  at: [src/adapters/models/keys.ts#hide, src/adapters/models/run-program.ts#lastLine]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a6c0f293}
+
+decision models:
+  text: Under decisions the settings name the provider and the model that answers simple questions with a number. The provider is subq with its known model, or none, and then a stronger model judges everything. Another maker is one more entry in the table of makers, with its address and the shape of its question and answer, and one more name in the settings, with its known model.
+  from:
+    - {source: "2026-12-27 Krzysztof, the same providers", quote: "Here there is also the decision one from SubQ, but maybe we will add other decision ones like it."}
+  chosen: The whole sentence but that others may come.
+  at: [src/adapters/sieve/decisions.ts#openSieve, src/core/settings/models.ts#readDecisions]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0bdbbe4f}
+
+the same harnesses as Lawcheck:
+  text: The plugin works in Claude Code, Codex and GitHub Copilot CLI. In each a session begins with the same text, and every message is held against the graph.
+  from:
+    - {source: "2026-12-27 Krzysztof, the same providers", quote: "Can we have identical support as in Lawcheck when it comes to harnesses?"}
+    - clash runs by itself
+    - prime
+  chosen: That a message is held against the graph in each of them, because Lawcheck has only the start of a session.
+  at: plugin/hooks/whycheck-hook.ts#onMessage
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 4586569f}
+
+what a harness gives:
+  text: The hook takes the folder from cwd, or from the first of workspace_roots, which Cursor gives. The talk is read from the file the harness names, and for Copilot, which names only the session, from its folder in COPILOT_HOME or else in .copilot. What a harness writes itself under the name of the person is no part of the talk, which is a block that begins with the rules of the repository, with a tag or with the note that the person interrupted, the summary of a talk that was cut, and what is marked as its own. Copilot gets additionalContext alone, and the others get it inside hookSpecificOutput.
+  from: [the same harnesses as Lawcheck, the talk is known]
+  chosen: The whole sentence.
+  at: [plugin/hooks/whycheck-hook.ts#transcriptOf, plugin/hooks/whycheck-hook.ts#turnOf, plugin/hooks/whycheck-hook.ts#folderOf]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2c604aa5}
+
+three systems:
+  text: Whycheck works on Linux, macOS and Windows, and its tests run on all three.
+  from:
+    - {source: "2026-12-27 Krzysztof, three systems", quote: "Yes."}
+  chosen: What "yes" is read as, from the question it answers.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2462bd8e}
+
+programs on Windows:
+  text: A program is looked for in the absolute folders of PATH, on Windows with the endings of PATHEXT, or .COM, .EXE, .BAT and .CMD where it is not set, and a .cmd or .bat file is started through cmd.exe with every argument escaped. No window opens for it. When the time of a question is over, the program is ended, on Windows with all it started.
+  from: [three systems]
+  chosen: The whole sentence. Package managers install programs on Windows as .cmd files, which cannot be started directly.
+  at: [src/adapters/processes/find-program.ts#findProgram, src/adapters/processes/start-program.ts#startProgram, src/adapters/processes/start-program.ts#endProgram]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 3316b263}
+
+files on Windows:
+  text: Lines of a file that end the way of Windows are read as if they ended the usual way, so that a verdict made on one system holds on another.
+  from: [three systems, checked once]
+  chosen: The whole sentence.
+  at: src/adapters/disk/disk.ts#openDisk
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cf6ec727}

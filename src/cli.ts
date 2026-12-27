@@ -5,11 +5,11 @@ import { parseArgs } from 'node:util';
 import { systemClock } from './adapters/clock/clock.ts';
 import { findRoot, openDisk, realPaths } from './adapters/disk/disk.ts';
 import { openGit } from './adapters/git/git.ts';
-import { openClaude } from './adapters/models/claude.ts';
+import { openModels } from './adapters/models/models.ts';
 import { openNames } from './adapters/names/names.ts';
 import { openProduct } from './adapters/product/product.ts';
 import { openScreens } from './adapters/screens/browser.ts';
-import { openSieve } from './adapters/sieve/gateway.ts';
+import { openSieve } from './adapters/sieve/decisions.ts';
 import { add } from './commands/add.ts';
 import { agree } from './commands/agree.ts';
 import { check } from './commands/check.ts';
@@ -27,10 +27,13 @@ import { owner } from './commands/owner.ts';
 import { prime } from './commands/prime.ts';
 import { say } from './commands/say.ts';
 import { accept, stories } from './commands/stories.ts';
+import type { Settings } from './core/settings/settings.ts';
+import { OWN, SHARED, readSettings } from './core/settings/settings.ts';
 import type { Answer } from './core/report/fault.ts';
 import { Stopped, faultText } from './core/report/fault.ts';
 import type { Models } from './ports/models.ts';
 import type { Outside } from './ports/outside.ts';
+import type { Sieve } from './ports/sieve.ts';
 
 const USAGE = `When somebody speaks
   whycheck clash "<words>"                              what their words would cause
@@ -60,17 +63,20 @@ const OPTIONS = {
   talk: { type: 'string' }, message: { type: 'boolean' }, where: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
 } as const;
 
-const NOBODY: Models = { ask: async () => null };
+const NOBODY: Models = { ask: async () => null, problem: () => 'no model was to be asked' };
+const NO_DECISIONS: Sieve = { ask: async () => null };
 
 function openOutside(root: string, scope: string | null, noModels: boolean): Outside {
   const real = realPaths(root, scope);
+  const files = openDisk(real);
+  const settings = (): Settings => readSettings(files.read(SHARED), files.read(OWN));
   return {
-    files: openDisk(real),
+    files,
     git: openGit(root, real, '.whycheck/.local/base'),
     graphGit: scope === null ? null : openGit(scope, real, '.whycheck/.local/graph'),
-    models: noModels ? NOBODY : openClaude(),
-    sieve: openSieve(noModels ? undefined : process.env.WHYCHECK_MODEL_URL),
-    screens: openScreens(real, process.env.WHYCHECK_BROWSER),
+    models: noModels ? NOBODY : openModels(() => settings().models.provider, process.env),
+    sieve: noModels ? NO_DECISIONS : openSieve(() => settings().decisions.provider, process.env),
+    screens: openScreens(real, process.env),
     product: openProduct(real),
     names: openNames(),
     clock: systemClock,

@@ -1,10 +1,11 @@
-// Learns the weights of the sieve from scripts/steps.jsonl, whose steps are labelled, and writes src/core/sieve/weights.ts. Run it when the decision model gets a new version: WHYCHECK_MODEL_URL=<address> npm run learn -- <model>
+// Learns the weights of the sieve from scripts/steps.jsonl, whose steps are labelled, and writes src/core/sieve/weights.ts. Run it when the decision model gets a new version: npm run learn -- <model> [<provider>], with the key or the address it needs in the environment
 import { readFileSync, writeFileSync } from 'node:fs';
-import { openSieve } from '../src/adapters/sieve/gateway.ts';
-import { MODELS } from '../src/core/settings/settings.ts';
+import { openSieve } from '../src/adapters/sieve/decisions.ts';
+import { DECISIONS } from '../src/core/settings/models.ts';
 import { QUESTIONS } from '../src/core/sieve/questions.ts';
 import type { Weights } from '../src/core/sieve/weigh.ts';
 import { features, suspicion } from '../src/core/sieve/weigh.ts';
+import { WEIGHTS } from '../src/core/sieve/weights.ts';
 
 interface Step {
   field: string;
@@ -22,7 +23,7 @@ function mean(all: readonly number[]): number {
   return all.reduce((sum, one) => sum + one, 0) / all.length;
 }
 
-function learn(steps: readonly Read[], model: string): Weights {
+function learn(steps: readonly Read[]): Weights {
   const columns = (steps[0]?.given ?? []).map((_, index) => steps.map(({ given }) => given[index] ?? 0));
   const middle = columns.map(mean);
   const spread = columns.map((column, index) => Math.max(1e-6, Math.sqrt(mean(column.map((one) => (one - (middle[index] ?? 0)) ** 2)))));
@@ -44,7 +45,7 @@ function learn(steps: readonly Read[], model: string): Weights {
     weights = weights.map((one, index) => one - RATE * ((slopes[index] ?? 0) / rows.length + SHRINK * one));
   }
   const short = (all: number[]): number[] => all.map((one) => Number(one.toFixed(5)));
-  return { model, middle: short(middle), spread: short(spread), weights: short(weights), bias: Number(bias.toFixed(5)), limit: 0 };
+  return { middle: short(middle), spread: short(spread), weights: short(weights), bias: Number(bias.toFixed(5)), limit: 0 };
 }
 
 function limitFor(scores: readonly { score: number; good: boolean }[]): number {
@@ -52,8 +53,8 @@ function limitFor(scores: readonly { score: number; good: boolean }[]): number {
   return Number((spoilt[Math.floor(CAUGHT * spoilt.length) - 1] ?? 0).toFixed(5));
 }
 
-const model = process.argv[2] ?? MODELS.sieve;
-const sieve = openSieve(process.env.WHYCHECK_MODEL_URL);
+const model = process.argv[2] ?? DECISIONS.model;
+const sieve = openSieve(() => process.argv[3] ?? DECISIONS.provider, process.env);
 const steps = readFileSync('scripts/steps.jsonl', 'utf8').split('\n').filter((line) => line !== '').map((line) => JSON.parse(line) as Step);
 const read = (await Promise.all(steps.map(async (one) => {
   const answers = await sieve.ask(model, { from: one.from, sentence: one.sentence }, QUESTIONS);
@@ -63,11 +64,12 @@ const read = (await Promise.all(steps.map(async (one) => {
 const fields = [...new Set(read.map(({ field }) => field))];
 const scores = Array.from({ length: FOLDS }, (_, fold) => fold).flatMap((fold) => {
   const held = new Set(fields.filter((_, index) => index % FOLDS === fold));
-  const weights = learn(read.filter(({ field }) => !held.has(field)), model);
+  const weights = learn(read.filter(({ field }) => !held.has(field)));
   return read.filter(({ field }) => held.has(field)).map(({ given, good }) => ({ good, score: suspicion(given, weights) }));
 });
 const limit = limitFor(scores);
 const stopped = scores.filter(({ good, score }) => good && score >= limit).length;
 console.log(`${read.length} of ${steps.length} steps read; ${CAUGHT * 100}% of the spoilt caught, ${stopped} of ${scores.filter(({ good }) => good).length} good ones stopped, limit ${limit}`);
-const weights = { ...learn(read, model), limit };
-writeFileSync('src/core/sieve/weights.ts', `import type { Weights } from './weigh.ts';\n\n// Written by scripts/learn.ts from scripts/steps.jsonl.\nexport const WEIGHTS: Weights = ${JSON.stringify(weights, null, 1).replace(/\n {2}/g, ' ').replace(/\n \]/g, ']').replace(/"(\w+)":/g, '$1:').replace(/"/g, "'")};\n`);
+const weights = { ...WEIGHTS, [model]: { ...learn(read), limit } };
+const written = JSON.stringify(weights, null, 1).replace(/\[\s+([^\]]+?)\s+\]/g, (_, all: string) => `[${all.replace(/\s+/g, ' ')}]`).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'");
+writeFileSync('src/core/sieve/weights.ts', `import type { Weights } from './weigh.ts';\n\n// By the name of the decision model whose answers they were learnt from. Written by scripts/learn.ts from scripts/steps.jsonl.\nexport const WEIGHTS: Readonly<Record<string, Weights>> = ${written};\n`);

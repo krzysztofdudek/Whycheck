@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, rmSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
 import { Stopped } from '../../core/report/fault.ts';
 import type { Git } from '../../ports/git.ts';
@@ -42,10 +42,11 @@ export function openGit(root: string, real: Real, copies: string): Git {
       const fresh = real(`${copies}/.${from}.${process.pid}`);
       mkdirSync(fresh, { recursive: true });
       await git('archive', '--format=tar', '-o', `${fresh}.tar`, from);
-      await run('tar', ['-xf', `${fresh}.tar`, '-C', fresh]);
+      // Without a drive letter, which GNU tar on Windows takes for the name of another computer.
+      await run('tar', ['-xf', `../${basename(fresh)}.tar`], { cwd: fresh });
       rmSync(`${fresh}.tar`);
       // A copy outside the repository does not find the packages of the product by itself.
-      if (existsSync(join(root, 'node_modules')) && !fresh.startsWith(root)) symlinkSync(join(root, 'node_modules'), join(fresh, 'node_modules'));
+      if (existsSync(join(root, 'node_modules')) && !fresh.startsWith(root)) symlinkSync(join(root, 'node_modules'), join(fresh, 'node_modules'), 'junction');
       try {
         renameSync(fresh, real(folder));
       } catch (error) {

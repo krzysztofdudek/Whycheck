@@ -21,4 +21,5 @@ cpSync('package.json', join(OUT, 'program/package.json'));
 for (const name of PACKAGES) cpSync(join('node_modules', name), join(OUT, 'program/node_modules', name), { recursive: true, filter: belongs });
 mkdirSync(join(OUT, 'bin'), { recursive: true });
 writeFileSync(join(OUT, 'bin/whycheck'), '#!/bin/sh\nexec node "$(dirname "$(readlink -f "$0")")/../program/src/cli.ts" "$@"\n');
+writeFileSync(join(OUT, 'bin/whycheck.cmd'), '@node "%~dp0..\\program\\src\\cli.ts" %*\r\n');
 chmodSync(join(OUT, 'bin/whycheck'), 0o755);

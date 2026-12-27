@@ -78,6 +78,14 @@ test('the fence of a source cannot be closed from inside', () => {
 
 test('a talk is never led by Haiku', () => {
   assert.throws(() => readSettings('covers: []\nmodels: { talk: claude-haiku-5-5 }'), /never led/);
+  assert.throws(() => readSettings('covers: []\nmodels: { provider: openai, talk: gpt-x-mini, build: a, read: a }'), /never led/);
+  assert.throws(() => readSettings('covers: []\nmodels: { provider: codex }'), /does not name/);
+  assert.throws(() => readSettings('covers: []\nmodels: { provider: nobody }'), /nobody knows/);
+  assert.equal(readSettings('covers: []\nmodels: { provider: google, talk: gemini-x, build: gemini-lite, read: gemini-lite }').models.talk, 'gemini-x');
+  assert.deepEqual(readSettings('covers: []\nmodels: { talk: claude-opus-5-6 }', 'models: { provider: ollama, talk: a, build: b, read: c }').models, { provider: 'ollama', talk: 'a', build: 'b', read: 'c' });
+  assert.equal(readSettings('covers: []\nmodels: { talk: claude-opus-5-6 }', 'models: { read: x }').models.talk, 'claude-opus-5-6');
+  assert.equal(readSettings('covers: []\ndecisions: { provider: none }').decisions.provider, 'none');
+  assert.throws(() => readSettings('covers: []', 'covers: []'), /this machine/);
 });
 
 test('JavaScript and TypeScript run without a setting, and a setting wins', () => {

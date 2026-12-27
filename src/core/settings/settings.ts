@@ -1,5 +1,7 @@
 import { parse } from 'yaml';
-import { Stopped } from '../report/fault.ts';
+import type { Decisions, ModelsUsed } from './models.ts';
+import { readDecisions, readModels } from './models.ts';
+import { onlyKeys, record, wrong } from './read-key.ts';
 
 export interface Screen {
   page: string;
@@ -10,26 +12,16 @@ export interface Screen {
 export interface Settings {
   covers: readonly string[];
   run: Readonly<Record<string, string>>;
-  models: { talk: string; build: string; read: string; sieve: string };
+  models: ModelsUsed;
+  decisions: Decisions;
   // The words of the sources never go to the decision model.
   private: boolean;
   screens: Readonly<Record<string, Screen>>;
 }
 
-export const MODELS = { talk: 'claude-sonnet-5-6', build: 'claude-haiku-5-5', read: 'claude-haiku-5-5', sieve: 'subq-snap-1.3' };
-const KEYS = ['covers', 'run', 'models', 'private', 'screens'];
-
-function wrong(why: string, next: string): Stopped {
-  return new Stopped({ kind: 'settings', where: 'config.yaml', why, next });
-}
-
-function record(value: unknown, key: string): Record<string, string> {
-  if (value === undefined || value === null) return {};
-  if (typeof value !== 'object' || Array.isArray(value) || Object.values(value).some((one) => typeof one !== 'string')) {
-    throw wrong(`${key} holds something other than names and texts`, `write ${key} as in design/commands.md`);
-  }
-  return value as Record<string, string>;
-}
+// The settings of the graph, and those of one machine.
+export const [SHARED, OWN] = ['.whycheck/config.yaml', '.whycheck/.local/config.yaml'];
+const KEYS = ['covers', 'run', 'models', 'decisions', 'private', 'screens'];
 
 function screensIn(value: unknown): Settings['screens'] {
   if (value === undefined) return {};
@@ -39,20 +31,20 @@ function screensIn(value: unknown): Settings['screens'] {
   return Object.fromEntries(all) as Settings['screens'];
 }
 
-export function readSettings(text: string | null): Settings {
-  if (text === null) throw wrong('it is not there', 'write it, with covers: the files the graph answers for');
+function keysIn(text: string): Record<string, unknown> {
   const read: unknown = parse(text) ?? {};
   if (typeof read !== 'object' || read === null || Array.isArray(read)) throw wrong('it holds no keys', 'write covers, run and models');
-  const all = read as Record<string, unknown>;
-  const odd = Object.keys(all).find((key) => !KEYS.includes(key));
-  if (odd !== undefined) throw wrong(`"${odd}" is not a setting`, `use ${KEYS.join(', ')}`);
+  return read as Record<string, unknown>;
+}
+
+// own is the file of one machine, which may name other models and nothing else.
+export function readSettings(text: string | null, own: string | null = null): Settings {
+  if (text === null) throw wrong('it is not there', 'write it, with covers: the files the graph answers for');
+  const [all, mine] = [keysIn(text), keysIn(own ?? '')];
+  onlyKeys(all, KEYS, 'it');
+  onlyKeys(mine, ['models', 'decisions'], 'the file of this machine');
   const covers = all.covers;
   if (!Array.isArray(covers) || covers.some((one) => typeof one !== 'string')) throw wrong('covers is not a list of patterns', 'write covers: ["src/**"]');
-  const named = record(all.models, 'models');
-  const unknown = Object.keys(named).find((key) => !Object.hasOwn(MODELS, key));
-  if (unknown !== undefined) throw wrong(`models has no "${unknown}"`, `use ${Object.keys(MODELS).join(', ')}`);
-  const models = { ...MODELS, ...named };
-  if (/haiku/i.test(models.talk)) throw wrong(`models.talk is ${models.talk}, and a talk is never led by a model weaker than Sonnet`, `set models.talk to ${MODELS.talk} or a stronger one`);
   if (all.private !== undefined && typeof all.private !== 'boolean') throw wrong('private is neither true nor false', 'write private: true, or leave it out');
-  return { covers: covers as string[], run: record(all.run, 'run'), models, private: all.private === true, screens: screensIn(all.screens) };
+  return { covers: covers as string[], run: record(all.run, 'run'), models: readModels(all.models, mine.models), decisions: readDecisions(all.decisions, mine.decisions), private: all.private === true, screens: screensIn(all.screens) };
 }

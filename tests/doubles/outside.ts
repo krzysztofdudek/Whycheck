@@ -46,7 +46,7 @@ export function outside({ now, before, functions = {}, answer = () => null, siev
       listAt: async () => Object.keys(before ?? {}),
       copyOf: async () => 'base',
     },
-    models: { ask: async (question) => { asked.push(question); return answer(question); } },
+    models: { ask: async (question) => { asked.push(question); return answer(question); }, problem: () => 'nobody answers' },
     product: {
       run: async (root, calls) => calls.map(({ at, args }) => run(at.file.startsWith('.whycheck/.local/') ? `build#${at.name}` : `${root === '' ? '' : `${root}/`}${at.file}#${at.name}`, args)),
     },

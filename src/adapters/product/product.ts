@@ -10,6 +10,8 @@ import type { Product } from '../../ports/product.ts';
 import type { Real } from '../disk/disk.ts';
 
 const LONGEST = 30_000;
+// All a product's code sees of the environment. Windows starts nothing well without SystemRoot.
+const SEEN = { PATH: process.env.PATH, ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot } : {}) };
 const RUNNER = fileURLToPath(new URL('../../runner/', import.meta.url));
 
 interface Start {
@@ -22,7 +24,7 @@ interface Start {
 function startOf(command: string, tops: readonly string[]): Start {
   if (command !== 'node') return { command, args: [], shell: true, mark: '' };
   const mark = `whycheck ${randomUUID()} `;
-  return { command: process.execPath, args: ['--permission', ...tops.map((top) => `--allow-fs-read=${top}/*`), `--allow-fs-read=${RUNNER}*`, join(RUNNER, 'run-calls.ts'), mark], shell: false, mark };
+  return { command: process.execPath, args: ['--permission', ...tops.map((top) => `--allow-fs-read=${join(top, '*')}`), `--allow-fs-read=${RUNNER}*`, join(RUNNER, 'run-calls.ts'), mark], shell: false, mark };
 }
 
 function resultsIn(said: string, mark: string): Result[] {
@@ -31,7 +33,7 @@ function resultsIn(said: string, mark: string): Result[] {
 
 function runAll(start: Start, root: string, calls: readonly { at: string; args: readonly unknown[] }[]): Promise<(Result | null)[]> {
   return new Promise((done) => {
-    const child = spawn(start.command, start.args, { cwd: root, shell: start.shell, timeout: LONGEST, killSignal: 'SIGKILL', stdio: ['pipe', 'pipe', 'ignore'], env: { PATH: process.env.PATH } });
+    const child = spawn(start.command, start.args, { cwd: root, shell: start.shell, timeout: LONGEST, killSignal: 'SIGKILL', stdio: ['pipe', 'pipe', 'ignore'], env: SEEN });
     let said = '';
     child.stdout.on('data', (text) => (said += String(text)));
     child.on('error', () => done(calls.map(() => null)));
