@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-27)
 
 The first release. Your AI agent forgets what you decided, and Whycheck remembers. It needs Node 24 and git, and runs on Linux, macOS and Windows.
 
