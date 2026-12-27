@@ -32,8 +32,11 @@ jobs:
       - run: npm test
       - run: npm run pack
       - name: The packed program starts
+        if: runner.os != 'Windows'
         run: dist/plugin/bin/whycheck docs files
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      - name: The packed program starts on Windows
+        if: runner.os == 'Windows'
+        run: dist\plugin\bin\whycheck.cmd docs files
       - name: The law
         if: runner.os == 'Linux'
         run: npx --yes lawcheck@0.2.0 check --full
