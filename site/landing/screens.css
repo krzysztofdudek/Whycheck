@@ -112,7 +112,7 @@
   .note { padding-right: .7vw; }
   .note .tag { margin-right: -.7vw; }
   .thing .big { font-size: min(2.94vw, 6.4svh); line-height: 1.22; }
-  .file .line { font-size: min(2.25vw, 4.7svh); padding-block: .6em; }
+  .file .line { font-size: max(14px, min(2.25vw, 4.7svh)); padding-block: .6em; }
   .say { font-size: max(14px, min(1.9vw, 3.4svh)); }
   .refused .big { gap: .35em; margin-bottom: .45em; font-size: min(2.8vw, 5.9svh); }
   .reason { font-size: max(14px, min(1.62vw, 3svh)); }
