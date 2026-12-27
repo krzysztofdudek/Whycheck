@@ -33,7 +33,7 @@ Between the two answers of the agent: her words are saved as a source, the sente
   .local/        trial builds and copies of the base; not committed
 ```
 
-A source begins with `Who:`, `When:` and `Where:`, then an empty line and the words.
+A source begins with `Who:`, `When:` and `Where:`, then an empty line and the words. When the words answer something, `Answers:` stands under `Where:` and says what the person was shown or asked.
 
 ```yaml
 # graph/parking.yaml
@@ -180,9 +180,9 @@ kept as   sources/2026-12-26 Ania, lost ticket 2.md
 approved  lost ticket
 ```
 
-The source says under `Where:` what the person was shown. A yes stands on a source that is there already only when it is of the same day, and the sentences follow from it or nothing uses it yet. Other words of the same person about the same matter are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
+The source says under `Answers:` what the person was shown: the text of each named sentence. A helper reads the yes beside it, and a yes to another matter is none. A yes stands on a source that is there already only when it is of the same day, and the sentences follow from it or nothing uses it yet. Other words of the same person about the same matter are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
 
-## whycheck add "<who>" "<matter>" --where "<where>"
+## whycheck add "<who>" "<matter>" --where "<where>" [--answers "<what they were shown>"]
 
 The words come on standard input.
 

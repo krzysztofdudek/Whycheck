@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -49,6 +49,18 @@ test('check compares the files with the last commit of main', () => {
   rmSync(join(root, 'src/spare.js'));
   assert.equal(exit, 1);
   assert.match(out, /unasked +src\/spare\.js#spare/);
+});
+
+test('init has git keep the verdicts of both branches, in the folder of the graph', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'whycheck-init-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: folder });
+    execFileSync(process.execPath, [CLI, 'init'], { cwd: folder });
+    assert.equal(readFileSync(join(folder, '.whycheck/.gitattributes'), 'utf8'), 'verdicts merge=union\n');
+    assert.equal(existsSync(join(folder, '.gitattributes')), false);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test('a wrong command, a wrong option and a wrong base exit with 2', () => {

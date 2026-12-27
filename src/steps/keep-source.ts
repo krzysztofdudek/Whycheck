@@ -9,7 +9,7 @@ function keep({ files, clock }: Outside, { sources }: Kept, said: Said, found: s
   const wanted = nameOf(clock.today(), said);
   let name = wanted;
   for (let number = 2; sources.has(name); number++) name = `${wanted} ${number}`;
-  files.write(`.whycheck/sources/${name}.md`, sourceText(said.who, clock.today(), said.where, said.words));
+  files.write(`.whycheck/sources/${name}.md`, sourceText({ who: said.who, when: clock.today(), where: said.where, answers: said.answers === undefined || flat(said.answers) === '' ? null : flat(said.answers), words: said.words }));
   return name;
 }
 
@@ -18,7 +18,7 @@ export function keepSource(outside: Outside, kept: Kept, said: Said): string {
   return keep(outside, kept, said, keptWords(kept, said, outside.clock.today()));
 }
 
-// The same for a yes to the named sentences. where says what the person was shown.
+// The same for a yes to the named sentences. answers says what the person was shown.
 export function keepYes(outside: Outside, kept: Kept, said: Said, names: readonly string[]): string {
   return keep(outside, kept, said, keptYes(kept, said, { today: outside.clock.today(), names }));
 }

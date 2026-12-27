@@ -53,7 +53,7 @@ export async function accept(outside: Outside, { set, who, words, except }: Acce
   const taken = waiting.filter((_, index) => !except.includes(index + 1));
   // With an objection the words say something about the product, and wait for a fate like any others.
   const keep = taken.length === waiting.length ? keepAnswer : keepYes;
-  const source = keep(outside, world, { who, matter: `stories of ${name}`, where: `an answer to: ${waiting.map(({ story }, index) => `${index + 1}. ${flat(story)}`).join(' ')}`, words }, taken.map(({ of }) => of));
+  const source = keep(outside, world, { who, matter: `stories of ${name}`, where: 'a talk with an agent', answers: `${waiting.map(({ story }, index) => `${index + 1}. ${flat(story)}`).join(' ')}`, words }, taken.map(({ of }) => of));
   outside.files.write(path(name), storiesText([...own.filter((one) => one.yes !== null && !taken.some((other) => callKey(other) === callKey(one))), ...taken.map((one) => ({ ...one, yes: source }))]));
   return { text: `kept as   sources/${source}.md\naccepted  ${taken.length} of ${waiting.length} stories of ${name}\n`, exit: 0 };
 }

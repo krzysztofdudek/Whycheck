@@ -7,6 +7,8 @@ export interface Said {
   who: string;
   matter: string;
   where: string;
+  // What the person was shown, when the words answer something.
+  answers?: string;
   words: string;
 }
 

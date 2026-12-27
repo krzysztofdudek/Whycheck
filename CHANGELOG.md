@@ -6,7 +6,7 @@ The first release. It needs Node 24 and git, and runs on Linux, macOS and Window
 
 ### Added
 
-- `whycheck init` begins a graph of agreed sentences in your repository, in `.whycheck/`. Each sentence quotes the person who said it, with the date.
+- `whycheck init` begins a graph of agreed sentences in your repository, in `.whycheck/`. Each sentence quotes the person who said it, with the date, and a yes is kept with the question it answered.
 - `whycheck check` says whether a change is what was agreed. It finds sentences that do not say what the person said, sentences that contradict each other, results that changed without a decision, and code that no sentence asks for.
 - `whycheck hook` puts that check before every commit. A commit that does not pass is refused.
 - `whycheck review` reads whole files for hard bugs and hidden behaviour. It is meant for the time before a release and takes many helpers: 266 questions for a product of 211 files.

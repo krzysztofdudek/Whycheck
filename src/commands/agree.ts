@@ -36,7 +36,7 @@ export async function agree(outside: Outside, { who, words, names }: AgreeOption
   if ((first === undefined && !covers) || flat(words) === '') throw new Stopped({ kind: 'agree', where: who, why: 'the words or the sentences are missing', next: 'whycheck agree "<who>" "<their words>" <sentence>...' });
   // Words that only say which files count wait for no sentence.
   const shown = [...sentences.map(({ name, text }) => `${name}: ${flat(text)}`), ...(covers ? [`only these files are held against the graph: ${settings.covers.join(', ')}`] : [])];
-  const source = (first === undefined ? keepAnswer : keepYes)(outside, world, { who, matter: first?.name ?? COVERS, where: `an answer to: ${shown.join(' | ')}`, words }, names);
+  const source = (first === undefined ? keepAnswer : keepYes)(outside, world, { who, matter: first?.name ?? COVERS, where: 'a talk with an agent', answers: shown.join(' | '), words }, names);
   for (const [area, group] of Map.groupBy(sentences, (one) => one.area)) {
     const path = `.whycheck/graph/${area}.yaml`;
     files.write(path, group.reduce((text, one) => writeAgreed(text, one.name, { source, quote: flat(words) }, approvedHash(one)), files.read(path) ?? ''));

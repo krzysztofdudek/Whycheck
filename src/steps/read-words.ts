@@ -17,7 +17,7 @@ const AT_ONCE = 12;
 // A short yes says nothing without what it answered.
 function whyText({ why }: Cut, { graph, sources }: Change['now']): string {
   if (typeof why === 'object' && why !== null && 'asks' in why) return `waiting for the answer to this question: ${flat(graph.get(why.asks)?.asks?.text ?? '')}`;
-  return typeof why === 'object' && why !== null ? `taken back by newer words: ${why.quote}, said as ${flat(sources.get(why.source)?.where ?? '')}` : (why ?? '');
+  return typeof why === 'object' && why !== null ? `taken back by newer words: ${why.quote}, an answer to: ${flat(sources.get(why.source)?.answers ?? 'nothing that is written down')}` : (why ?? '');
 }
 
 // Everything the change wrote down from people's words: sentences, what was put aside, and what people are said to have accepted.

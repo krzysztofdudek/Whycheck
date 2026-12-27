@@ -90,12 +90,23 @@ test('a source comes in, its question goes to the owner, and the answer comes ba
   await assert.rejects(say(world, { sentence: 'price', who: 'Ania', words: 'x' }), /no question waits there/);
 });
 
+test('a helper reads a yes beside what the person was shown', async () => {
+  const chosen = `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n  chosen: The sum.\n`;
+  const world = outside({ now: carPark({ '.whycheck/graph/parking.yaml': chosen }), answer: answers() });
+  await agree(world, { who: 'Ania', words: 'Yes.', names: ['lost'] });
+  await check(world, graph);
+  assert.match(promptOf(world.asked, 'words'), /ANSWERED TO THAT:[\s\S]*"Yes\."[\s\S]*SHOWN OR ASKED:[\s\S]*lost: A lost ticket costs 80 zł\./);
+  const bare = outside({ now: carPark({ '.whycheck/graph/parking.yaml': `${chosen}  agreed: { source: old, quote: Yes., of: ${JSON.stringify(/of: "?(\w+)/.exec(world.tree['.whycheck/graph/parking.yaml'] ?? '')?.[1])} }\n`, '.whycheck/sources/old.md': 'Who: Ania\nWhen: 2026-12-01\nWhere: a call\n\nYes.\n' }), answer: answers() });
+  await check(bare, graph);
+  assert.match(promptOf(bare.asked, 'words'), /nothing is written down, only where it was said: a call/);
+});
+
 test('a short yes stands under what it was given to, and not under an older yes', async () => {
   const two = `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n  chosen: The sum.\nnight:\n  text: The night is free.\n  from: [price]\n  chosen: All.\n`;
   const world = outside({ now: carPark({ '.whycheck/graph/parking.yaml': two }) });
   const yes = (names: string[], words = 'Yes.'): Promise<{ text: string }> => agree(world, { who: 'Ania', words, names });
   assert.match((await yes(['lost'])).text, /Ania, lost\.md/);
-  assert.match(world.tree['.whycheck/sources/2026-12-26 Ania, lost.md'] ?? '', /Where: an answer to: lost: A lost ticket costs 80 zł\./);
+  assert.match(world.tree['.whycheck/sources/2026-12-26 Ania, lost.md'] ?? '', /Answers: lost: A lost ticket costs 80 zł\./);
   assert.match((await yes(['night'])).text, /Ania, night\.md/);
   const told = { who: 'Ania', matter: 'a call', where: 'a call', words: 'So be it.' };
   await add(world, told);

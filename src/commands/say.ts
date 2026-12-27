@@ -22,7 +22,7 @@ export async function say(outside: Outside, { sentence, who, words }: SayOptions
     throw new Stopped({ kind: 'say', where: sentence, why: 'no question waits there', next: waiting === '' ? 'no question waits anywhere' : `questions wait at ${waiting}` });
   }
   if (who === '' || flat(words) === '') throw new Stopped({ kind: 'say', where: sentence, why: 'the person or their words are missing', next: 'whycheck say <sentence> "<who>" "<their words>"' });
-  const source = keepSource(outside, world, { who, matter: sentence, where: `an answer to: ${flat(found.asks.text)}`, words });
+  const source = keepSource(outside, world, { who, matter: sentence, where: 'an answer to a question of the graph', answers: flat(found.asks.text), words });
   const path = `.whycheck/graph/${found.area}.yaml`;
   outside.files.write(path, writeAnswer(outside.files.read(path) ?? '', sentence, { source, quote: flat(words) }));
   return { text: `kept as   sources/${source}.md\nanswered  ${sentence}\nnow       change its text so that it says what the answer says\n`, exit: 0 };

@@ -25,5 +25,7 @@ export interface Source {
   who: string;
   when: string;
   where: string;
+  // What the person was shown or asked, when the words answer something.
+  answers: string | null;
   words: string;
 }

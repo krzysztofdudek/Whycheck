@@ -25,7 +25,7 @@ export async function overrule(outside: Outside, { where, who, words }: Overrule
   const said = jsonIn((await outside.models.ask({ who: 'strong', shape: 'object', fits: isConfirmed, system: 'You read what a person answered.', prompt: setAsidePrompt(faults.map(({ why }) => why), words) })) ?? '', '{');
   if (!isConfirmed(said)) return { text: '', exit: 2 };
   if (!said.right) throw new Stopped({ kind: 'overrule', where, why: 'these words do not say that the finding is none', next: 'do what the person said, or ask them again' });
-  const source = keepAnswer(outside, openWorld(files, TOP), { who, matter: `not a fault in ${where}`, where: `an answer to: ${faults.map(({ why }) => why).join(' ')}`, words }, []);
+  const source = keepAnswer(outside, openWorld(files, TOP), { who, matter: `not a fault in ${where}`, where: 'a talk with an agent', answers: faults.map(({ why }) => why).join(' '), words }, []);
   // Another command may have written them while the answer was waited for.
   const fresh = readVerdicts(files.read(VERDICTS), files.read(FAILED));
   files.write(VERDICTS, verdictsText([...fresh.passed, line]));

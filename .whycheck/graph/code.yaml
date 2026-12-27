@@ -24,6 +24,15 @@ what counts as a yes:
   at: [src/core/checks/consent.ts#withoutConsent, src/steps/read-words.ts#readWords]
   agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 43593fe2}
 
+an answer says to what:
+  text: A source that answers something says under Answers what the person was shown or asked. A helper reads a yes together with that. When a short answer does not say what it answers, or answers another matter, the sentence is not approved.
+  from:
+    - {source: "2026-12-27 Krzysztof, answers with their questions", quote: "Yes"}
+    - what counts as a yes
+  chosen: What "yes" is read as, from the question it answers.
+  at: [src/core/graph/read-source.ts#readSource, src/core/prompts/words.ts#sentenceItem]
+  agreed: {source: "2026-12-27 Krzysztof, answers with their questions", quote: Yes, of: 2bafecbc}
+
 a yes is for this text:
   text: When the text or the chosen of a sentence changes, the yes given before no longer counts.
   from: [what counts as a yes]

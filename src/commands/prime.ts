@@ -38,7 +38,7 @@ When a person says something about the product
 - If it already works so, say that and change nothing. Until they decide, change nothing. When somebody else has to agree first, the question goes under asks and their words into the cuts, with why: { asks: <sentence> }.
 
 When they have decided, in this order
-1. Keep their words, exactly, in .whycheck/sources/<date> <who>, <matter>.md, with Who:, When: and Where: on top. Never edit a source; new words are a new file.
+1. Keep their words, exactly, in .whycheck/sources/<date> <who>, <matter>.md, with Who:, When: and Where: on top, and Answers: when their words answer something: what they were shown or asked, whole. A yes that does not say to what is none. Never edit a source; new words are a new file.
 2. Change the sentences: one decision each, with its number, its limit and what happens at the limit. Quote the source under from. Read the whole graph for what else changes. What you decided yourself goes under chosen. Words that lead to no sentence go to .whycheck/cuts/. A word that somebody could take for something else goes to .whycheck/terms.yaml, with what it means and no rule.
 3. whycheck check --graph, before any code: does it say what the person said, does it clash with another sentence, does it leave something open? Mend the sentences, or ask the person. What it lists as needed later is the version that step 6 compares with: start it now, in the background.
 4. Show the person what you chose. After their yes: whycheck agree "<who>" "<their words>" <sentence>... For something new, whycheck stories <area> shows it as events; then whycheck accept.

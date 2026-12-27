@@ -34,7 +34,8 @@ import { Stopped, faultText } from './core/report/fault.ts';
 import type { Outside } from './ports/outside.ts';
 
 const USAGE = `When somebody speaks
-  whycheck add "<who>" "<matter>" --where "<where>"     keeps words from standard input as a source
+  whycheck add "<who>" "<matter>" --where "<where>" [--answers "<what they were shown>"]
+                                                        keeps words from standard input as a source
   whycheck agree "<who>" "<words>" <sentence>...        their yes to what the agent chose
   whycheck stories <area>                               how it works in life, to show them
   whycheck accept <set> "<who>" "<words>" [--except 2,5]
@@ -58,7 +59,7 @@ With --scope <folder>, or WHYCHECK_SCOPE, the graph lies in that folder and not 
 
 const OPTIONS = {
   base: { type: 'string' }, full: { type: 'boolean' }, graph: { type: 'boolean' }, all: { type: 'boolean' },
-  message: { type: 'boolean' }, commit: { type: 'boolean' }, where: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
+  message: { type: 'boolean' }, commit: { type: 'boolean' }, where: { type: 'string' }, answers: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
 } as const;
 
 function openOutside(root: string, scope: string | null): Outside {
@@ -89,7 +90,7 @@ function input(): string {
 }
 
 const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
-  add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? '', words: input() }),
+  add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? '', answers: values.answers ?? '', words: input() }),
   agree: ({ outside, rest: [who = '', words = '', ...names] }) => agree(outside, { who, words, names }),
   stories: ({ outside, rest }) => stories(outside, rest.join(' ')),
   accept: ({ outside, rest: [set = '', who = '', words = ''], values }) => accept(outside, { set, who, words, except: (values.except ?? '').split(',').map(Number) }),
