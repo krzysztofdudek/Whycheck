@@ -77,7 +77,7 @@ types:
     rules: [files-stay-small, catches-say-why]
   page:
     about: The page on the web, its words, its look, and the scripts and tests that build and check it. It uses nothing of the program.
-    paths: ["site/**"]
+    paths: ["site/**", "!site/package-lock.json"]
     may_use: [page]
     rules: [catches-say-why, functions-stay-small, files-stay-small, no-import-cycles]
   script:
