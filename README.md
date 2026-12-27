@@ -141,4 +141,4 @@ The 3 came from the talk and not from the code: Haiku did not tell the person wh
 
 [The docs](docs/index.md) say how to install Whycheck, how to begin in a product you already have, how to talk with your agent, and what every command, file and finding is. `whycheck docs` lists the same pages in the terminal, and `whycheck docs <topic>` prints one. How Whycheck is made: [design/architecture.md](design/architecture.md). Its own sentences, with the talks they come from: [.whycheck](.whycheck).
 
-Whycheck on the web: [chrisdudek.com/toolbox/whycheck](https://chrisdudek.com/toolbox/whycheck). It is free and open source under the [MIT license](LICENSE). Made by [Krzysztof Dudek](https://chrisdudek.com). Its sibling [Lawcheck](https://lawcheck.dev) holds how the code is built. Whycheck holds what the product does.
+Whycheck on the web: [chrisdudek.com/toolbox/whycheck](https://chrisdudek.com/toolbox/whycheck). It is free and open source under the [MIT license](LICENSE). Made by [Krzysztof Dudek](https://chrisdudek.com). Its sibling [Lawcheck](https://chrisdudek.com/toolbox/lawcheck) holds how the code is built. Whycheck holds what the product does.
