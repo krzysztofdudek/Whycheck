@@ -1,4 +1,4 @@
-// Run: npm --prefix site run build. Writes the page into site/dist, the folder that landing.yml checks and deploys, or into the folder it is given.
+// Run: npm --prefix site run build. Empties site/dist, the folder that landing.yml checks and deploys, or the folder it is given, and writes the page into it. VitePress adds the documentation then.
 // index.html, 404.html and llms.txt hold the words. Each {{name}} in them is filled here with a fact of the repository, and the build stops at a name that one side does not know.
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,8 +7,9 @@ import { pathToFileURL } from 'node:url';
 import { DOCS, DOCS_HOME, HOME, PATH } from '../theme/address.mjs';
 import { posterCss } from '../theme/css.mjs';
 import { copyIcons } from '../theme/seo.mjs';
-import { sitemap } from '../theme/sitemap.mjs';
+import { docsPages, sitemap } from '../theme/sitemap.mjs';
 import tokens from '../theme/tokens.json' with { type: 'json' };
+import { rewrites } from '../theme/topics.mjs';
 import { facts } from './facts.ts';
 import { earlyTags, headTags } from './head.mjs';
 import { factParts, markdownOf } from './parts.mjs';
@@ -69,9 +70,9 @@ export function site() {
     texts: {
       [`${UNDER}/index.html`]: index.replace('{{head}}', () => headTags(shown, questionsOf(index), date)),
       [`${UNDER}/llms.txt`]: markdownOf(pages['llms.txt']),
-      [`${UNDER}/sitemap.xml`]: sitemap([{ address: HOME, date }]),
+      [`${UNDER}/sitemap.xml`]: sitemap([{ address: HOME, date }, ...docsPages()]),
       '404.html': typeset(pages['404.html']),
-      'vercel.json': read('public/vercel.json'),
+      'vercel.json': `${JSON.stringify({ ...JSON.parse(read('public/vercel.json')), rewrites: rewrites() }, null, 2)}\n`,
     },
     fonts: files,
   };

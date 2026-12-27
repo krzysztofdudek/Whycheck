@@ -1,9 +1,9 @@
 // Opens the pages of a built site on 26 screens in three browsers and names what looks broken there.
 // Each site has its own layout.mjs, which says what it holds; it runs from a folder outside the repository that has Playwright.
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { extname, join, normalize } from 'node:path';
+import { join } from 'node:path';
+import { serverOf } from './serve.mjs';
 
 const SCREENS = [
   '320x568', '360x640', '375x667', '390x664', '390x844', '412x915', '430x932',
@@ -15,28 +15,9 @@ const SCREENS = [
 // Chromium on Linux rounds the width of each letter to whole pixels and a phone does not, so a line that fits here could break there.
 const OPTIONS = { chromium: { args: ['--font-render-hinting=none'] } };
 const HARD = ['overlap', 'cut', 'leaves its field', 'sideways', 'error', 'host'];
-const TYPES = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
-};
-
-// The pages run under the headers their host sends, so whatever a content policy refuses is a fault here too.
-function serverOf(root) {
-  const rules = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).headers;
-  const headersOf = (path) => Object.fromEntries(rules
-    .filter(({ source }) => new RegExp(`^${source}$`).test(path))
-    .flatMap(({ headers }) => headers.map(({ key, value }) => [key, value])));
-  return createServer((request, response) => {
-    const path = normalize(new URL(request.url, 'http://localhost').pathname);
-    const asked = join(root, path);
-    const file = existsSync(asked) && statSync(asked).isDirectory() ? join(asked, 'index.html') : asked;
-    if (!existsSync(file)) return response.writeHead(404).end();
-    return response.writeHead(200, { ...headersOf(path), 'content-type': TYPES[extname(file)] ?? 'text/plain' }).end(readFileSync(file));
-  });
-}
-
 const look = readFileSync(join(import.meta.dirname, 'look.mjs'), 'utf8');
 
+// The pages run under the headers their host sends, so whatever a content policy refuses is a fault here too.
 async function screen(browser, address, size, views) {
   const [width, height] = size.split('x').map(Number);
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });

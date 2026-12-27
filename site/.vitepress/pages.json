@@ -1,0 +1,91 @@
+{
+  "index": {
+    "title": "Whycheck documentation: decisions kept beside the code",
+    "description": "Whycheck keeps what people decided about your product beside the code, with their words. Install it, and see it refuse a commit that breaks a decision."
+  },
+  "install": {
+    "title": "Install Whycheck from npm",
+    "description": "Install the whycheck program from npm and the plugin for your agent, put the check before each commit, and let whycheck doctor look at the setup.",
+    "related": ["support", "other-agents", "ci"]
+  },
+  "quick-start": {
+    "title": "Quick start: see a commit refused",
+    "description": "Write down two decisions about a small car park by hand, then try to commit code that goes against one of them, and read what the check prints.",
+    "related": ["talk-with-your-agent", "files", "findings"]
+  },
+  "concepts": {
+    "title": "Concepts: the words of Whycheck",
+    "description": "The words that these pages use, each with one meaning and an example: source, sentence, chosen, yes, graph, area, contract, story, helper and debt.",
+    "related": ["files", "findings", "questions"]
+  },
+  "begin-in-an-existing-product": {
+    "title": "Add Whycheck to an existing product",
+    "description": "Begin with the next change and leave the rest. Whycheck counts the code you have as debt, which stops no commit, and you describe it area by area.",
+    "related": ["ci", "whose-yes", "costs-and-limits"]
+  },
+  "talk-with-your-agent": {
+    "title": "Talk with your agent about a change",
+    "description": "Tell your agent what you want in your own words. It holds each message against what was decided, asks about what is open, and waits for your yes.",
+    "related": ["claude-code", "concepts", "questions"]
+  },
+  "whose-yes": {
+    "title": "Whose yes counts for a decision",
+    "description": "Whycheck keeps who said yes, in which words, when and to what. See what needs a yes, what counts as one, and what to do when two people disagree.",
+    "related": ["concepts", "commands", "files"]
+  },
+  "contracts": {
+    "title": "Contracts: have your functions run",
+    "description": "Write a contract that says how your functions are called. Whycheck then runs them on known calls and names each result that changed without a decision.",
+    "related": ["files", "findings", "concepts"]
+  },
+  "claude-code": {
+    "title": "Use Whycheck in Claude Code",
+    "description": "Install the program and the plugin in Claude Code, see what the plugin does at each message and at the end of a turn, and mend it when it goes wrong.",
+    "related": ["talk-with-your-agent", "questions", "install"]
+  },
+  "other-agents": {
+    "title": "Whycheck in Codex, Copilot and Antigravity",
+    "description": "Add the Whycheck plugin to Codex, Copilot CLI or Antigravity, see how much was tried in each of them, and use Whycheck with any other agent.",
+    "related": ["install", "questions", "talk-with-your-agent"]
+  },
+  "ci": {
+    "title": "Check each commit and pull request",
+    "description": "Put whycheck check before each commit with a git hook, copy the job for GitHub Actions, and see what CI can judge and what it leaves to your agent.",
+    "related": ["questions", "commands", "install"]
+  },
+  "commands": {
+    "title": "Every command, option and exit code",
+    "description": "What each whycheck command does, with its options, its exit codes and an example of what it prints: check, review, explain, diff, open, add and agree.",
+    "related": ["ci", "questions", "contracts"]
+  },
+  "files": {
+    "title": "The files in the folder .whycheck",
+    "description": "Every file that Whycheck keeps, with its keys: the settings, the sources, the sentences of the graph, the cuts, the contracts and the verdicts.",
+    "related": ["concepts", "contracts", "whose-yes"]
+  },
+  "findings": {
+    "title": "What each finding means and how to mend it",
+    "description": "Each finding of whycheck check and whycheck review, from unread words to a broken example: what it means, what to do, and what to do when it is wrong.",
+    "related": ["contracts", "whose-yes", "commands"]
+  },
+  "questions": {
+    "title": "Questions that helpers of your agent answer",
+    "description": "How a helper of your agent answers what a program cannot judge, which model may answer, what Whycheck saves, and why a commit by hand can wait.",
+    "related": ["claude-code", "other-agents", "ci"]
+  },
+  "costs-and-limits": {
+    "title": "What a check costs and what Whycheck misses",
+    "description": "Whycheck is free, and its helpers cost tokens and time. Read what a check and a review cost, what I tried it on, and what Whycheck does not do.",
+    "related": ["support", "contracts", "begin-in-an-existing-product"]
+  },
+  "support": {
+    "title": "Supported systems, agents and languages",
+    "description": "The systems, the versions of Node and git, the agents and the languages that Whycheck works with, what it does with your data, and where to ask for help.",
+    "related": ["install", "other-agents", "contracts"]
+  },
+  "changelog": {
+    "title": "Changelog: what changed in each version",
+    "description": "What changed in each version of Whycheck and what is ready for the next one, with the steps you take before you upgrade from an older version.",
+    "related": ["install", "support"]
+  }
+}

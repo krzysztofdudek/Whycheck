@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Set it up",
+    "tasks": [
+      { "page": "install", "text": "Install the program and the plugin" },
+      { "page": "quick-start", "text": "See a commit refused, step by step" },
+      { "page": "begin-in-an-existing-product", "text": "Begin in a product you already have" },
+      { "page": "ci", "text": "Check pull requests in CI" }
+    ]
+  },
+  {
+    "name": "Work with it",
+    "tasks": [
+      { "page": "talk-with-your-agent", "text": "Ask your agent for a change", "kind": "rule" },
+      { "page": "whose-yes", "text": "Decide whose yes counts", "kind": "script" },
+      { "page": "contracts", "text": "Have your functions run", "kind": "model" },
+      { "page": "questions", "text": "Know who answers the questions" }
+    ]
+  },
+  {
+    "name": "Look it up",
+    "tasks": [
+      { "page": "findings", "text": "What a finding means", "kind": "stop" },
+      { "page": "commands", "text": "Every command" },
+      { "page": "files", "text": "Every file and setting" },
+      { "page": "costs-and-limits", "text": "What it costs and what it misses" }
+    ]
+  }
+]

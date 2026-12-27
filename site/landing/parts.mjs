@@ -1,6 +1,5 @@
 // The pieces of the page that are drawn from facts: the example with its lines, the commands with a button that copies them, the choice of an agent, the checks, the limits and the trial.
 import { GITHUB, LAWCHECK } from '../theme/brand.ts';
-import { DOCS_HOME } from '../theme/address.mjs';
 import { depth, printed } from '../theme/printed.mjs';
 import { AUTHOR } from '../theme/seo.mjs';
 
@@ -112,7 +111,7 @@ export function factParts(shown) {
     'llms:install': shown.install.join('\n'),
     'llms:codex-note': shown.notes.Codex,
     'llms:author': `[${AUTHOR.name}](${AUTHOR.url})`,
-    'llms:topics': shown.topics.map(({ id, title }) => `- [Documentation: ${title}](${DOCS_HOME}/${id})`).join('\n'),
+    'llms:topics': shown.topics.map(({ title, address, description }) => `- [Documentation: ${title}](${address}): ${description}`).join('\n'),
     'llms:gate': shown.gate.join('\n'),
     'llms:limits': shown.limits.map(({ text }) => `- ${text}`).join('\n'),
     definition: shown.head.definition,

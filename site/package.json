@@ -3,12 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node landing/build.mjs",
-    "check": "node landing/check.mjs dist ../package.json"
+    "build": "node landing/build.mjs && vitepress build",
+    "check": "node landing/check.mjs dist ../package.json && node .vitepress/check.mjs dist",
+    "dev": "vitepress dev"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource-variable/inter": "6.0.1",
-    "@fontsource-variable/jetbrains-mono": "5.3.0"
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "vitepress": "1.6.4",
+    "vue": "3.5.45"
+  },
+  "overrides": {
+    "vite": "6.4.6"
   }
 }

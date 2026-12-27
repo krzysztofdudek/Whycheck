@@ -1,4 +1,5 @@
 import { GITHUB, manifest, NPM, REPOSITORY } from '../theme/brand.ts';
+import { TOPICS } from '../theme/topics.mjs';
 import { Fragments, inline, isAhead, sentencesOf } from './fragments.ts';
 
 export const fragments = new Fragments(REPOSITORY);
@@ -9,8 +10,11 @@ export function releaseDate(version: string): string {
   return line.slice(line.indexOf('(') + 1, -1);
 }
 
-// The pages of the documentation behind its front page.
-const topicsOf = (): { id: string; title: string }[] => JSON.parse(fragments.read('docs/topics.json')).filter(({ id }: { id: string }) => id !== 'index');
+// The pages of the documentation behind its front page, each with what a reader does there.
+function topicsOf(): { title: string; address: string; description: string }[] {
+  const words = JSON.parse(fragments.read('site/.vitepress/pages.json'));
+  return TOPICS.filter(({ id }: { id: string }) => id !== 'index').map(({ id, title, address }: { id: string; title: string; address: string }) => ({ title, address, description: words[id].description }));
+}
 
 const START = 'Start in four steps';
 

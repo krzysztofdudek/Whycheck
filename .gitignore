@@ -2,3 +2,4 @@ node_modules/
 dist/
 *.tgz
 .whycheck/.local/
+site/.vitepress/cache/

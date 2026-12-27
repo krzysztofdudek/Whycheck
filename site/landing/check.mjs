@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DOCS, HOME, PATH } from '../theme/address.mjs';
+import { HOME, PATH } from '../theme/address.mjs';
 import { cardProblems, pngProblems, twitterProblems } from '../theme/card.mjs';
 import { lostPageProblems } from '../theme/lost.mjs';
 import { AUTHOR, authorProblems, iconFileProblems, iconLinkProblems } from '../theme/seo.mjs';
-import { sitemapProblems } from '../theme/sitemap.mjs';
+import { docsPages, sitemapProblems } from '../theme/sitemap.mjs';
+import { rewrites as docsRewrites, TOPICS } from '../theme/topics.mjs';
 import { visitProblems } from '../theme/visits.mjs';
 import { graphProblems, llmsProblems } from './check-data.mjs';
 import { dated, dateProblems, plain } from './words.mjs';
@@ -142,7 +143,8 @@ function hostProblems(dir) {
     if (!redirects.some(({ source, destination }) => source === '/' && destination === HOME)) out.push(`vercel.json has no redirect from / to ${HOME}`);
     if (redirects.length > 1) out.push('vercel.json redirects another address than /');
     for (const { source, destination } of rewrites) {
-      if (!source.startsWith(PATH) || !existsSync(join(dir, destination))) out.push(`vercel.json rewrites ${source} to ${destination}, which is no built file below ${PATH}`);
+      const isDocs = docsRewrites().some((one) => one.source === source && one.destination === destination);
+      if (!isDocs && (!source.startsWith(PATH) || !existsSync(join(dir, destination)))) out.push(`vercel.json rewrites ${source} to ${destination}, which is no built file below ${PATH}`);
     }
     if (trailingSlash !== undefined || cleanUrls !== undefined) out.push('vercel.json sets trailingSlash or cleanUrls, which redirect the page');
     return out;
@@ -207,16 +209,15 @@ export function pathProblems(dir) {
   });
 }
 
-// The documentation is built on its own. Until it lies beside the page, the page may link to its front page and to each topic of docs/topics.json, and to nothing else that is not there.
-const TOPICS = JSON.parse(readFileSync(join(import.meta.dirname, '../../docs/topics.json'), 'utf8')).map(({ id }) => id);
-const AWAITED = [DOCS, ...TOPICS.filter((id) => id !== 'index').map((id) => `${DOCS}/${id}`)];
+// VitePress builds the documentation after the page, and .vitepress/check.mjs looks whether each of its pages is there.
+const DOCUMENTED = TOPICS.map(({ path }) => path);
 
 export function linkProblems(dir) {
   const isBuilt = (path) => [path, `${path}/index.html`].some((file) => /\.\w+$/.test(file) && existsSync(join(dir, file)));
   return [PAGE, '404.html'].flatMap((name) => {
     const html = readIn(dir, name) ?? '';
     const links = [...new Set([...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) => match[1]))];
-    const lost = links.filter((link) => link.startsWith('/') && !AWAITED.includes(link) && !isBuilt(link));
+    const lost = links.filter((link) => link.startsWith('/') && !DOCUMENTED.includes(link) && !isBuilt(link));
     const loose = links.filter((link) => link.startsWith('#') && !html.includes(` id="${link.slice(1)}"`));
     return [...lost, ...loose].map((link) => `${name} links to ${link}, which is not there`);
   });
@@ -229,7 +230,7 @@ export function siteProblems(dir, facts) {
   const icons = [...iconLinkProblems(index, PAGE, PATH), ...iconLinkProblems(lost, '404.html', PATH), ...iconFileProblems(join(dir, UNDER))];
   const page = [...twitterProblems(index, PAGE), ...authorProblems(index, PAGE), ...graphProblems(index)];
   const visits = [...visitProblems(index, PAGE), ...visitProblems(lost, '404.html')];
-  return [...icons, ...pathProblems(dir), ...linkProblems(dir), ...page, ...visits, ...dayProblems(index), ...llmsProblems(readIn(dir, `${UNDER}/llms.txt`), facts), ...sitemapProblems(readIn(dir, `${UNDER}/sitemap.xml`), { address: HOME, date: dated().date })];
+  return [...icons, ...pathProblems(dir), ...linkProblems(dir), ...page, ...visits, ...dayProblems(index), ...llmsProblems(readIn(dir, `${UNDER}/llms.txt`), facts), ...sitemapProblems(readIn(dir, `${UNDER}/sitemap.xml`), [{ address: HOME, date: dated().date }, ...docsPages()])];
 }
 
 export const PHONE_WIDTHS = [320, 360, 390];
@@ -321,11 +322,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     `JSON-LD for ${version} with the ids of the site, the page, the tool and ${AUTHOR.name}, and the questions of the page`,
     'the day its words last changed',
     "the icons drawn from site/theme/icon.svg and the author's link in the footer",
-    'llms.txt, sitemap.xml with the day of the page and a 404 page',
+    'llms.txt, a 404 page, and sitemap.xml with the page and each page of docs/topics.json, each with the day it last changed',
     'vercel.json, which redirects / alone and keeps only files with a hash for good',
     'every file it loads on its own host',
     `no grid of more than one column at ${PHONE_WIDTHS.join(', ')} px`,
   ];
-  if (!existsSync(join(dir, DOCS))) passed.push(`${DOCS}, which the page links to, is known and not built yet`);
   console.log(`landing: PASS  ${dir} has\n${passed.map((one) => `  ${one}`).join('\n')}`);
 }
