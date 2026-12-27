@@ -6,8 +6,12 @@
 - What the agent does: The plugin has the agent hold each message about the product against what was decided. When somebody asks for the opposite, the agent says who agreed the present rule and asks before it changes anything.
 - When it checks: {{said:when}} A commit that does not pass is refused, once `whycheck hook` has put the check there.
 - Whose yes counts: Whycheck does not decide who may say yes. It writes down who said it and when.
-- AI model: Whycheck itself needs no language model and no key. Subagents of your own agent answer its questions, and the talk needs a model at least as strong as Claude Sonnet.
+- AI model: Whycheck itself calls no language model and needs no key. Subagents of your own agent answer its questions, and the talk needs a model at least as strong as Claude Sonnet.
 - Cost: The tool is free and open source under the {{license}}. {{cost:check}} {{cost:review}}
+- Languages: It runs exported functions of JavaScript and TypeScript by itself, where a contract names them and Node can load the file as it is. For another language you name a small program of your own that runs the calls.
+- Your code: Whycheck sends it nowhere. Your agent and its subagents read it.
+- Beside `CLAUDE.md`: {{said:claude-md}}
+- Beside a list of decisions: {{said:refusal}}
 - Systems: {{said:needs}}
 
 ## Install the tool

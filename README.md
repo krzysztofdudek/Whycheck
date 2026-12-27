@@ -4,7 +4,7 @@
 
 <picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/krzysztofdudek/Whycheck/main/design/pictures/story-tall.png"><img src="https://raw.githubusercontent.com/krzysztofdudek/Whycheck/main/design/pictures/story.png" alt="A picture of three fields. You decide, 26 December: A lost parking ticket costs 50 dollars now, not 80. Your agent undoes it, src/parking.mjs, line 2: LOST_TICKET = 80, “Done! I fixed the bug.” Whycheck stops it, git commit: Commit refused. 50 was decided on 26 December. 80 needs a new yes."></picture>
 
-Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds every request and every commit against it.
+Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds requests and commits against it.
 
 ```sh
 npm install --global whycheck
@@ -87,22 +87,22 @@ Whycheck needs Node 24 or later, git 2.31 or later and tar. It runs on Linux, ma
 3. In your repository run `whycheck init`, and then `whycheck hook`. The first writes the settings into `.whycheck/`, the second puts the check before every commit.
 4. Tell your agent what you want, in your own words. It writes your decision down, asks about what you left open, and changes the code after your yes.
 
-You do not have to describe the code you have. What was there before you began is counted as debt and does not block. I tried that on [ms](https://github.com/vercel/ms), a small library I did not write: the setup took the agent 2 minutes, and a new unit of time went in 3 minutes later.
+You do not have to describe the code you have. What was there before you began is counted as debt, and it does not block until a decision about it is written down. I tried that on [ms](https://github.com/vercel/ms), a small library I did not write: the setup took the agent 2 minutes, and a new unit of time went in 3 minutes later.
 
 ## What it checks
 
 - **What people said.** Does the sentence say what the person said? Was their yes an answer to this, or to something else?
 - **What does not fit together.** Two decisions that cannot both hold. Where Whycheck can run your functions, also the cases nobody decided.
-- **What the code does.** A contract, a short text that your agent writes beside the sentences, says how your functions are called with plain values. Where there is one, every known call is run. A result that changed without a decision is a finding.
+- **What the code does.** Where a contract says how your functions are called, every known call is run. A result that changed without a decision is a finding.
 - **What nobody asked for.** A changed line that no sentence asks for, such as a silent retry or a hidden default.
 
 `whycheck check` does this for a change, before every commit. `whycheck review` reads whole files for hard bugs and hidden behavior, before a release.
 
-A program runs the calls and compares the results. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that are given nothing but that question. Whycheck itself needs no key, and you pay only for your agent. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
+A program runs the calls and compares the results. The contract it needs is a short text that your agent writes: how your functions are called, with plain values. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that are given nothing but that question. Whycheck itself needs no key, and you pay only for your agent. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
 
 ## When you commit by hand, and in CI
 
-What the helpers passed is saved in `.whycheck/verdicts` and committed with the code. CI and a commit by hand read it there and start no model. A change that touches no sentence, no source and no covered code passes at once. A change that nobody has judged yet is refused, and the message lists the questions that wait: ask your agent to run `whycheck check`.
+What the helpers passed is saved in `.whycheck/verdicts` and committed with the code. CI and a commit by hand read it there and start no model. A change outside `.whycheck/` and your covered code starts no helper, unless a known result changes. New lines that nobody has judged yet stop the commit, and the message lists the questions that wait: ask your agent to run `whycheck check`.
 
 ## Why not `CLAUDE.md`?
 
@@ -123,17 +123,17 @@ It is a good start, and on a strong model it may be enough. I gave seven request
 | List of decisions with tests, Claude Haiku, 3 runs | 6, 28 and 6 | 10 to 11 minutes |
 | Whycheck, Claude Haiku, 2 runs | 0 and 3 | 29 and 32 minutes |
 
-The 3 came from the talk and not from the code: Haiku did not tell the person what their wish would cost others. So Whycheck asks for at least Sonnet to lead the talk. What it adds to a list is the refusal: where Whycheck can run your functions, a commit that changes a result against a decision does not pass.
+The 3 came from the talk and not from the code: Haiku did not tell the person what their wish would cost others. So Whycheck asks for at least Sonnet to lead the talk. What it adds to a list is the refusal: where Whycheck can run your functions, a commit that changes a known result against a decision does not pass.
 
 ## What it does not do
 
-- It is sure to see a broken decision only where it can run your functions and knows a call that shows it. For the rest a model reads the changed lines, and something can slip through.
+- It is sure to see a broken decision only where it can run your functions and knows a call that shows it. For the rest a model reads the added lines, and something can slip through.
 - It costs time and tokens. In my trials a check of one small change took from half a minute to three minutes and up to 2 dollars at list prices. A whole review of 211 files took ten minutes and 19 dollars.
 - I have not measured how often it stops a change that was fine.
 - It was tried on small products and in trials where a model played the person. No team has worked with it yet.
 - It is no cure for code where many events cross, such as a sync between devices. In my trials precise sentences led to one in three of the real bugs there, and the rest needed tests of their own.
 - Speed under load, networks and a real database are not tried.
-- It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. The plugin for Antigravity installs, and its hooks answer as its documentation asks. Copilot CLI and Antigravity have had no live session yet.
+- It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. Copilot CLI and Antigravity have had no live session yet.
 - It does not look at screens. How a page looks is for you to see.
 - A hook can be skipped with `git commit --no-verify`. Run the check in CI too: [ci.yml](design/ci.yml) is a workflow to copy.
 

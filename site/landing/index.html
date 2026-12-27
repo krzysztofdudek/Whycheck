@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whycheck: your AI agent remembers what you decided</title>
-<meta name="description" content="An open-source tool and plugin for Claude Code and other coding agents. It keeps what people decided beside the code, and holds every commit against it.">
+<meta name="description" content="An open-source tool and plugin for Claude Code and other coding agents. It keeps what people decided beside the code, and holds commits against it.">
 {{early}}
 {{head}}
 </head>
@@ -37,7 +37,7 @@
   </div>
   </div>
   <div class="what" id="what">
-    <p class="is">Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds every request and every commit against it.</p>
+    <p class="is">Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds requests and commits against it.</p>
   </div>
 </div>
 
@@ -62,16 +62,15 @@
       <h3>Then Mark writes to the agent</h3>
       <blockquote class="note">{{asked}}</blockquote>
     </div>
-    <div class="halves duel">
-      <div class="field code">
-        <h3>Without Whycheck</h3>
-        <p class="big">{{said:without}}</p>
-        <figure class="paper"><figcaption>{{example:file}}</figcaption>{{example:broken}}</figure>
-      </div>
-      <div class="field model">
-        <h3>With Whycheck</h3>
-        <figure class="paper reply"><figcaption>Claude Code answers Mark</figcaption><blockquote><p class="big">{{answered:first}}</p>{{answered}}</blockquote></figure>
-      </div>
+    <div class="field code printed undone">
+      <div><h3>Without Whycheck</h3>
+      <p>{{said:without}}</p></div>
+      <figure class="paper wrong"><figcaption>{{example:file}}</figcaption>{{example:broken}}</figure>
+    </div>
+    <div class="field model printed">
+      <div><h3>With Whycheck</h3>
+      <p>It told Mark who had decided and why, asked one question, and changed nothing.</p></div>
+      <figure class="paper reply"><figcaption>Claude Code answers Mark</figcaption><blockquote><p class="big">{{answered:first}}</p>{{answered}}</blockquote></figure>
     </div>
     <div class="field stop printed">
       <div><h3>The commit</h3>
@@ -86,6 +85,7 @@
     <p class="lead">{{said:needs}}</p>
     <ol class="steps">
       <li><h3>Install the tool</h3>
+        <p class="aside">The documentation has <a href="{{docs}}/quick-start">a quick start by hand</a>, which needs no agent.</p>
         <div>{{install}}</div></li>
       <li><h3>Add the plugin to your agent</h3>
         <p class="aside">The plugin has the agent look up what was decided before it answers you. Start a new agent session after you add it.</p>
@@ -105,13 +105,10 @@
   </section>
 
   <section id="checks" aria-labelledby="checks-title">
-    <div class="open"><h2 id="checks-title">What it checks.</h2><p>{{said:when}}</p></div>
+    <div class="open"><h2 id="checks-title">What it checks.</h2><p>{{said:when}}</p>
+      <div class="two key"><p class="more told">{{said:runs}}</p><p class="more told judged">{{said:helpers}}</p></div></div>
     <div class="fourths">
 {{checks}}
-    </div>
-    <div class="field plain two judges">
-      <p class="more told">{{said:runs}}</p>
-      <p class="more told judged">{{said:helpers}}</p>
     </div>
   </section>
 
@@ -155,7 +152,7 @@
     <dl class="facts way">
       <div><dt>In your agent</dt><dd>Claude Code, Codex, Copilot CLI and Antigravity have a plugin. It has the agent compare your message with what was decided.</dd></div>
       <div><dt>Before a commit</dt><dd>{{said:waits}}</dd></div>
-      <div><dt>In CI</dt><dd>{{said:verdicts}} <a class="keep" href="{{ci}}">The workflow to copy</a></dd></div>
+      <div><dt>In CI</dt><dd>{{said:verdicts}} <a class="keep" href="{{docs}}/ci">The check in CI</a></dd></div>
     </dl>
     <dl class="facts">
       <div><dt>The tool is free</dt><dd>It is open source under the {{license}}. {{said:pay}}</dd></div>
@@ -175,17 +172,17 @@
   <section class="field plain" id="questions" aria-labelledby="questions-title">
     <h2 id="questions-title">Questions.</h2>
     <div class="asked">
-      <details><summary><h3>How do I make Claude Code remember decisions?</h3></summary><p>Keep each decision in the repository, and check every commit against it. With Whycheck you tell Claude Code what you want, and it writes down your words, who said them and when. Later sessions read that. Where Whycheck can run your functions, a commit that changes a result against it does not pass.</p></details>
+      <details><summary><h3>How do I make Claude Code remember decisions?</h3></summary><p>Keep each decision in the repository, and check every commit against it. With Whycheck you tell Claude Code what you want, and it writes down your words, who said them and when. Later sessions read that. Where Whycheck can run your functions, a commit that changes a known result against it does not pass.</p></details>
       <details><summary><h3>Does Claude Code remember decisions between sessions?</h3></summary><p>It remembers only what stands in files that a new session reads: your code, <code>CLAUDE.md</code>, and notes that Claude Code may keep for itself on your computer. The rest of an earlier talk is there only if you resume that session. With Whycheck the decision itself is a file in your repository, so the next session and the next person have it too.</p></details>
       <details><summary><h3>Why does my AI agent undo what we decided?</h3></summary><p>It sees the code and your message, and often neither says who decided what, and why. A price that somebody chose looks like a price that somebody got wrong. Whycheck keeps the decision beside the code, and its plugin has the agent read it before it answers.</p></details>
-      <details><summary><h3>Is <code>CLAUDE.md</code> enough to keep decisions?</h3></summary><p>For a few decisions and a strong model it may be. Claude Code reads the file, but nobody checks the code against it. It also does not say who decided a line, when, and what it replaced.</p></details>
+      <details><summary><h3>How is it different from the memory of an AI agent?</h3></summary><p>The memory of an agent is notes that it keeps for itself. Whycheck keeps decisions about your product as files in your repository, each with the words of the person, their name and the date. The whole team has them, any agent can read them, and the code is checked against them.</p></details>
       <details><summary><h3>How do I use architecture decision records (ADR) with Claude Code?</h3></summary><p>Put the records in your repository and name their folder in <code>CLAUDE.md</code>, so that Claude Code reads them. A record is a document, and nothing refuses a commit that goes against it. Whycheck keeps each decision about the product as one sentence, with the words it came from and the place in the code, and checks the code against it.</p></details>
-      <details><summary><h3>How do I see who decided a line of code?</h3></summary><p>Run <code>whycheck explain</code> with the place, such as <code>whycheck explain src/parking.mjs#fee</code>. It prints the decisions behind that function, who said each one, when, and in what words. <code>git blame</code> says who changed the line, and not who wanted it so.</p></details>
-      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself needs no model and no key. It writes its questions into files, and your agent starts one subagent for each. One extra for Claude Code and Codex is off until you set it up with a key: a small model outside notices when the agent ends its turn with only the promise of an answer.</p></details>
+      <details><summary><h3>How do I see who decided a line of code?</h3></summary><p>Run <code>whycheck explain</code> with the place, such as <code>whycheck explain src/parking.mjs#fee</code>. It prints the decisions behind that function, who said each one, when, and in what words. For what your agent chose, it names who said yes, and when. <code>git blame</code> says who changed the line, and not who wanted it so.</p></details>
+      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself calls no model and needs no key. It writes its questions into files, and your agent starts one subagent for each. One extra for Claude Code and Codex is off until you set a key or an address for it: a small model outside notices when the agent ends its turn with only the promise of an answer.</p></details>
       <details><summary><h3>Does my code leave my computer?</h3></summary><p>Whycheck sends your code nowhere. Your agent and its subagents read it, so it goes to the model provider you already use. If you set up the small model outside, the last message of each turn goes to it, and <code>private: true</code> in the settings stops that.</p></details>
       <details><summary><h3>What does Whycheck cost?</h3></summary><p>The tool costs nothing. It is free and open source under the {{license}}. You pay for the tokens of your agent. {{cost:check}}</p></details>
       <details><summary><h3>Which coding agents does it work with?</h3></summary><p>Claude Code, Codex, GitHub Copilot CLI and Google Antigravity have a plugin. It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. The documentation says <a href="{{docs}}/other-agents">what differs in each agent</a>.</p></details>
-      <details><summary><h3>Which programming languages does it work with?</h3></summary><p>It runs exported functions of JavaScript and TypeScript by itself, though not those in .jsx and .tsx files. For another language you name <a href="{{docs}}/contracts">a small program of your own</a> that runs the calls. It finds new names without a decision in Python, Go, Rust, Java, Kotlin, C#, PHP, Ruby and Swift too.</p></details>
+      <details><summary><h3>Which programming languages does it work with?</h3></summary><p>It runs exported functions of JavaScript and TypeScript by itself, where a contract names them and Node can load the file as it is. For another language you name <a href="{{docs}}/contracts">a small program of your own</a> that runs the calls. It finds new top-level names without a decision in Python, Go, Rust, Java, Kotlin, C#, PHP, Ruby and Swift too.</p></details>
       <details><summary><h3>Can I use it on an old code base?</h3></summary><p>Yes. {{said:debt}} <a href="{{docs}}/begin-in-an-existing-product">Begin with the decisions</a> behind the next change.</p></details>
       <details><summary><h3>What do I do when a decision changes?</h3></summary><p>Tell your agent what you want now. It shows you what would change and who agreed the present rule, and asks. After your yes it changes the sentence first and then the code. The older words stay in the repository.</p></details>
       <details><summary><h3>Can my agent get around it?</h3></summary><p>Yes. An agent can commit with <code>git commit --no-verify</code>, so run the check in CI too. It could also write down a yes that nobody gave. <code>whycheck explain</code> names the person, so you can ask them.</p></details>

@@ -25,11 +25,11 @@ I gave seven requests in a row to an agent that works on one small program. At t
 | List of decisions with tests, Claude Haiku, 3 runs | 6, 28 and 6 | 10 to 11 minutes |
 | Whycheck, Claude Haiku, 2 runs | 0 and 3 | 29 and 32 minutes |
 
-On a strong model and a small program the list did as well, in half the time. What Whycheck adds to a list is the refusal: where it can run your functions, a commit that changes a result against a decision does not pass. The 3 wrong results came from the talk, where Haiku did not tell the person what their wish would cost others.
+On a strong model and a small program the list did as well, in half the time. What Whycheck adds to a list is the refusal: where it can run your functions, a commit that changes a known result against a decision does not pass. The 3 wrong results came from the talk, where Haiku did not tell the person what their wish would cost others.
 
 ## What it does not do
 
-- It is sure to see a broken decision only where it can run your functions ([Have your functions run](contracts.md)) and knows a call that shows it. For the rest a model reads the changed lines, and something can slip through.
+- It is sure to see a broken decision only where it can run your functions ([Have your functions run](contracts.md)) and knows a call that shows it. For the rest a model reads the added lines, and something can slip through.
 - I have not measured how often it stops a change that was fine.
 - It was tried on small products, and in trials where a model played the person. No team has worked with it yet.
 - It is no cure for code where many events cross, such as a sync between devices. In my trials precise sentences led to one in three of the real bugs there. The rest needed tests of their own.

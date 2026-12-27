@@ -137,7 +137,10 @@
   .file .line { padding-block: .3em; }
   .story .field { padding-block: 4svh 5svh; }
   .sub { padding-bottom: 3svh; }
-  .sub p { font-size: max(14px, 1.72vw); }
+  .sub { gap: 3vw; }
+  .sub p { font-size: max(14px, 1.64vw); }
+  .sub .copy { letter-spacing: -.035em; }
+  .sub .copy pre { padding-inline: 1.4vw .9em; }
 }
 @media (min-width: 560px) and (max-width: 799px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
   .sub { grid-template-columns: minmax(0, 1fr); }
@@ -149,7 +152,6 @@
 
 @media (min-width: 900px) {
   .halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .halves .plain h2 { max-width: 9em; }
   .halves .plain + .plain::before { inset: 0 auto 0 -2px; }
   .steps > li { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; gap: 0 var(--split); }
   .steps > li > div { grid-area: 1 / 2 / span 4; }
@@ -165,17 +167,17 @@
   .way > div:not(:last-child)::after { left: 0; right: -4vw; top: calc(var(--dot) / 2 - .1rem - 2px); bottom: auto; border: 0; border-top: 4px solid var(--ink); }
   .made { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ask { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .duel { grid-template-columns: calc(var(--side) + 2vw + (100% - 2 * var(--side) - 8vw) / 3) minmax(0, 1fr); }
-  .duel .code .text { font-size: 1.15em; padding-block: 1.4em; }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--split); }
 }
 
 @media (min-width: 1100px) {
   #example .printed { display: grid; grid-template-columns: calc((100% - 8vw) / 3) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.6rem 4vw; }
   #example .printed > .paper { margin-top: 0; align-self: start; grid-row: 1 / span 2; grid-column: 2; }
+  #example .stop .text { font-size: clamp(.875rem, 1.26vw, 1.5rem); }
   #example .printed > details { align-self: start; margin-top: 0; }
-  .limits { grid-template-columns: repeat(auto-fit, minmax(max(17rem, 28%), 1fr)); column-gap: 4vw; }
-  .limits > :nth-last-child(3) { padding-bottom: 0; }
+  .limits { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3vw; }
+  .limits > :nth-last-child(-n + 4) { padding-bottom: 0; }
+  .limits h3 { font-size: clamp(1.3rem, 1.75vw, 2.1rem); }
   #example .printed > [open] { grid-area: 3 / 1 / auto / -1; }
   .asked { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--split); }
   .asked > :nth-last-child(2) { border-bottom: 2px solid var(--ink); }

@@ -90,7 +90,7 @@ test('llms.txt says what Whycheck is, how to install it and which agents it work
   const text = site().texts['toolbox/whycheck/llms.txt'];
   assert.deepEqual(llmsProblems(text, shown), []);
   assert.ok(text.startsWith(`# Whycheck\n\n> ${shown.head.definition}\n`));
-  assert.equal(shown.head.definition, 'Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds every request and every commit against it.');
+  assert.equal(shown.head.definition, 'Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds requests and commits against it.');
   assert.equal(plain(/<p class="is">([\s\S]*?)<\/p>/.exec(INDEX)[1]), shown.head.definition);
   assert.deepEqual(Object.keys(shown.agents), ['Claude Code', 'Codex', 'Copilot CLI', 'Antigravity']);
   const faults = [

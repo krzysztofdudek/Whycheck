@@ -60,7 +60,7 @@ export function agentTabs(agents, notes) {
   return `${heads.join('')}${all.map(panel).join('')}`;
 }
 
-const CHECK_LOOKS = ['rule', 'script', 'model', 'code'];
+const CHECK_LOOKS = ['rule', 'script', 'model', 'stop'];
 
 // Who answers each check: a program compares results, and a helper judges words.
 const JUDGES = ['A helper of your agent reads it', 'A helper of your agent reads it', 'A program runs it', 'A helper of your agent reads it'];

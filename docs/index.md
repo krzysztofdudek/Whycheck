@@ -2,7 +2,7 @@
 
 Your AI agent remembers what you decided.
 
-Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds every request and every commit against it. Your agent looks at the requests, and a git hook at the commits. Whycheck is free, under the MIT license.
+Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds requests and commits against it. Your agent looks at the requests, and a git hook at the commits. Whycheck is free, under the MIT license.
 
 ## A decision and a refused commit
 
