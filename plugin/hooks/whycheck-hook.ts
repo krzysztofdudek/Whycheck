@@ -42,7 +42,8 @@ function whycheck(args: string[], given: Given, input = ''): { said: string; exi
   const path = program();
   if (path === undefined) return { said: '', exit: null };
   // Windows starts a .cmd only through its shell. The arguments are words of this file and need no quoting.
-  const { stdout, stderr, status } = spawnSync(WINDOWS ? `"${path}"` : path, args, { cwd: folderOf(given), input, encoding: 'utf8', shell: WINDOWS });
+  const [command, rest] = WINDOWS ? [[`"${path}"`, ...args].join(' '), []] : [path, args];
+  const { stdout, stderr, status } = spawnSync(command, rest, { cwd: folderOf(given), input, encoding: 'utf8', shell: WINDOWS });
   return { said: `${stdout ?? ''}${stderr ?? ''}`, exit: status };
 }
 
