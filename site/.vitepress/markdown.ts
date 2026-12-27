@@ -95,8 +95,23 @@ const LONGEST_NAME = 14;
 
 const longestWord = (text: string): number => Math.max(0, ...text.split(/[\s-]/).map((word) => word.length));
 
+// A name with a slash in the text of a cell may go on in the next line after it, as the code in a cell does.
+function breakNames({ Token }: State, cell: Token | undefined): void {
+  if (!cell?.children) return;
+  cell.children = cell.children.flatMap((token) => {
+    if (token.type !== 'text' || longestWord(token.content) <= LONGEST_NAME) return [token];
+    return token.content.split(/(?<=\w\/)(?=\w)/).flatMap((content, at) => {
+      const [gap, part] = [new Token('html_inline', '', 0), new Token('text', '', 0)];
+      gap.content = '<wbr>';
+      part.content = content;
+      return at === 0 ? [part] : [gap, part];
+    });
+  });
+}
+
 // Beside three columns, or beside a long name, a phone has no room for a sentence. Such a row is a list there, and each cell says its column.
-function nameCells(tokens: Token[]): void {
+function nameCells(state: State): void {
+  const { tokens } = state;
   let columns: string[] = [];
   let table: Token | undefined;
   let column = 0;
@@ -108,6 +123,7 @@ function nameCells(tokens: Token[]): void {
     if (token.type !== 'td_open') return;
     for (const child of tokens[index + 1]?.children ?? []) if (child.type === 'code_inline') child.meta = { cell: true };
     if (column === 0 && longestWord(wordsOf(tokens[index + 1])) > LONGEST_NAME) table!.attrSet('class', 'wide');
+    breakNames(state, tokens[index + 1]);
     token.attrSet('data-column', columns[column++] ?? '');
   });
 }
@@ -116,8 +132,8 @@ function nameCells(tokens: Token[]): void {
 const nameWord = (word: string): string =>
   /^\[?-/.test(word) ? `<span class="flag">${word}</span>` : /-/.test(word) && word.length < 25 ? `<span class="short">${word}</span>` : word;
 
-// In a table a path or a name with dots goes on in the next line after one of its parts, so that a narrow column stays in the page.
-const partWord = (word: string): string => nameWord(word).replace(/(?<=\w[/._])(?=\w)/g, '<wbr>');
+// In a table a path or a name with dots or an @ goes on in the next line after one of its parts, so that a narrow column stays in the page.
+const partWord = (word: string): string => nameWord(word).replace(/(?<=\w[/._@])(?=\w)/g, '<wbr>');
 
 // The same holds for a day, such as 2026-12-27.
 const keepWhole = (html: string): string => html.replace(/(?<![\w-])(?:\[?--[a-z][\w-]*|\d{4}-\d{2}-\d{2}(?![\w-]))/g, '<span class="flag">$&</span>');
@@ -178,7 +194,7 @@ export function dressMarkdown(md: Md): void {
     rootLinks(state.tokens);
     nameBlocks(state.tokens);
     plainOutput();
-    nameCells(state.tokens);
+    nameCells(state);
     return true;
   });
   redraw(md, 'code_inline', (html, token) => {

@@ -15,7 +15,7 @@ const place = computed<Place | undefined>(() => frontmatter.value.place);
         <li><span aria-current="page">{{ place.heading }}</span></li>
       </ol>
     </nav>
-    <h1 :id="place.slug" tabindex="-1">{{ place.heading }}</h1>
+    <h1 :id="place.slug" tabindex="-1">{{ place.title }}</h1>
     <template v-if="place.groups">
       <h2>What do you want to do?</h2>
       <div class="groups">

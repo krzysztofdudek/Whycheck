@@ -14,6 +14,7 @@ interface Link {
 // What the theme draws around the text of a page. It travels in the front matter, the one part of a page's data that VitePress leaves alone.
 export interface Place {
   heading: string;
+  title: string;
   slug: string;
   trail: Link[];
   groups?: Array<{ name: string; tasks: Array<Link & { kind?: string }> }>;
@@ -40,12 +41,15 @@ const inWords = (date: string) => ({
   text: new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
 });
 
+// One short word alone in the last line of a title looks like a mistake, so the last two words stay together.
+const tied = (text: string): string => text.replace(/ (\S+) (\S+)$/, (whole, one: string, two: string) => (one.length + two.length > 18 ? whole : ` ${one}\u00a0${two}`));
+
 const tile = ({ page, text, kind }: { page: string; text: string; kind?: string }) => ({ ...linkTo(page, text), kind });
 
 export function placeOf(id: string, changed?: string): Place {
   const at = TOPICS.findIndex((topic: Topic) => topic.id === id);
   const { slug, next } = read.get(id)!;
-  const place: Place = { heading: titleOf(id), slug, trail: trailOf(id), related: [] };
+  const place: Place = { heading: titleOf(id), title: tied(titleOf(id)), slug, trail: trailOf(id), related: [] };
   if (changed !== undefined) place.changed = inWords(changed);
   if (id === 'index') place.groups = groups.map(({ name, tasks }) => ({ name, tasks: tasks.map(tile) }));
   if (at > 0) place.previous = linkTo(TOPICS[at - 1]!.id);
