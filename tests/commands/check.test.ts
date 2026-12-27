@@ -44,6 +44,15 @@ test('questions that wait are no pass', async () => {
 
 test('another result without a changed sentence is a fault, asks nobody, and is found next to the examples', async () => {
   const world = outside({ now: { ...old, 'src/fee.js': code(7) }, before: old, functions: rate(700), answer: answers() });
+test('while the question that brings the calls waits, a new area has no finding about them', async () => {
+  const now = carPark({ '.whycheck/contracts/parking.md': CONTRACT });
+  const functions = rate(600);
+  const waits = await look({ now, before: carPark(), functions, answer: (question) => (kindOf(question) === 'together' ? null : answers()(question)) });
+  assert.equal(waits.exit, 2, waits.text);
+  assert.match(waits.text, /^whycheck: NOT YET, questions wait/);
+  assert.match((await look({ now, before: carPark(), functions })).text, /no example +parking/);
+});
+
   const { text, exit } = await check(world, plain);
   assert.equal(exit, 1);
   assert.match(text, /broken +price\n +why: +fee\(1\) gives 700, and the graph says 600/);

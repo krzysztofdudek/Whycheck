@@ -16,6 +16,7 @@ import { isJudged, verdictLine } from '../core/verdicts/verdicts.ts';
 import type { Outside } from '../ports/outside.ts';
 import { buildResults } from './builds.ts';
 import type { Change } from './find-change.ts';
+import type { Limits } from './read-together.ts';
 import { callsAtLimits } from './read-together.ts';
 
 export interface Compared {
@@ -97,10 +98,11 @@ async function unchanged(outside: Outside, { copy, before, now, codeBefore }: Ch
 }
 
 // The sentences of the area changed: the code has to give what an independent version gives, and that becomes the examples.
-async function changed(outside: Outside, change: Change, verdicts: Verdicts, { area, own, limits }: { area: Area; own: readonly Known[]; limits: readonly Known[] }): Promise<Compared> {
+async function changed(outside: Outside, change: Change, verdicts: Verdicts, { area, own, limits }: { area: Area; own: readonly Known[]; limits: Limits }): Promise<Compared> {
   const { now } = change;
   // A call that does not run at all is no call of the product.
-  const wanted = placed(area, [...limits, ...own]);
+  const wanted = placed(area, [...limits.calls.filter((one) => one.area === area.name), ...own]);
+  if (wanted.length === 0 && limits.silent.includes(area.name)) return { ...NONE, silent: [area.name] };
   const tried = await outside.product.run('', wanted, now.settings);
   const known = wanted.filter((_, index) => tried[index] !== null);
   const calls = [...known, ...variations(known)];
@@ -151,10 +153,10 @@ export async function compareAreas(outside: Outside, change: Change, verdicts: V
   const isNew = (area: Area): boolean => changedArea(area, before.areas) || (full && !now.examples.some((one) => one.area === area.name));
   // Examples that were made for these sentences hold the calls already.
   const made = (area: Area): boolean => now.examples.some((one) => one.area === area.name && one.graph === area.hash);
-  const limits = ready.some((area) => isNew(area) && !made(area)) ? await callsAtLimits(outside, change) : [];
+  const limits = ready.some((area) => isNew(area) && !made(area)) ? await callsAtLimits(outside, change) : { calls: [], silent: [] };
   const all = await Promise.all(ready.map((area) => {
     const own = now.examples.filter((one) => one.area === area.name);
-    return isNew(area) ? changed(outside, change, verdicts, { area, own, limits: limits.filter((one) => one.area === area.name) }) : unchanged(outside, change, area, own);
+    return isNew(area) ? changed(outside, change, verdicts, { area, own, limits }) : unchanged(outside, change, area, own);
   }));
   const early = await Promise.all(rest.map((area) => unbuilt(outside, change, area)));
   return {

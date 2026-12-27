@@ -71,14 +71,21 @@ export async function readTogether(outside: Outside, change: Change, verdicts: V
   return together([judged({ faults: known.faults.filter(({ where }) => changed.has(where)) }), ...read]);
 }
 
+export interface Limits {
+  calls: (Call & { area: string; of: string })[];
+  // The areas whose question has no answer yet.
+  silent: string[];
+}
+
 // The calls at the limits of the changed sentences, from the same answers.
-export async function callsAtLimits(outside: Outside, change: Change): Promise<(Call & { area: string; of: string })[]> {
+export async function callsAtLimits(outside: Outside, change: Change): Promise<Limits> {
   const groups = groupsIn(change, new Set(change.now.graph.keys()));
   const answers = await Promise.all(groups.filter(({ areas }) => areas.length > 0).map(async (group) => ({ group, answer: await answerTo(outside, group) })));
-  return answers.flatMap(({ group, answer }) => listIn(answer, 'calls').flatMap((one) => {
+  const calls = answers.flatMap(({ group, answer }) => listIn(answer, 'calls').flatMap((one) => {
     const sentence = group.sentences[one.n as number];
     const area = group.areas.find(({ name }) => name === sentence?.area);
     const at = area === undefined ? null : placeIn(area, word(one.name));
     return sentence === undefined || area === undefined || at === null || !Array.isArray(one.args) ? [] : [{ area: area.name, of: sentence.name, at, args: one.args as unknown[] }];
   }));
+  return { calls, silent: answers.flatMap(({ group, answer }) => (answer === null ? group.areas.map(({ name }) => name) : [])) };
 }

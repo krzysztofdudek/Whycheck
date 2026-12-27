@@ -52,11 +52,9 @@ When a program finds something wrong with the words or the sentences, Whycheck r
 | `story` | a story that somebody accepted ends otherwise now | mend the code. If the person wants it so, show them new stories |
 | `unasked` | a name or a line does something that no sentence asks for | write the sentence with its source, or take the code out |
 | `gone` | a place, a contract, an example or an accepted story was there and is gone | bring it back. If code moved, write its new place under `at` |
-| `no example` | no call of an area with a contract is known | have the waiting questions answered first, because the calls come from there. If it stays, name the functions in the contract as the code names them |
-| `answer` | in a review: a helper read that an answer of your product's assistant breaks a sentence | mend the assistant |
+| `no example` | no call of an area with a contract is known | name the functions in the contract as the code names them |
+| `answer` | in a review: a helper read that an answer of your product's assistant breaks a sentence. The place is the area and the question | mend the assistant |
 | `not read` | something could not be looked at | run `whycheck doctor`, then the check again |
-
-`no example` can stand beside `questions wait` at the first check of a new area. It goes away with the answers.
 
 Lines that begin with `think over` are no findings. They name a word that no sentence uses, or an area with a function that is not built yet.
 

@@ -317,7 +317,7 @@ What it looks at:
 | `broken` | an example gives another result, or a reading shows a situation in which the code does not keep a sentence |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
 | `apart` | the code gives something else than a version written from the sentences alone |
-| `no example` | no call of an area with a contract is known |
+| `no example` | no call of an area with a contract is known, and no question about them waits |
 | `story` | an accepted story ends otherwise |
 | `unasked` | a name or a line that no sentence asks for |
 | `term` | a meaning in terms.yaml is too long, holds a number, points nowhere or decides something |
