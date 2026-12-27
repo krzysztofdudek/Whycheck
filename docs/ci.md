@@ -19,7 +19,7 @@ The hook runs `whycheck check --commit`. It refuses three things:
 - a change that nobody has judged yet. The output lists the [questions](questions.md) that wait;
 - a commit that leaves out changed files, because the check judged all of them. Run `git add -A`, or stash what does not belong to the commit.
 
-It also refuses when nothing differs from the [base](concepts.md#base), for example with `git commit --allow-empty`, or when you only reword the last commit of `main` in a repository without a remote. Nothing was checked then, and the hook does not call that a pass.
+A commit that changes nothing goes through, for example an empty one, or one in which you only correct the message. The hook then says that there was nothing to check. `whycheck check` by itself stops with exit 2 in that case, because a job in CI that compares a branch with itself must not look like a pass.
 
 Each clone needs its own `whycheck hook`, because git does not commit hooks. On a machine without the program the commit goes through with the line `whycheck is not on PATH, so this commit was not checked here`.
 

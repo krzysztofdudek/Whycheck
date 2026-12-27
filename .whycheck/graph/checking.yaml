@@ -138,6 +138,13 @@ the base:
   at: [src/adapters/git/git.ts#openGit, src/commands/check.ts#check]
   agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: 3372035f}
 
+a commit that changes nothing:
+  text: The gate before a commit lets a commit through that changes nothing, such as an empty one or one in which only the message is corrected. check by itself goes on saying in that case that it checked nothing.
+  from: [the gate before a commit, the base]
+  chosen: The whole sentence.
+  at: src/commands/check.ts#check
+  agreed: {source: "2026-12-27 Krzysztof Dudek, docs in the terminal", quote: I approve., of: b129516f}
+
 own files:
   text: The copy of the base, the questions and the versions that helpers wrote lie in .whycheck/.local/, which keeps itself out of git. What lies there is used again and not made twice. A file is replaced whole, so that a command that was stopped leaves no half of one.
   from: [cheap, a trial is no change]

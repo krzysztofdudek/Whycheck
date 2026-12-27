@@ -1,0 +1,6 @@
+Who: Krzysztof Dudek
+When: 2026-12-27
+Where: his page for questions, translated from Polish
+Answers: Question 128 on his page, asked in Polish, "Do you approve these three sentences in the description of Whycheck?", with the text of each: docs in the terminal: The command docs lists the pages of the docs by section, and docs with the name of a page prints that page as its file is. Only a link to another page is written otherwise, as the command that prints that page. The pages travel in the package, so the command needs no network and no graph. A name that is no page gets the nearest one, and the command exits with 2. | docs fit into one reading: No page of the docs is longer than 30,000 characters, because Claude Code hands an agent only the beginning of a longer output. A page that would be longer is divided for everybody. The changelog alone may grow past that, and then the command prints its newest releases and says where the whole of it is. | a commit that changes nothing: The gate before a commit lets a commit through that changes nothing, such as an empty one or one in which only the message is corrected. check by itself goes on saying in that case that it checked nothing.
+
+I approve.

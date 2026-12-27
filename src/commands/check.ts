@@ -26,7 +26,12 @@ async function unsaved({ git }: Outside, commit: boolean): Promise<Answer | null
 export async function check(outside: Outside, { base, full, graph, commit }: CheckOptions): Promise<Answer> {
   const change = await findChange(outside, base, full);
   const { now, touched, own } = change;
-  if (!full && change.base !== null && own.files.size === 0 && own.touched.size === 0) throw new Stopped({ kind: 'check', where: change.base.slice(0, 8), why: 'nothing differs from this commit, so nothing was checked', next: 'name what to compare with, --base <commit>, or look at everything, --full' });
+  if (!full && change.base !== null && own.files.size === 0 && own.touched.size === 0) {
+    const from = change.base.slice(0, 8);
+    // Something may be staged that the files on the disk do not show.
+    if (commit) return (await unsaved(outside, commit)) ?? { text: `whycheck: nothing differs from ${from}, so there is nothing to check in this commit\n`, exit: 0 };
+    throw new Stopped({ kind: 'check', where: from, why: 'nothing differs from this commit, so nothing was checked', next: 'name what to compare with, --base <commit>, or look at everything, --full' });
+  }
   const { written, names, ran, said } = await lookAt(outside, change, graph);
   const { faults, debt } = sorted(change, [...written, ...names.faults, ...said.faults, ...ran.faults], names.debt);
   const waits = outside.models.waits();

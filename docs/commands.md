@@ -45,7 +45,7 @@ whycheck: PASS   2 sentences, 13 calls run
 | `--base <commit or branch>` | measures the change from there |
 | `--graph` | reads the sentences alone, before there is code. It also lists what is `needed later`: the version that your code is compared with |
 | `--full` | looks at the whole graph and all covered code. What your change did not bring stands first, as debt, and stops nothing |
-| `--commit` | what the commit hook uses. It also refuses when changed files would stay out of the commit |
+| `--commit` | what the commit hook uses. It also refuses when changed files would stay out of the commit, and lets a commit through that changes nothing |
 
 Without `--base` the main branch is the first of these that your repository has: `origin/HEAD`, then `main`, `master`, `develop` or `trunk`, each on `origin` or in your clone. If there is none, a repository without a remote is measured from its last commit, and any other stops and asks for `--base`.
 

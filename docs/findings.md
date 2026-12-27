@@ -93,7 +93,7 @@ graph       parking.yaml
 |---|---|
 | `graph`, `source`, `cuts`, `examples`, `stories`, `questions`, `term`, `settings` | a file in `.whycheck/`. [The files in .whycheck](files.md) shows the form of each |
 | `git` | the base. There is no main branch it knows, the clone is shallow, or `--base` names a commit that shares nothing with yours |
-| `check` | nothing differs from the base, so nothing was checked. Name another `--base`, or use `--full` |
+| `check` | nothing differs from the base, so nothing was checked. Name another `--base`, or use `--full`. The commit hook lets such a commit through |
 | `code`, `file` | a file of the product or of the graph |
 | `whycheck` | there is no git repository or no graph here, or the command line has an option it does not know |
 | the name of a command, such as `agree` or `explain` | what you gave to that command |

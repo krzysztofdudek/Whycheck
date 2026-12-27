@@ -34,6 +34,8 @@ test('a product as agreed passes, and nobody is asked twice', async () => {
 
 test('nothing to compare is no pass', async () => {
   await assert.rejects(look({ now: old, before: old }), /nothing differs from this commit, so nothing was checked/);
+  assert.equal((await look({ now: old, before: old }, { commit: true })).exit, 0);
+  assert.match((await look({ now: old, before: old, unstaged: ['src/fee.js'] }, { commit: true })).text, /would leave out 1 changed file, such as src\/fee\.js/);
 });
 
 test('questions that wait are no pass', async () => {
@@ -42,8 +44,6 @@ test('questions that wait are no pass', async () => {
   assert.match(text, /NOT YET, questions wait/);
 });
 
-test('another result without a changed sentence is a fault, asks nobody, and is found next to the examples', async () => {
-  const world = outside({ now: { ...old, 'src/fee.js': code(7) }, before: old, functions: rate(700), answer: answers() });
 test('while the question that brings the calls waits, a new area has no finding about them', async () => {
   const now = carPark({ '.whycheck/contracts/parking.md': CONTRACT });
   const functions = rate(600);
@@ -53,6 +53,8 @@ test('while the question that brings the calls waits, a new area has no finding 
   assert.match((await look({ now, before: carPark(), functions })).text, /no example +parking/);
 });
 
+test('another result without a changed sentence is a fault, asks nobody, and is found next to the examples', async () => {
+  const world = outside({ now: { ...old, 'src/fee.js': code(7) }, before: old, functions: rate(700), answer: answers() });
   const { text, exit } = await check(world, plain);
   assert.equal(exit, 1);
   assert.match(text, /broken +price\n +why: +fee\(1\) gives 700, and the graph says 600/);

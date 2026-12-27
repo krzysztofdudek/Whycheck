@@ -14,6 +14,14 @@
 
 - `whycheck docs` without a topic prints the list of pages in place of one long page.
 - `whycheck init`, and the errors about a missing contract or a wrong setting, name the page that shows the form.
+- `whycheck review` has a second helper confirm what it finds in an answer of your product's assistant, as with every other finding. The finding names the question, and `whycheck overrule` can set it aside.
+- The commit hook lets a commit through that changes nothing, such as an empty one or one in which you only correct the message.
+
+### Fixed
+
+- With `--scope`, the hook that `whycheck hook` wrote refused every commit with "there is no graph here", unless `WHYCHECK_SCOPE` was set too. It now keeps the folder of the graph. Run `whycheck --scope <folder> hook` again in each clone that has the old hook.
+- The first `whycheck check` of a new area printed `no example` while the question that brings the examples was still waiting.
+- Counts of one read "1 faults" or "1 sentences".
 
 ## 0.1.0 (2026-12-27)
 

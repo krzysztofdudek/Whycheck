@@ -48,12 +48,14 @@ docs in the terminal:
     - errors help
   chosen: The list by section, what becomes of a link, and what a wrong name gets. All of it is as in Lawcheck.
   at: [src/commands/docs.ts#docs, src/core/report/pages.ts#forTerminal]
+  agreed: {source: "2026-12-27 Krzysztof Dudek, docs in the terminal", quote: I approve., of: ee15157b}
 
 docs fit into one reading:
   text: No page of the docs is longer than 30,000 characters, because Claude Code hands an agent only the beginning of a longer output. A page that would be longer is divided for everybody. The changelog alone may grow past that, and then the command prints its newest releases and says where the whole of it is.
   from: [docs in the terminal]
   chosen: The whole sentence, as in Lawcheck.
   at: src/core/report/pages.ts#fitChangelog
+  agreed: {source: "2026-12-27 Krzysztof Dudek, docs in the terminal", quote: I approve., of: "48953557"}
 
 docs on the web:
   text: On the web the docs are in toolbox/whycheck/docs, and not on GitHub Pages.

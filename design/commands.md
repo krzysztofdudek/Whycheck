@@ -297,7 +297,7 @@ What it looks at:
 3. The code: every example of every area; where the sentences are as they were, nothing may come out differently; where they changed, the code has to give what one version written from the sentences alone gives. What both give is written down as the examples.
 4. The changed lines: does one do something that no sentence asks for?
 
-`--graph` stops after the first two, before there is code. `--full` looks at the whole graph and all the code. What the change did not bring stands first, under `debt, not from this change: 12`, and stops nothing. When nothing differs from the base, nothing was checked, and it exits with 2. In CI nobody answers, so what no committed verdict covers waits there, exit 2.
+`--graph` stops after the first two, before there is code. `--full` looks at the whole graph and all the code. What the change did not bring stands first, under `debt, not from this change: 12`, and stops nothing. When nothing differs from the base, nothing was checked, and it exits with 2; only the gate before a commit lets that through. In CI nobody answers, so what no committed verdict covers waits there, exit 2.
 
 `whycheck again <area>` asks for one more version, when the sentences are clear and the first version is wrong. Three are the most, and a call passes when at least half of them give what the code gives.
 
@@ -341,7 +341,19 @@ whycheck: FAIL   1 fault; 41 files since v0.3.0, 1430 calls run
 
 ## whycheck hook
 
-Puts `whycheck check --commit` before every commit, and writes over no other hook. `--commit` also refuses when changed files would stay out of the commit, because what was judged is all of it.
+Puts `whycheck check --commit` before every commit, and writes over no other hook. `--commit` also refuses when changed files would stay out of the commit, because what was judged is all of it. A commit that changes nothing goes through, with one line:
+
+```
+whycheck: nothing differs from c13dce5b, so there is nothing to check in this commit
+```
+
+With `--scope` the hook names the folder, between single quotes, so that a space or a quote in it does no harm:
+
+```
+  whycheck check --commit --scope '/home/alice/our decisions/parking' || exit 1
+```
+
+A hook that is Whycheck's own from the first line to the last is written anew when it names another folder. To any other hook it gives the lines to add, or to put in place of the older ones.
 
 ## whycheck prime
 
