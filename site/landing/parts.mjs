@@ -21,7 +21,7 @@ const whole = (text) => text.replace(/(?<![^ ])(?:[^ <>]*\w-\w[^ <>]*|--[\w-]+)/
 const drawn = (row) => printed(whole(escape(row)));
 
 // Who said it and when stays together on a line of its own when the words before it fill theirs.
-const signed = (row) => escape(row).replace(/(&quot; {3})(\S.*)$/, '$1<i>$2</i>');
+const signed = (row) => escape(row).replace(/(&quot; {3})(\S.*)$/, '$1<i class="by">$2</i>');
 
 // What people and the agent say in README.md stands in straight marks, and the page sets them as a printer would.
 const curly = (text) => escape(text.replace(/"([^"]*)"/g, '“$1”'));
@@ -60,7 +60,7 @@ export function agentTabs(agents, notes) {
   return `${heads.join('')}${all.map(panel).join('')}`;
 }
 
-const CHECK_LOOKS = ['rule', 'script', 'model', 'stop'];
+const CHECK_LOOKS = ['rule', 'script', 'code', 'stop'];
 
 // Who answers each check: a program compares results, and a helper judges words.
 const JUDGES = ['Read by a helper', 'Read by a helper', 'Run by a program', 'Read by a helper'];

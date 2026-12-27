@@ -23,7 +23,7 @@
   {{install}}</div>
   <div class="story">
     <section class="field rule" aria-labelledby="one">
-      <h2 id="one">You decide.</h2>
+      <h2 id="one" data-tag="{{example:day}}">You decide.</h2>
       <div class="thing note"><p class="tag">{{example:day}}</p><p class="big">A lost parking ticket costs {{example:price}} dollars now, not&nbsp;{{example:old}}.</p></div>
     </section>
     <section class="field code" aria-labelledby="two">
@@ -99,9 +99,9 @@
           <div class="hint"><p>If you have a <span class="keep">pre-commit</span> hook already, <code>whycheck hook</code> leaves it as it is and prints the lines to add.</p>
           <p>Run <code>whycheck hook</code> again in each clone, because git does not copy hooks.</p></div></div></li>
       <li><h3>Tell your agent what you want</h3>
-        <p class="aside">Use your own words. {{said:tell}}</p>
+        <div class="aside"><p>Use your own words. {{said:tell}}</p><p>{{said:debt}}</p></div>
         <div><figure class="paper said"><figcaption>For example</figcaption><p class="big">“From now on, a lost ticket costs {{example:price}} dollars.”</p></figure>
-          <div class="hint"><p>{{said:debt}}</p><p>{{said:tried}}</p></div></div></li>
+          <div class="hint"><p>{{said:tried}}</p></div></div></li>
     </ol>
   </section>
 
@@ -149,12 +149,16 @@
   </section>
 
   <section class="field rule" id="where" aria-labelledby="where-title">
-    <h2 id="where-title">Where it runs, and what it costs.</h2>
+    <h2 id="where-title">Where it runs.</h2>
     <dl class="facts way">
       <div><dt>In your agent</dt><dd>Claude Code, Codex, Copilot CLI and Antigravity have a plugin. It has the agent compare your message with what was decided.</dd></div>
       <div><dt>Before a commit</dt><dd>{{said:waits}}</dd></div>
       <div><dt>In CI</dt><dd>{{said:verdicts}} <a class="keep" href="{{docs}}/ci">The check in CI</a></dd></div>
     </dl>
+  </section>
+
+  <section class="field model" id="cost" aria-labelledby="cost-title">
+    <h2 id="cost-title">What it costs.</h2>
     <dl class="facts sums">
       <div><dt>Free</dt><dd>The tool is open source under the {{license}}. {{said:pay}}</dd></div>
       <div><dt>{{cost:check:most}}</dt><dd>{{cost:check}}</dd></div>
@@ -179,8 +183,8 @@
       <details><summary><h3>How is it different from the memory of an AI agent?</h3></summary><p>The memory of an agent is notes that it keeps for itself. Whycheck keeps decisions about your product as files in your repository, each with the words of the person, their name and the date. The whole team has them, any agent can read them, and the code is checked against them.</p></details>
       <details><summary><h3>How do I use architecture decision records (ADR) with Claude Code?</h3></summary><p>Put the records in your repository and name their folder in <code>CLAUDE.md</code>, so that Claude Code reads them. A record is a document, and nothing refuses a commit that goes against it. Whycheck keeps each decision about the product as one sentence, with the words it came from and the place in the code, and checks the code against it.</p></details>
       <details><summary><h3>How do I see who decided a line of code?</h3></summary><p>Run <code>whycheck explain</code> with the place, such as <code>whycheck explain src/parking.mjs#fee</code>. It prints the decisions behind that function, who said each one, when, and in what words. For what your agent chose, it names who said yes, and when. <code>git blame</code> says who changed the line, and not who wanted it so.</p></details>
-      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself calls no model and needs no key, unless you turn its one extra on. It writes its questions into files, and your agent starts one subagent for each. The extra is for Claude Code and Codex, and it is off until you set a key or an address for it: a small model outside notices when the agent ends its turn with only the promise of an answer.</p></details>
-      <details><summary><h3>Does my code leave my computer?</h3></summary><p>Whycheck sends your code nowhere. Your agent and its subagents read it, so it goes to the model provider you already use. If you set up the small model outside, the last message of each turn goes to it, and <code>private: true</code> in the settings stops that.</p></details>
+      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself calls no model and needs no key, unless you turn its one extra on. It writes its questions into files, and your agent starts one subagent for each. The extra is for Claude Code and Codex, and it is off until you set <code>SUBQ_API_KEY</code> or the address of a gateway: SubQ, a small model outside, notices when the agent ends its turn with only the promise of an answer.</p></details>
+      <details><summary><h3>Does my code leave my computer?</h3></summary><p>Whycheck sends your code nowhere. Your agent and its subagents read it, so it goes to the model provider you already use. If you set up the extra, SubQ, the last message of each turn goes to it, and <code>private: true</code> in the settings stops that.</p></details>
       <details><summary><h3>What does Whycheck cost?</h3></summary><p>The tool costs nothing. It is free and open source under the {{license}}. You pay for the tokens of your agent. {{cost:check}}</p></details>
       <details><summary><h3>Which coding agents does it work with?</h3></summary><p>Claude Code, Codex, GitHub Copilot CLI and Google Antigravity have a plugin. It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. The documentation says <a href="{{docs}}/other-agents">what differs in each agent</a>.</p></details>
       <details><summary><h3>Which programming languages does it work with?</h3></summary><p>It runs exported functions of JavaScript and TypeScript by itself, where a contract names them and Node can load the file as it is. For another language you name <a href="{{docs}}/contracts">a small program of your own</a> that runs the calls. It finds new top-level names without a decision in Python, Go, Rust, Java, Kotlin, C#, PHP, Ruby and Swift too.</p></details>
@@ -199,7 +203,7 @@
     <li><a href="{{docs}}">Read the documentation</a></li>
     <li><a href="{{ci}}">Copy the CI workflow</a></li>
   </ul></div>
-  <div><h3>Hold how the code is built</h3>
+  <div class="other"><h3>Hold how the code is built</h3>
   <ul class="tasks">
     <li><a href="{{lawcheck}}">Look at Lawcheck, its sibling</a></li>
   </ul>

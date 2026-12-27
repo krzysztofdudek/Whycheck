@@ -120,7 +120,7 @@ test('the text is set with curly apostrophes, short commands that stay whole, an
 });
 
 // Names a reader may meet here: products, people of the example, and what the program calls its own things.
-const NAMES = new Set('Whycheck Lawcheck Claude Code Codex Copilot CLI Antigravity Haiku Sonnet GitHub Google Krzysztof Dudek Ania Mark Node Linux Windows JavaScript TypeScript Python Go Rust Java Kotlin C PHP Ruby Swift AI ADR API CI MIT HTML October December I Terminal Unreleased'.split(' '));
+const NAMES = new Set('Whycheck Lawcheck Claude Code Codex Copilot CLI Antigravity Haiku Sonnet GitHub Google Krzysztof Dudek Ania Mark Node Linux Windows JavaScript TypeScript Python Go Rust Java Kotlin C PHP Ruby Swift AI ADR API CI MIT HTML October December I Terminal Unreleased SubQ'.split(' '));
 const TAKEN = /\b(governance|trust|control|confidence|AI-native|guardrails)\b/i;
 const BRITISH = /\b(behaviour|colour|licence|organis\w+|judgement|catalogue|centre)\b/i;
 

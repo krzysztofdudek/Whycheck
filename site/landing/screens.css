@@ -28,10 +28,13 @@
 /* A phone shows the headline and the fields at once, and a tall one the sentence below them as well. */
 @media (max-width: 559px) {
   .story .field:first-child { padding-bottom: clamp(13px, 2.1svh, 24px); }
+  .sub { padding-bottom: 1rem; }
   /* Code takes the whole width of a phone, so fewer of its lines break. */
   .paper { --edge: calc(var(--side) - var(--tick)); margin-inline: calc(-1 * var(--side)); border-radius: 0; }
   .paper::after { border-width: 2px 0 !important; }
   #start .paper { margin-inline: 0; border-radius: 12px; }
+  .paper.note { margin-inline: 0; border-radius: 2px; }
+  .by { width: 100%; }
   .text { letter-spacing: -.035em; }
   .text .l { padding-right: .6em; }
   .numbered .l { padding-left: calc(var(--edge) + 2ch + var(--in)); text-indent: calc(-2ch - var(--in)); }
@@ -51,9 +54,15 @@
   .story h2 { font-size: 3.45svh; }
   .thing .big { font-size: 3.3svh; }
   .file .line { font-size: 2.95svh; padding-block: .32em; }
-  .view { min-height: calc(100svh - var(--bar) + 10.6rem); }
+  .view { min-height: calc(100svh - var(--bar) + 4.4rem); }
   .note, .refused { padding-block: .45rem; }
   .say { padding-block: .35rem; }
+}
+
+/* A phone has no room for the bars of the cards, so the date of the decision stands beside the heading. */
+@media (min-width: 350px) and (max-width: 559px) {
+  .story h2 { display: flex; justify-content: space-between; align-items: baseline; }
+  .story [data-tag]::after { content: attr(data-tag); font: 600 .875rem/1 var(--mono); letter-spacing: -.04em; }
 }
 
 /* An upright tablet: the fields are bands, with the heading beside its object. */
@@ -85,12 +94,12 @@
   .fourths, .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .limits li { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: baseline; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .way > div, .way + .facts > :first-child { grid-column: 1 / -1; }
+  .way > div, .sums > :first-child { grid-column: 1 / -1; }
   .way dt { font-size: max(clamp(1.35rem, 3.1vw, 1.6rem), min(2.3vw, 2.6rem)); }
 }
 
 @media (min-width: 560px) and (min-aspect-ratio: 7/10) {
-  h1 { font-size: min(9.2vw, 8svh); padding-block: max(.9svh, 4.4svh - 36px) 1.6svh; }
+  h1 { font-size: min(9.58vw, 8svh); padding-block: max(.9svh, 4.4svh - 36px) 1.6svh; }
   .thing { --low: .45svh; }
   .file .line { padding-block: .36em; }
   .tag { padding-block: .3em; }
@@ -104,7 +113,7 @@
 @media (min-width: 560px) and (min-aspect-ratio: 6/5) {
   /* The height that a screen of this width has over one of 16:9. The space around the headline takes most of it, so the fields stay full. */
   .first { --air: max(0px, 100svh - 56vw); }
-  h1 { font-size: min(0.06145 * (100vw - 2 * var(--side)), 9.8svh); line-height: 1; padding-block: calc(3.2svh + .13 * var(--air)) calc(3.6svh + .17 * var(--air)); }
+  h1 { font-size: min(0.06145 * (100vw - 2 * var(--side)), 10.25svh); line-height: 1; padding-block: calc(3.2svh + .13 * var(--air)) calc(3.6svh + .17 * var(--air)); }
   h1 .tall { display: none; }
   .sub { grid-template-columns: minmax(0, 1fr) minmax(calc((100% - 8vw) / 3), max-content); align-items: center; gap: 4vw; padding-block: 0 calc(3svh + .1 * var(--air)); }
   .sub p { font-size: min(1.95vw, 4svh); line-height: 1.32; }
@@ -161,7 +170,7 @@
   .halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .halves .plain + .plain::before { inset: 0 auto 0 -2px; }
   .steps > li { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; gap: 0 var(--split); }
-  .steps > li > div { grid-area: 1 / 2 / span 4; }
+  .steps > li > :last-child { grid-area: 1 / 2 / span 4; }
   .steps > li > h3 { position: relative; padding-left: calc(.68 * var(--digit) + var(--gap)); }
   .steps > li > h3::before { position: absolute; left: 0; top: 0; }
   .steps > li > h3:only-of-type:nth-last-child(2) { min-height: calc(.8 * var(--digit)); align-items: start; }
@@ -169,11 +178,15 @@
   .steps > li > h3 { font-size: clamp(1.7rem, 2.7vw, 3.2rem); }
   .steps .copy { font-size: .92rem; }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4vw; }
-  .way > div, .way + .facts > :first-child { grid-column: auto; }
+  .way > div, .sums > :first-child { grid-column: auto; }
+  .two.ways { grid-template-columns: minmax(0, 1fr); }
+  .ways > :first-child .tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4vw; }
+  .other { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--split); }
+  .other ul { grid-area: 1 / 2 / span 2; align-self: center; }
   .way > div { padding: calc(var(--dot) + 1rem) 0 1rem; }
   .way > div:not(:last-child)::after { left: 0; right: -4vw; top: calc(var(--dot) / 2 - .1rem - 2px); bottom: auto; border: 0; border-top: 4px solid var(--ink); }
-  .answer blockquote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4vw; }
-  .answer blockquote > div { margin: .2rem 0 0; }
+  .answer blockquote > div { columns: 2; column-gap: 4vw; }
+  .answer blockquote p { break-inside: avoid; }
   .made { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ask { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--split); }
