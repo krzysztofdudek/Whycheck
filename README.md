@@ -1,10 +1,10 @@
 # Whycheck
 
-## Your AI agent forgets what you decided. Whycheck remembers.
+## Your AI agent remembers what you decided.
 
-<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/krzysztofdudek/Whycheck/main/design/pictures/story-tall.png"><img src="https://raw.githubusercontent.com/krzysztofdudek/Whycheck/main/design/pictures/story.png" alt="A picture of three fields. Ania decides, 26 December: “Make it 50 dollars.” A lost ticket cost 80 before. Mark wants it back, in a message to the agent: “Somebody broke it. Please put the 80 back.” Your agent knows why, and answers: “Nothing is broken, Mark.” “Ania chose 50 on 26 December, knowing the director had set 80.”"></picture>
+<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/krzysztofdudek/Whycheck/main/design/pictures/story-tall.png"><img src="https://raw.githubusercontent.com/krzysztofdudek/Whycheck/main/design/pictures/story.png" alt="A picture of three fields. You decide, 26 December: A lost parking ticket costs 50 dollars now, not 80. Your agent undoes it, src/parking.mjs, line 2: LOST_TICKET = 80, “Done! I fixed the bug.” Whycheck stops it, git commit: Commit refused. 50 was decided on 26 December. 80 needs a new yes."></picture>
 
-Whycheck is a command-line tool and a plugin for coding agents. It keeps what people decided about your product in the repository, with their words, and holds every new request and every commit against it.
+Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds every request and every commit against it.
 
 ```sh
 npm install --global whycheck
@@ -94,7 +94,7 @@ You do not have to describe the code you have. What was there before you began i
 - **What the code does.** Where a function can be called with plain values, every known call is run. A result that changed without a decision is a finding.
 - **What nobody asked for.** A changed line that no sentence asks for, such as a silent retry or a hidden default.
 
-`whycheck check` does this for a change, before every commit. `whycheck review` reads whole files for hard bugs and hidden behaviour, before a release.
+`whycheck check` does this for a change, before every commit. `whycheck review` reads whole files for hard bugs and hidden behavior, before a release.
 
 A program runs the calls and compares the results. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that see nothing but that question. Whycheck itself needs no key, and you pay only for your agent. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
 
