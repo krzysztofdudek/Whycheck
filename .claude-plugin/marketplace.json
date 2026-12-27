@@ -1,5 +1,5 @@
 {
   "name": "whycheck-marketplace",
   "owner": { "name": "Krzysztof Dudek" },
-  "plugins": [{ "name": "whycheck", "source": "./plugin", "description": "Holds what people say about a product, and the code, against what was agreed." }]
+  "plugins": [{ "name": "whycheck", "source": "./plugin", "description": "Your AI agent forgets what you decided. Whycheck remembers. The program itself comes from npm: npm install --global whycheck." }]
 }

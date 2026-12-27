@@ -1,6 +1,8 @@
 {
   "name": "whycheck",
   "version": "0.1.0",
-  "description": "A graph of agreed sentences says how a product works. Whycheck holds every message of a person against it, and the agent says plainly what their words will cause before anything changes. whycheck check stops code that no approved sentence justifies.",
-  "author": { "name": "Krzysztof Dudek" }
+  "description": "Your AI agent forgets what you decided. Whycheck remembers. It keeps what people decided about your product, with their words, and holds every request and every commit against it.",
+  "author": {
+    "name": "Krzysztof Dudek"
+  }
 }
