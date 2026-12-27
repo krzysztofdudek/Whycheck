@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { delimiter, dirname, isAbsolute, join } from 'node:path';
 
 interface Given {
   cwd?: string;
@@ -26,13 +26,31 @@ interface FromAntigravity {
   continuationActive?: boolean;
 }
 
-// The program of a release, or that of this repository.
-const PROGRAM = ['../program/src/cli.ts', '../../src/cli.ts'].map((path) => join(import.meta.dirname, path)).find((path) => existsSync(path)) ?? '';
+const WINDOWS = process.platform === 'win32';
 
-function whycheck(args: string[], { cwd, workspace_roots: roots }: Given, input = ''): { said: string; exit: number | null } {
-  const { stdout, stderr, status } = spawnSync(process.execPath, [PROGRAM, ...args], { cwd: cwd ?? roots?.[0] ?? process.cwd(), input, encoding: 'utf8' });
+// The program that npm installed. Only PATH is looked through, never the folder of the product, where anybody could have put one.
+function program(): string | undefined {
+  const folders = (process.env.PATH ?? process.env.Path ?? '').split(delimiter).filter((folder) => isAbsolute(folder));
+  return folders.map((folder) => join(folder, WINDOWS ? 'whycheck.cmd' : 'whycheck')).find((path) => existsSync(path));
+}
+
+function folderOf({ cwd, workspace_roots: roots }: Given): string {
+  return cwd ?? roots?.[0] ?? process.cwd();
+}
+
+function whycheck(args: string[], given: Given, input = ''): { said: string; exit: number | null } {
+  const path = program();
+  if (path === undefined) return { said: '', exit: null };
+  // Windows starts a .cmd only through its shell. The arguments are words of this file and need no quoting.
+  const { stdout, stderr, status } = spawnSync(WINDOWS ? `"${path}"` : path, args, { cwd: folderOf(given), input, encoding: 'utf8', shell: WINDOWS });
   return { said: `${stdout ?? ''}${stderr ?? ''}`, exit: status };
 }
+
+function hasGraph(folder: string): boolean {
+  return existsSync(join(folder, '.whycheck')) || (dirname(folder) !== folder && hasGraph(dirname(folder)));
+}
+
+const MISSING = 'This repository holds a graph of Whycheck in .whycheck/, which says how the product works, and the command whycheck is not on PATH. Tell the person so in your first answer: npm install --global whycheck, and then a new session. Until then read .whycheck/graph/ before you say or change anything about how the product works, and say that nothing was checked.';
 
 function onMessage(given: Given): string {
   const { prompt = '' } = given;
@@ -40,6 +58,7 @@ function onMessage(given: Given): string {
 }
 
 function onStart(given: Given): string {
+  if (program() === undefined) return hasGraph(folderOf(given)) ? MISSING : '';
   return whycheck(['prime'], given).said;
 }
 
@@ -68,9 +87,7 @@ function respondToAntigravity(event: string | undefined, from: FromAntigravity):
     return print(exit === 1 ? { decision: 'continue', reason } : {});
   }
   const text = event === 'message' ? (invocationNum === 0 ? onMessage(given) : '') : onStart(given);
-  // The programs of a plugin are not on PATH there.
-  const command = event === 'message' ? '' : `\nIn this session the command whycheck is: node "${PROGRAM}"\n`;
-  print(text === '' ? {} : { injectSteps: [{ systemMessage: { systemMessage: `${text}${command}` } }] });
+  print(text === '' ? {} : { injectSteps: [{ systemMessage: { systemMessage: text } }] });
 }
 
 function respond(event: string | undefined, host: string | undefined): void {

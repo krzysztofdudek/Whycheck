@@ -1,5 +1,5 @@
 import type { Cut } from '../core/checks/fates.ts';
-import type { Graph, Sentence } from '../core/graph/sentence.ts';
+import type { Sentence } from '../core/graph/sentence.ts';
 import { jsonIn, pointsAt, word } from '../core/prompts/answer.ts';
 import type { Item } from '../core/prompts/words.ts';
 import { cutItem, sentenceItem, wordsPrompt, yesItem } from '../core/prompts/words.ts';
@@ -14,20 +14,21 @@ import type { Change } from './find-change.ts';
 
 const AT_ONCE = 12;
 
-function whyText({ why }: Cut, graph: Graph): string {
+// A short yes says nothing without what it answered.
+function whyText({ why }: Cut, { graph, sources }: Change['now']): string {
   if (typeof why === 'object' && why !== null && 'asks' in why) return `waiting for the answer to this question: ${flat(graph.get(why.asks)?.asks?.text ?? '')}`;
-  return typeof why === 'object' && why !== null ? `taken back by newer words: ${why.quote}` : (why ?? '');
+  return typeof why === 'object' && why !== null ? `taken back by newer words: ${why.quote}, said as ${flat(sources.get(why.source)?.where ?? '')}` : (why ?? '');
 }
 
 // Everything the change wrote down from people's words: sentences, what was put aside, and what people are said to have accepted.
 function itemsOf({ before, now, touched, full }: Change): Item[] {
-  const fresh = (one: Cut): boolean => full || !before.cuts.some((old) => old.source === one.source && old.quote === one.quote && whyText(old, before.graph) === whyText(one, now.graph));
+  const fresh = (one: Cut): boolean => full || !before.cuts.some((old) => old.source === one.source && old.quote === one.quote && whyText(old, before) === whyText(one, now));
   const own = (one: Sentence): boolean => touched.has(one.name);
   const stories = now.stories.filter((one) => one.yes !== null && (full || !before.stories.some((old) => old.yes === one.yes && old.story === one.story)));
   const dropped = now.settings.agreed;
   return [
     ...[...now.graph.values()].filter(own).map((one) => sentenceItem(one, now.graph, now.sources)),
-    ...now.cuts.filter(fresh).map((one) => cutItem(one.source, one.quote, whyText(one, now.graph))),
+    ...now.cuts.filter(fresh).map((one) => cutItem(one.source, one.quote, whyText(one, now))),
     ...stories.map((one) => yesItem(`story of ${one.of}`, one.story, now.sources.get(one.yes ?? '')?.words ?? '')),
     ...(dropped === null || JSON.stringify(dropped) === JSON.stringify(before.settings.agreed) ? [] : [yesItem('covers', `From now on only these files are held against what was agreed: ${now.settings.covers.join(', ')}. Before: ${before.settings.covers.join(', ')}`, dropped.quote)]),
   ];

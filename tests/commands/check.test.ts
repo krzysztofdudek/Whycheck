@@ -185,6 +185,22 @@ test('results that differ only far behind their beginning differ', async () => {
   assert.match(text, /apart +parking/);
 });
 
+test('a function that moved is held against its old place, also next to the examples, and keeps its stories', async () => {
+  const moved = (text: string): string => text.replaceAll('src/fee.js', 'src/new.js');
+  const story = `${JSON.stringify({ of: 'price', story: '1 hours.', at: 'src/fee.js#fee', args: [1], gives: 600, yes: 'letter' })}\n`;
+  const before: World['now'] = { ...old, '.whycheck/stories/parking.jsonl': story };
+  const rest = Object.fromEntries(Object.entries(before).filter(([path]) => path !== 'src/fee.js'));
+  const now = { ...rest, 'src/new.js': code(6), '.whycheck/graph/parking.yaml': moved(GRAPH) };
+  const functions = (odd: number): Functions => ({ 'src/new.js#fee': (hours: number) => (hours === 3 ? odd : hours * 600), 'base/src/fee.js#fee': (hours: number) => hours * 600, 'build#fee': (hours: number) => hours * 600 });
+  assert.doesNotMatch((await look({ now, before, functions: functions(1800) })).text, /story|differs/);
+  assert.match((await look({ now, before, functions: functions(1) })).text, /differs +parking\n +why: +fee\(3\) gave 1800 and now gives 1/);
+});
+
+test('a function that is not built yet does not hide a broken one', async () => {
+  const now = { ...old, 'src/fee.js': code(7), '.whycheck/graph/parking.yaml': `${GRAPH}night:\n  text: The night is free.\n  from: [price]\n  at: src/fee.js#night\n` };
+  assert.match((await look({ now, before: old, functions: rate(700) })).text, /broken +price/);
+});
+
 test('with --full old differences are debt, and only the change stops', async () => {
   const past = carPark({ 'src/old.js': 'export const old = 1;\n' });
   assert.equal((await look({ now: past, before: past }, { full: true })).exit, 0);

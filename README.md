@@ -1,12 +1,32 @@
 # Whycheck
 
-A graph of agreed sentences says how a product works. Whatever anybody says about the product meets that graph first, and an agent tells them plainly what their words will cause. The code follows the graph: no code is there without an approved sentence behind it.
+A coding agent does what the last message says. It does not know that somebody decided the opposite two months ago, who that was, and what it costs to change it.
 
-The name is a working name.
+Whycheck keeps what was agreed in the repository, as short sentences. Each one quotes the person who said it, with the date. When you ask for a change, the agent holds your words against those sentences first. It tells you what will change, who gets something worse, and who agreed the present rule. Then it asks one question, and only after your answer it writes code. `whycheck check` stops a commit whose code no approved sentence asks for.
 
-## Use it
+One sentence looks like this:
 
-It needs Node 24, git and one of Claude Code, Codex, GitHub Copilot CLI and Google Antigravity, on Linux, macOS or Windows. `npm ci && npm run pack` makes `dist/plugin/`, a plugin for all four; `claude --plugin-dir <that folder>` starts a session with it, and `agy plugin install <that folder>` puts it into Antigravity. Outside Claude Code put `bin/` of that folder on `PATH`, or the gate before a commit cannot find the program and lets the commit through, with a note. In a repository with `.whycheck/`, every message is then held against the graph before the agent answers. The skill `whycheck` says how to begin a graph, also in a product that is there already.
+```yaml
+lost ticket:
+  text: A lost ticket costs 50 zł on top of the whole stay.
+  from:
+    - { source: "2026-12-26 Ania, lost ticket", quote: "Make it 50." }
+  at: src/parking.mjs#fee
+```
+
+## Install it
+
+It needs Node 24, git and one of Claude Code, Codex, GitHub Copilot CLI and Google Antigravity, on Linux, macOS or Windows.
+
+1. Install the program: `npm install --global whycheck`.
+2. Add the plugin to your agent, and start a new session:
+   - Claude Code: `claude plugin marketplace add krzysztofdudek/Whycheck`, then `claude plugin install whycheck@whycheck-marketplace`
+   - Codex: `codex plugin marketplace add krzysztofdudek/Whycheck`, then `codex plugin add whycheck@whycheck-marketplace`
+   - Copilot CLI: `copilot plugin marketplace add krzysztofdudek/Whycheck`, then `copilot plugin install whycheck@whycheck-marketplace`
+   - Antigravity: clone this repository, then `agy plugin install <clone>/plugin`
+3. In your repository, `whycheck init` writes the settings and `whycheck hook` puts the check before every commit.
+
+In a repository with `.whycheck/`, every message is then held against the graph before the agent answers. The skill `whycheck` says how to begin a graph, also in a product that is there already.
 
 - `whycheck check` says whether a change is what was agreed. It is quick, and `whycheck hook` puts it before every commit.
 - `whycheck review` reads what no run shows, before a release or when somebody asks.
@@ -22,3 +42,8 @@ Whycheck asks no language model itself. The agent you talk with has its helpers 
 - It was tried on small products and in trials where a model played the person. No team has worked with it yet.
 - A core where many events meet needs a simulator of its own. In the trials exact sentences showed a third of the real defects of such a core.
 - Speed under load, networks and a real database are not tried.
+- The plugin for Antigravity installs and its hooks answer as its documentation asks. No session of Antigravity has run it yet. The helpers were tried live in Claude Code alone.
+
+## License
+
+[MIT](LICENSE). Made by [Krzysztof Dudek](https://chrisdudek.com).

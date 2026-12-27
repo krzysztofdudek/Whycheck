@@ -77,4 +77,4 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 
 ## The plugin
 
-`npm run pack` makes `dist/plugin/`, which is what a harness installs: the hooks, the skill, the program with its packages in `program/`, and `bin/whycheck`, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. CI runs the same program from a pinned copy of the plugin: [ci.yml](ci.yml) is a workflow to copy.
+Whycheck comes in two parts. The package `whycheck` on npm is the program: `npm run build` turns `src/` into `dist/`, because Node runs no TypeScript below `node_modules`. The plugin in `plugin/` holds the hooks and the skill, and starts the `whycheck` it finds on `PATH`. CI and the gate before a commit use the same command: [ci.yml](ci.yml) is a workflow to copy.

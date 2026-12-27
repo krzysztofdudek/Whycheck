@@ -4,7 +4,7 @@ function joined(from: string, module: string): string {
   const parts = from.split('/').slice(0, -1);
   for (const part of module.split('/')) {
     if (part === '..') parts.pop();
-    else if (part !== '.') parts.push(part);
+    else if (part !== '.' && part !== '') parts.push(part);
   }
   return parts.join('/');
 }

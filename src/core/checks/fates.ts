@@ -45,17 +45,17 @@ function wordsIn(text: string): number {
 }
 
 // What is left in one place, sentence by sentence. Sentences of a word or two go with the one before.
-function pieces(left: string): string[] {
+function pieces(left: string, least: number): string[] {
   const all: string[] = [];
   for (const one of left.trim().split(/(?<=[.!?])\s+(?=[^\p{Ll}])/u)) {
     const last = all.at(-1);
-    if (last !== undefined && (wordsIn(one) < LEAST_WORDS || wordsIn(last) < LEAST_WORDS)) all[all.length - 1] = `${last} ${one}`;
+    if (last !== undefined && (wordsIn(one) < least || wordsIn(last) < least)) all[all.length - 1] = `${last} ${one}`;
     else all.push(one);
   }
-  return all.filter((one) => wordsIn(one) >= LEAST_WORDS);
+  return all.filter((one) => wordsIn(one) >= least);
 }
 
-export function unreadFragments(source: Source, sentences: readonly Sentence[], cuts: readonly Cut[]): Fault[] {
+export function unreadFragments(source: Source, sentences: readonly Sentence[], cuts: readonly Cut[], least = LEAST_WORDS): Fault[] {
   const agreed = sentences.flatMap((one) => (one.agreed === null ? [] : [one.agreed]));
   const reasons = cuts.flatMap(({ why }) => (typeof why === 'object' && why !== null && 'source' in why ? [why] : []));
   const taken = [...sentences.flatMap(({ quotes }) => quotes), ...agreed, ...reasons, ...cuts].filter((one) => one.source === source.name);
@@ -67,7 +67,7 @@ export function unreadFragments(source: Source, sentences: readonly Sentence[], 
     for (const at of placesOfQuote(quote, words).slice(0, often ? undefined : 1)) read.fill(true, at, at + quote.length);
   }
   const left = words.split('').map((letter, index) => (read[index] === true ? '\n' : letter)).join('');
-  return left.split(/\n+/).flatMap(pieces).map((one) => ({
+  return left.split(/\n+/).flatMap((one) => pieces(one, least)).map((one) => ({
     kind: 'unread',
     where: source.name,
     why: `nothing was done with "${cut(one, 140)}"`,
@@ -84,7 +84,7 @@ interface Said {
 // Words that a sentence or a cut answered for before the change, and that nothing answers for now. What was agreed cannot go without somebody saying so.
 export function lostFragments(before: Said, now: Said): Fault[] {
   return [...before.sources.values()].filter(({ name }) => now.sources.has(name)).flatMap((source) => {
-    const old = new Set(unreadFragments(source, [...before.graph.values()], before.cuts).map(({ why }) => why));
-    return unreadFragments(source, [...now.graph.values()], now.cuts).filter(({ why }) => !old.has(why)).map((one) => ({ ...one, kind: 'lost', next: 'bring its sentence back, or cut it with the newer words that take it back' }));
+    const old = new Set(unreadFragments(source, [...before.graph.values()], before.cuts, 1).map(({ why }) => why));
+    return unreadFragments(source, [...now.graph.values()], now.cuts, 1).filter(({ why }) => !old.has(why)).map((one) => ({ ...one, kind: 'lost', next: 'bring its sentence back, or cut it with the newer words that take it back' }));
   });
 }

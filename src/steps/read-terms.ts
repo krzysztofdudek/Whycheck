@@ -1,4 +1,4 @@
-import { jsonIn, word } from '../core/prompts/answer.ts';
+import { jsonIn, pointsAt, word } from '../core/prompts/answer.ts';
 import { wholeSystem } from '../core/prompts/compile.ts';
 import { termsPrompt } from '../core/prompts/terms-text.ts';
 import type { Judged } from '../core/verdicts/judged.ts';
@@ -17,8 +17,8 @@ export async function readTermsChanged({ models }: Outside, { before, now, full 
   const line = verdictLine('terms', JSON.stringify([system, prompt]));
   const { ask, known } = remembered([{ line }], verdicts);
   if (ask.length === 0) return known;
-  const found = jsonIn((await models.ask({ who: 'strong', shape: 'list', system, prompt })) ?? '', '[');
-  if (!Array.isArray(found)) return judged({ silent: ['terms.yaml'] });
+  const found = jsonIn((await models.ask({ who: 'strong', shape: 'list', fits: (one) => pointsAt(one, changed.length), system, prompt })) ?? '', '[');
+  if (!pointsAt(found, changed.length)) return judged({ silent: ['terms.yaml'] });
   const faults = (found as { n?: unknown; why?: unknown }[]).flatMap(({ n, why }) => (typeof n === 'number' && changed[n] !== undefined ? [{ kind: 'term', where: changed[n].name, why: `it decides something: ${word(why)}`, next: 'write that as a sentence with its source, and leave here only what the word means' }] : []));
   return together([known, settledFor(line, judged({ faults }))]);
 }

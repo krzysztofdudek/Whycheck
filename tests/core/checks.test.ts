@@ -110,6 +110,9 @@ test('patterns', () => {
   assert.ok(matches('a.ts', ['**/*.{ts,js}']));
   assert.ok(!matches('src/a.test.ts', ['src/**', '!**/*.test.ts']));
   assert.ok(!matches('src/a/b.ts', ['src/*.ts']));
+  const first = ['src/**', '!**/*.{test,spec}.*', '!**/{test_*,*_test,*Test,*Tests}.*', '!**/{__tests__,test,tests}/**'];
+  for (const path of ['src/test_login.py', 'src/login_test.go', 'src/tests/login.ts', 'src/LoginTest.java', 'src/a.test.ts']) assert.ok(!matches(path, first), path);
+  for (const path of ['src/latest.py', 'src/contest.go', 'src/login.ts']) assert.ok(matches(path, first), path);
 });
 
 test('an answer of one letter reads no letter inside another word', () => {

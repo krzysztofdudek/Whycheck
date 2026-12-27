@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Call, Result } from '../../core/examples/example.ts';
 import { placeText } from '../../core/places/place.ts';
@@ -24,7 +24,7 @@ interface Start {
 function startOf(command: string, tops: readonly string[]): Start {
   if (command !== 'node') return { command, args: [], shell: true, mark: '' };
   const mark = `whycheck ${randomUUID()} `;
-  return { command: process.execPath, args: ['--permission', ...tops.map((top) => `--allow-fs-read=${join(top, '*')}`), `--allow-fs-read=${RUNNER}*`, join(RUNNER, 'run-calls.ts'), mark], shell: false, mark };
+  return { command: process.execPath, args: ['--permission', ...tops.map((top) => `--allow-fs-read=${join(top, '*')}`), `--allow-fs-read=${RUNNER}*`, join(RUNNER, `run-calls${extname(import.meta.url)}`), mark], shell: false, mark };
 }
 
 function resultsIn(said: string, mark: string): Result[] {

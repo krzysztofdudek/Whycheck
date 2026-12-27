@@ -49,7 +49,8 @@ async function answerTo({ models }: Outside, { sentences, system, prompt }: Grou
 
 function lineOf(change: Change): (one: Sentence) => string {
   const system = wholeSystem(change.now.graph, change.now.terms);
-  return ({ name }) => verdictLine('together', JSON.stringify([system, name]));
+  // With a contract more is asked about a sentence: whether it leaves a result open.
+  return ({ name, area }) => verdictLine('together', JSON.stringify([system, name, ...change.now.areas.filter((one) => one.name === area).map(({ contract }) => contract)]));
 }
 
 // Can the new sentences be kept together with all the others, and do they leave nothing open?

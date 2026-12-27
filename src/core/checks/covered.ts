@@ -11,6 +11,8 @@ export function coversHash(covers: readonly string[]): string {
 // Files that were held against the graph and are not any more need a person's yes, or anything could be let through that way.
 export function leftOut(files: Iterable<string>, before: Settings, now: Settings): Fault[] {
   const left = [...files].filter((path) => matches(path, before.covers) && !matches(path, now.covers));
-  if (left.length === 0 || now.agreed?.of === coversHash(now.covers)) return [];
+  // The yes to an earlier change is none to this one, also when the list is the same again.
+  const isNew = JSON.stringify(now.agreed) !== JSON.stringify(before.agreed);
+  if (left.length === 0 || (isNew && now.agreed?.of === coversHash(now.covers))) return [];
   return [{ kind: 'no yes', where: 'covers', why: `nobody approved that these files are no longer held against the graph: ${cut(left.join(', '), 200)}`, next: 'bring them back into covers, or show it to a person, then whycheck agree "<who>" "<their words>" covers' }];
 }

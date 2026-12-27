@@ -1,4 +1,4 @@
-# A workflow to copy into .github/workflows/whycheck.yml. The plugin is packed once (npm run pack) and kept, pinned, in tools/whycheck/.
+# A workflow to copy into .github/workflows/whycheck.yml. The version of Whycheck is pinned, so that a new one cannot change what passes.
 name: whycheck
 on:
   pull_request:
@@ -20,4 +20,4 @@ jobs:
       - name: Is the product what was agreed?
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: tools/whycheck/bin/whycheck check --base "$BASE"
+        run: npx --yes whycheck@0.1.0 check --base "$BASE"

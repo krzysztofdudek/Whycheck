@@ -61,11 +61,23 @@ Antigravity too:
   at: plugin/hooks/whycheck-hook.ts#respondToAntigravity
 
 what Antigravity gives:
-  text: Antigravity has no event for a message of the person, so the first call of the model in a turn stands for it. The texts go in as injectSteps. A helper of the agent gets none of them, because it is to see only its question. The start of the session also says how the command whycheck is called there, because the programs of a plugin are not on PATH. When the agent ends its turn by itself and nothing runs in the background, the work since the last commit is looked at, and the agent is sent back once for code that nobody agreed.
+  text: Antigravity has no event for a message of the person, so the first call of the model in a turn stands for it. The texts go in as injectSteps. A helper of the agent gets none of them, because it is to see only its question. When the agent ends its turn by itself and nothing runs in the background, the work since the last commit is looked at, and the agent is sent back once for code that nobody agreed.
   from: [Antigravity too, code without a decision is sent back]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#respondToAntigravity
   agreed: {source: "2026-12-27 Krzysztof Dudek, what Antigravity gives", quote: I approve., of: 0ddbdc00}
+
+the program comes from npm:
+  text: Whycheck is a package on npm, and the plugin holds only the hooks and the skill.
+  from:
+    - {source: "2026-12-27 Krzysztof, npm", quote: "But why can we not simply make an npm package too, in place of embedding it? As in Lawcheck?"}
+  at: plugin/hooks/whycheck-hook.ts#program
+
+without the program:
+  text: The hook starts the whycheck it finds in the absolute folders of PATH, and never one from the folder of the product. Where it finds none, a session in a repository with .whycheck/ begins with the order to tell the person how to install it, and to say that nothing was checked. Then nothing stands under the messages, and nobody is sent back at the end of a turn.
+  from: [the program comes from npm]
+  chosen: The whole sentence.
+  at: plugin/hooks/whycheck-hook.ts#onStart
 
 three systems:
   text: Whycheck works on Linux, macOS and Windows, and its tests run on all three.

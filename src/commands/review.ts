@@ -19,14 +19,15 @@ export async function review(outside: Outside, { base, full }: ReviewOptions): P
   const since = base ?? (full ? null : await outside.git.lastTag());
   const change = await findChange(outside, since, full || since === null);
   const { written, names, ran, said } = await lookAt(outside, change, false);
+  const wrong = sorted(change, written, []).faults.length > 0;
   const first = sorted(change, [...written, ...names.faults, ...said.faults, ...ran.faults], names.debt);
-  const last = first.faults.length > 0 ? judged({}) : await read(outside, change, [readInsides, readKept, askAssistant]);
+  const last = wrong ? judged({}) : await read(outside, change, [readInsides, readKept, askAssistant]);
   const second = sorted(change, last.faults, []);
   const waits = outside.models.waits();
   return outcomeText({
     faults: [...first.faults, ...second.faults], debt: [...first.debt, ...second.debt], waits,
     unread: unanswered(waits ? [] : [...said.silent, ...ran.silent, ...last.silent]),
     notes: ran.notes,
-    counts: [`${change.files.size} files ${since === null ? 'in all' : `since ${since}`}`, `${ran.calls} calls run`, first.faults.length > 0 ? 'the code is read once these are mended' : ''],
+    counts: [`${change.files.size} files ${since === null ? 'in all' : `since ${since}`}`, `${ran.calls} calls run`, wrong ? 'the code is read once the sentences are mended' : ''],
   });
 }

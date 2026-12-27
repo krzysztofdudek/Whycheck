@@ -1,18 +1,36 @@
 {
   "name": "whycheck",
   "version": "0.1.0",
-  "private": true,
   "description": "A graph of agreed sentences says how a product works, and every change is held against it.",
+  "license": "MIT",
+  "author": "Krzysztof Dudek",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krzysztofdudek/Whycheck.git"
+  },
+  "homepage": "https://github.com/krzysztofdudek/Whycheck#readme",
+  "bugs": "https://github.com/krzysztofdudek/Whycheck/issues",
+  "keywords": [
+    "requirements",
+    "decisions",
+    "coding-agents",
+    "claude-code",
+    "codex",
+    "copilot-cli",
+    "antigravity",
+    "traceability"
+  ],
   "type": "module",
   "bin": {
-    "whycheck": "src/cli.ts"
+    "whycheck": "dist/cli.js"
   },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "types": "tsc -p .",
-    "pack": "node scripts/pack.ts",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "test": "tsc -p . && node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
@@ -23,5 +41,10 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2"
-  }
+  },
+  "files": [
+    "dist",
+    "design/commands.md",
+    "CHANGELOG.md"
+  ]
 }

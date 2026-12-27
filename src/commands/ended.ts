@@ -6,7 +6,6 @@ import { brokenNow } from '../steps/broken-now.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
 
 const LIKELY = 0.5;
-const SHOWN = 3;
 
 // An agent sometimes ends its turn with the promise of an answer. The decision model sees that in any language. Without one nobody looks.
 async function isPromise({ files, sieve }: Outside, message: string): Promise<boolean> {
@@ -22,7 +21,7 @@ export async function ended(outside: Outside, message: string): Promise<Answer> 
   const [promise, faults] = await Promise.all([isPromise(outside, message), brokenNow(outside)]);
   const parts = [
     promise ? 'Your last message says that an answer follows, and the person has not got it. Write the answer now, whole, and nothing else.\n' : '',
-    faults.length === 0 ? '' : `The code does something that nobody agreed. Take it back, or finish what the person decided: the sentence first, then the code. Then tell the person how it stands.\n\n${shownFaults(faults.slice(0, SHOWN))}`,
+    faults.length === 0 ? '' : `The code does something that nobody agreed. Take it back, or finish what the person decided: the sentence first, then the code. Then tell the person how it stands.\n\n${shownFaults(faults)}`,
   ].filter((one) => one !== '');
   return { text: parts.join('\n'), exit: parts.length === 0 ? 0 : 1 };
 }

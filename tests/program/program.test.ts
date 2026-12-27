@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openProduct } from '../../src/adapters/product/product.ts';
@@ -15,7 +15,7 @@ import { GRAPH, carPark } from '../doubles/outside.ts';
 
 const CLI = fileURLToPath(new URL('../../src/cli.ts', import.meta.url));
 const HOOK = fileURLToPath(new URL('../../plugin/hooks/whycheck-hook.ts', import.meta.url));
-let root = '';
+let [root, programs] = ['', ''];
 
 function put(path: string, text: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -23,19 +23,23 @@ function put(path: string, text: string): void {
 }
 
 function run(file: string, args: string[], input = '', env: Record<string, string> = {}): { out: string; exit: number | null } {
-  const { stdout, stderr, status } = spawnSync(process.execPath, [file, ...args], { cwd: root, input, encoding: 'utf8', env: { ...process.env, ...env } });
+  const { stdout, stderr, status } = spawnSync(process.execPath, [file, ...args], { cwd: root, input, encoding: 'utf8', env: { ...process.env, PATH: `${programs}${delimiter}${process.env.PATH}`, ...env } });
   return { out: stdout + stderr, exit: status };
 }
 
 before(() => {
   root = mkdtempSync(join(tmpdir(), 'whycheck-program-'));
+  // What npm puts on PATH.
+  programs = mkdtempSync(join(tmpdir(), 'whycheck programs '));
+  writeFileSync(join(programs, 'whycheck'), `#!/bin/sh\nexec "${process.execPath}" "${CLI}" "$@"\n`, { mode: 0o755 });
+  writeFileSync(join(programs, 'whycheck.cmd'), `@"${process.execPath}" "${CLI}" %*\r\n`);
   for (const [path, text] of Object.entries(carPark({ '.gitignore': 'bin/\n' }))) put(path, text);
   const git = (...args: string[]): void => void execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root });
   git('init', '-q', '-b', 'main');
   git('add', '-A');
   git('commit', '-qm', 'Start');
 });
-after(() => rmSync(root, { recursive: true, force: true }));
+after(() => [root, programs].forEach((one) => rmSync(one, { recursive: true, force: true })));
 
 test('check compares the files with the last commit of main', () => {
   assert.match(run(CLI, ['check']).out, /nothing differs from this commit/);
@@ -62,10 +66,19 @@ test('the hook begins a session and stands under every message, but not under a 
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: tmpdir(), prompt: 'cheaper' })).out, '');
 });
 
+test('without the program the agent is told so where a graph is, and nowhere else', () => {
+  const none = { PATH: 'whycheck' };
+  assert.match(run(HOOK, ['start'], JSON.stringify({ cwd: join(root, 'src') }), none).out, /npm install --global whycheck/);
+  assert.match(run(HOOK, ['start', 'antigravity'], JSON.stringify({ cwd: root }), none).out, /injectSteps.*npm install --global whycheck/);
+  assert.equal(run(HOOK, ['start'], JSON.stringify({ cwd: tmpdir() }), none).out, '');
+  assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' }), none).out, '');
+  assert.equal(run(HOOK, ['end'], JSON.stringify({ cwd: root }), none).out, '');
+});
+
 test('Antigravity gets the same texts in its own words, once in a turn, and a helper gets none', () => {
   const given = (more: Record<string, unknown> = {}): string => JSON.stringify({ cwd: '', workspacePaths: [root], conversationId: 'a', rootConversationId: 'a', lastUserInput: 'cheaper', invocationNum: 0, ...more });
   const hook = (event: string, more: Record<string, unknown> = {}): string => run(HOOK, [event, 'antigravity'], given(more)).out;
-  assert.match(hook('start'), /^\{"injectSteps":\[\{"systemMessage":\{"systemMessage":"Whycheck holds this product[\s\S]*the command whycheck is: node /);
+  assert.match(hook('start'), /^\{"injectSteps":\[\{"systemMessage":\{"systemMessage":"Whycheck holds this product/);
   assert.match(hook('message'), /^\{"injectSteps":\[\{"systemMessage":\{"systemMessage":"Whycheck\. Do this/);
   assert.equal(hook('message', { invocationNum: 1 }), '{}');
   assert.equal(hook('message', { rootConversationId: 'b' }), '{}');

@@ -1,9 +1,9 @@
 sentences are compiled:
-  text: check reads the touched sentences themselves before it reads any code, because code built on a wrong sentence is wrong. With --graph it reads nothing else.
+  text: check reads the touched sentences themselves, because code built on a wrong sentence is wrong. With --graph it reads nothing else, so that they can be mended before there is code. Without it the sentences and the code are read at the same time.
   from:
     - {source: "2026-12-25 Krzysztof, from a source to the code", quote: "a decision model scans such a graph, asking thousands of questions, and we treat this as a \"compilation\": a check whether the layers are right"}
     - check
-  chosen: That it comes before the code, that it reads what is touched, like everything else in check, and the option --graph.
+  chosen: That it reads what is touched, like everything else in check, the option --graph, and that both are read at once otherwise, which saves a round.
   at: src/steps/look-at.ts#lookAt
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0f978c7b}
 

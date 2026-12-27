@@ -45,12 +45,13 @@ export function variations(calls: readonly Call[]): Call[] {
   for (const { call, values } of all) {
     for (const { path, value } of values) {
       const own = seen.get(spot(call, path)) ?? new Map<string, unknown>();
-      if (own.size < MOST_SEEN) own.set(shown(value), value);
+      // One more than are taken, because a value is not put in its own place.
+      if (own.size <= MOST_SEEN) own.set(shown(value), value);
       seen.set(spot(call, path), own);
     }
   }
   const known = new Set(calls.map(callKey));
-  const others = ({ call, values }: (typeof all)[number]): Call[] => values.flatMap(({ path, value }) => [...besides(value), ...(seen.get(spot(call, path))?.values() ?? [])].map((other) => ({ at: call.at, args: put(call.args, path, other) as unknown[] })));
+  const others = ({ call, values }: (typeof all)[number]): Call[] => values.flatMap(({ path, value }) => [...besides(value), ...[...(seen.get(spot(call, path)) ?? [])].filter(([key]) => key !== shown(value)).slice(0, MOST_SEEN).map(([, other]) => other)].map((other) => ({ at: call.at, args: put(call.args, path, other) as unknown[] })));
   const made = new Map(all.flatMap(others).map((one) => [callKey(one), one] as const).filter(([key]) => !known.has(key)));
   const every = Math.max(1, Math.ceil(made.size / MOST));
   return [...made.values()].filter((_, index) => index % every === 0);

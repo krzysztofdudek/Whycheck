@@ -16,8 +16,10 @@ export interface Settings {
 const KEYS = ['covers', 'run', 'decisions', 'private', 'agreed'];
 
 function agreedIn(value: unknown): Settings['agreed'] {
-  const { source, quote, of } = record(value, 'agreed');
+  const all = record(value, 'agreed');
   if (value === undefined) return null;
+  onlyKeys(all, ['source', 'quote', 'of'], 'agreed');
+  const { source, quote, of } = all;
   if (source === undefined || quote === undefined || of === undefined) throw wrong('agreed has no source, quote and of', 'use whycheck agree');
   return { source, quote, of };
 }

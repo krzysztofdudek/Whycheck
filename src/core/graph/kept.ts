@@ -40,7 +40,8 @@ export function keptYes(kept: Kept, said: Said, { today, names }: { today: strin
     ...kept.stories.flatMap(({ yes }) => (yes === null ? [] : [yes])), ...kept.cuts.filter(({ why }) => why === 'answer').map(({ source }) => source),
     ...(kept.settings.agreed === null ? [] : [kept.settings.agreed.source]),
   ]);
-  const own = new Set(all.filter(({ name }) => names.includes(name)).flatMap(({ quotes }) => quotes.map(({ source }) => source)));
-  const fits = ({ name, when }: Source): boolean => when === today && (own.has(name) || !used.has(name));
+  const approved = all.filter(({ name }) => names.includes(name));
+  const isTheirs = (name: string): boolean => approved.length > 0 && approved.every(({ quotes }) => quotes.some(({ source }) => source === name));
+  const fits = ({ name, when }: Source): boolean => when === today && (isTheirs(name) || !used.has(name));
   return same(kept, said).find(fits)?.name ?? null;
 }

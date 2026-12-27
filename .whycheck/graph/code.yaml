@@ -53,7 +53,7 @@ every name has a reason:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 77527c92}
 
 the inside has a reason:
-  text: A changed line may do nothing that no sentence asks for, also when no result shows it. check gives a helper the changed lines of the covered files and the sentences behind each file, and review gives it the whole files. In review a line that stood there before the change is debt, as long as the sentences behind the file stayed the same.
+  text: A changed line may do nothing that no sentence asks for, also when no result shows it. check gives a helper the changed lines of the covered files and the sentences behind each file, several files in one question up to 60,000 characters, and review gives it the whole files, one in a question. In review a line that stood there before the change is debt, as long as the sentences behind the file stayed the same.
   from:
     - {source: "2026-12-27 Krzysztof, check and review", quote: "So when a change does something extra, check will not look at that? And can we not find it somehow?"}
     - only what is approved
@@ -114,7 +114,7 @@ what guards does not vanish:
   agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: d2569d78}
 
 covers shrinks with a yes:
-  text: When files are left out of covers that were in it, a person has to approve it, with whycheck agree and the word covers in place of a sentence. The change that leaves them out is still held against the graph as before.
+  text: When files are left out of covers that were in it, a person has to approve it, with whycheck agree and the word covers in place of a sentence. The change that leaves them out is still held against the graph as before. A yes to an earlier change does not count for a later one, also when the list is the same again. Of the settings at the base only this list and its yes are read, and a list that cannot be read there counts as empty.
   from: [every name has a reason, what counts as a yes]
   chosen: The whole sentence. Otherwise anything could be let through that way.
   at: [src/core/checks/covered.ts#leftOut, src/commands/agree.ts#agree]
