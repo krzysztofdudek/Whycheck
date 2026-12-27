@@ -102,7 +102,7 @@ A program runs the calls and compares the results. The contract it needs is a sh
 
 ## When you commit by hand, and in CI
 
-What the helpers passed is saved in `.whycheck/verdicts` and committed with the code. CI and a commit by hand read it there and start no model. A change outside `.whycheck/` and your covered code starts no helper, unless a known result changes. New lines that nobody has judged yet stop the commit, and the message lists the questions that wait: ask your agent to run `whycheck check`.
+What the helpers passed about words and lines is saved in `.whycheck/verdicts` and committed with the code. CI and a commit by hand read it there and start no model. A change outside `.whycheck/` and your covered code starts no helper, unless a known result changes. New lines that nobody has judged yet stop the commit, and the message lists the questions that wait: ask your agent to run `whycheck check`.
 
 ## Why not `CLAUDE.md`?
 
