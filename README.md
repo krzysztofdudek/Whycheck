@@ -39,6 +39,7 @@ Whycheck asks no language model itself. The agent you talk with has its helpers 
 ## What it cannot promise
 
 - A model reads the changed lines, so something nobody asked for can slip through when no result shows it.
+- It costs time and tokens. In my trials a check of one small change took from half a minute to three minutes and up to 2 dollars at list prices. A whole review of 211 files took ten minutes and 19 dollars.
 - It was tried on small products and in trials where a model played the person. No team has worked with it yet.
 - A core where many events meet needs a simulator of its own. In the trials exact sentences showed a third of the real defects of such a core.
 - Speed under load, networks and a real database are not tried.
