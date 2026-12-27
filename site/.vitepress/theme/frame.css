@@ -310,6 +310,8 @@ body { font-weight: 450; font-size: 1rem; }
   .foot a, .vp-doc [class*='language-'] :is(span, b) { color: CanvasText !important; }
   .vp-doc div[class*='language-'] { border: 1px solid; box-shadow: none; break-inside: avoid; }
   .vp-doc div[class*='language-'] > .lang { grid-column: 1 / -1; border-bottom: 1px solid; background: none; }
+  .vp-doc .terminal:has(+ .goes-on) { border-bottom: 0; break-after: avoid; }
+  .vp-doc div.goes-on { border-top: 0; }
   .vp-doc :is(h2, h3, h4) { break-after: avoid; }
   .vp-doc tr { break-inside: avoid; }
 }
