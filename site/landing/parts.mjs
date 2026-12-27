@@ -1,5 +1,6 @@
 // The pieces of the page that are drawn from facts: the example with its lines, the commands with a button that copies them, the choice of an agent, the checks, the limits and the trial.
 import { GITHUB, LAWCHECK } from '../theme/brand.ts';
+import { DOCS_HOME } from '../theme/address.mjs';
 import { depth, printed } from '../theme/printed.mjs';
 import { AUTHOR } from '../theme/seo.mjs';
 
@@ -27,6 +28,9 @@ const curly = (text) => escape(text.replace(/"([^"]*)"/g, '“$1”'));
 
 const paragraphs = (texts) => texts.map((text) => `<p>${curly(text)}</p>`).join('');
 
+// llms.txt is Markdown, and the texts of README.md come here as HTML.
+export const markdownOf = (text) => text.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)').replace(/<\/?code>/g, '`').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
 export function exampleParts({ code, graph, output, file, line, undone, price, old, day }) {
   return {
     'example:day': day.replace(' ', '&nbsp;'),
@@ -37,6 +41,7 @@ export function exampleParts({ code, graph, output, file, line, undone, price, o
     'example:undone': escape(undone).replace(' = ', ' <wbr>=&nbsp;'),
     'example:graph': lines(graph, { marked: (row) => row.includes(' Ania, ') }),
     'example:code': lines(code, { marked: (_, at) => at === Number(line), numbered: true }),
+    'example:broken': `<pre class="text numbered"><code><span class="l hit" data-n="${line}">${escape(code.split('\n')[Number(line) - 1].replace(`= ${price}`, `= ${old}`))}</span></code></pre>`,
     'example:output': lines(output, { marked: (row) => row.startsWith('   why:'), draw: drawn }),
   };
 }
@@ -71,13 +76,13 @@ export function trialTable([[, ...heads], ...rows]) {
   const head = heads.map((text) => `<th scope="col">${escape(text)}</th>`).join('');
   const row = ([name, ...cells]) => {
     const [what, model, runs] = name.split(', ');
-    return `<tr${what === 'Whycheck' ? ' class="own"' : ''}><th scope="row">${escape(what)} <span>${escape(model)}, ${escape(runs)}</span></th>${cells.map((cell) => `<td>${escape(cell).replace(/^[\d, andto]*\d/, '<span class="keep">$&</span>')}</td>`).join('')}</tr>`;
+    return `<tr${what === 'Whycheck' ? ' class="own"' : ''}><th scope="row">${escape(what)} <span>${escape(model)}, ${escape(runs).replace(' ', '&nbsp;')}</span></th>${cells.map((cell) => `<td>${escape(cell).replace(/^[\d, andto]*\d/, '<span class="keep">$&</span>')}</td>`).join('')}</tr>`;
   };
   return `<table><thead><tr><td></td>${head}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
 }
 
 const AHEAD = (version) =>
-  `<p class="ahead">The <a href="${GITHUB}/blob/main/CHANGELOG.md">changelog</a> lists under Unreleased what ${version} does not have yet.</p>`;
+  `<p class="ahead">The changelog lists under Unreleased what ${version} does not have yet.</p>`;
 
 export function factParts(shown) {
   const { github, npm } = shown.links;
@@ -102,9 +107,11 @@ export function factParts(shown) {
     license: shown.license,
     author: `<a href="${AUTHOR.url}">${AUTHOR.name}</a>`,
     'llms:install': shown.install.join('\n'),
-    'llms:codex-note': shown.notes.Codex.replace(/<\/?code>/g, '`'),
+    'llms:codex-note': shown.notes.Codex,
+    'llms:author': `[${AUTHOR.name}](${AUTHOR.url})`,
+    'llms:topics': shown.topics.map(({ id, title }) => `- [Documentation: ${title}](${DOCS_HOME}/${id})`).join('\n'),
     'llms:gate': shown.gate.join('\n'),
-    'llms:limits': shown.limits.map(({ text }) => `- ${text.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)').replace(/<\/?code>/g, '`')}`).join('\n'),
+    'llms:limits': shown.limits.map(({ text }) => `- ${text}`).join('\n'),
     definition: shown.head.definition,
     github,
     npm,

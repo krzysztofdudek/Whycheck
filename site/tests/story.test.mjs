@@ -64,8 +64,8 @@ test('a price, a day or a file that README.md no longer gives stops the build', 
   assert.throws(() => exampleOf({ ...all, graph: graph.replace(' Ania, ', ' Ewa, ') }), { message: `site/landing: the sentence in README.md quotes no words of Ania with a price` });
   assert.throws(() => exampleOf({ ...all, code: code.replace('= 50', '= 60') }), { message: `site/landing: the code in README.md says 60, and the run without Whycheck reads: ${without}` });
   assert.throws(() => exampleOf({ ...all, output: '' }), { message: 'site/landing: the output in README.md no longer names the file to mend' });
-  assert.deepEqual(needsOf('Whycheck needs Node 24 or later and git. It runs on Linux and macOS.'), { node: 'Node 24 or later', git: 'git', systems: 'Linux and macOS' });
-  assert.throws(() => needsOf('Whycheck runs.'), { message: `${README} no longer says "needs Node … and git. It runs on …": Whycheck runs.` });
+  assert.deepEqual(needsOf('Whycheck needs Node 24 or later, git 2.31 or later and tar. It runs on Linux and macOS.'), { node: 'Node 24 or later', git: 'git 2.31 or later', tar: 'tar', systems: 'Linux and macOS' });
+  assert.throws(() => needsOf('Whycheck runs.'), { message: `${README} no longer says "needs Node …, git … and tar. It runs on …": Whycheck runs.` });
   assert.throws(() => agentsOf('- Codex: `codex x`'), { message: `${README} gives the commands of 1 agents, not of three` });
   assert.throws(() => limitsOf(['It cannot fly.']), { message: `${README} has a limit that the page does not show: It cannot fly.` });
   assert.throws(() => limitsOf([]), { message: `${README} has no limit that starts with "It was tried on small products"` });

@@ -66,8 +66,11 @@ Use your own words. {{said:tell}} {{said:debt}}
 
 ## Links
 
+Whycheck is made by {{llms:author}}.
+
 - [This page]({{home}})
 - [The documentation]({{docs:whole}})
+{{llms:topics}}
 - [A CI workflow to copy]({{ci}})
 - [GitHub]({{github}})
 - [Report a problem]({{github}}/issues)

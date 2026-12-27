@@ -59,6 +59,8 @@ broken      lost ticket
    next: mend src/parking.mjs#fee
 ```
 
+An hour costs 6 dollars. So 56 is the hour and a lost ticket for 50, and 86 is the hour and a lost ticket for 80.
+
 `whycheck explain` leads from the code back to the people:
 
 ```text
@@ -74,7 +76,7 @@ lost ticket   approved, kept
 
 ## Start in four steps
 
-Whycheck needs Node 24 or later and git. It runs on Linux, macOS and Windows.
+Whycheck needs Node 24 or later, git 2.31 or later and tar. It runs on Linux, macOS and Windows.
 
 1. Install the tool: `npm install --global whycheck`.
 2. Add the plugin to your agent, then start a new session:
@@ -90,17 +92,17 @@ You do not have to describe the code you have. What was there before you began i
 ## What it checks
 
 - **What people said.** Does the sentence say what the person said? Was their yes an answer to this, or to something else?
-- **What does not fit together.** Two decisions that cannot both hold, and cases nobody decided.
-- **What the code does.** Where a function can be called with plain values, every known call is run. A result that changed without a decision is a finding.
+- **What does not fit together.** Two decisions that cannot both hold. Where Whycheck can run your functions, also the cases nobody decided.
+- **What the code does.** A contract, a short text that your agent writes beside the sentences, says how your functions are called with plain values. Where there is one, every known call is run. A result that changed without a decision is a finding.
 - **What nobody asked for.** A changed line that no sentence asks for, such as a silent retry or a hidden default.
 
 `whycheck check` does this for a change, before every commit. `whycheck review` reads whole files for hard bugs and hidden behavior, before a release.
 
-A program runs the calls and compares the results. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that see nothing but that question. Whycheck itself needs no key, and you pay only for your agent. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
+A program runs the calls and compares the results. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that are given nothing but that question. Whycheck itself needs no key, and you pay only for your agent. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
 
 ## When you commit by hand, and in CI
 
-What the helpers answered is saved in `.whycheck/verdicts` and committed with the code. CI and a commit by hand read it there and start no model. A change that touches no sentence and no covered code passes at once. A change that nobody has judged yet is refused, and the message lists the questions that wait: ask your agent to run `whycheck check`.
+What the helpers passed is saved in `.whycheck/verdicts` and committed with the code. CI and a commit by hand read it there and start no model. A change that touches no sentence, no source and no covered code passes at once. A change that nobody has judged yet is refused, and the message lists the questions that wait: ask your agent to run `whycheck check`.
 
 ## Why not `CLAUDE.md`?
 
@@ -121,11 +123,11 @@ It is a good start, and on a strong model it may be enough. I gave seven request
 | List of decisions with tests, Claude Haiku, 3 runs | 6, 28 and 6 | 10 to 11 minutes |
 | Whycheck, Claude Haiku, 2 runs | 0 and 3 | 29 and 32 minutes |
 
-The 3 came from the talk and not from the code: Haiku did not tell the person what their wish would cost others. So Whycheck asks for at least Sonnet to lead the talk. What it adds to a list is the refusal: a commit that goes against a decision does not pass.
+The 3 came from the talk and not from the code: Haiku did not tell the person what their wish would cost others. So Whycheck asks for at least Sonnet to lead the talk. What it adds to a list is the refusal: where Whycheck can run your functions, a commit that changes a result against a decision does not pass.
 
 ## What it does not do
 
-- A model reads the changed lines, so something nobody asked for can slip through when no result shows it.
+- It is sure to see a broken decision only where it can run your functions and knows a call that shows it. For the rest a model reads the changed lines, and something can slip through.
 - It costs time and tokens. In my trials a check of one small change took from half a minute to three minutes and up to 2 dollars at list prices. A whole review of 211 files took ten minutes and 19 dollars.
 - I have not measured how often it stops a change that was fine.
 - It was tried on small products and in trials where a model played the person. No team has worked with it yet.
@@ -139,4 +141,4 @@ The 3 came from the talk and not from the code: Haiku did not tell the person wh
 
 [The docs](docs/index.md) say how to install Whycheck, how to begin in a product you already have, how to talk with your agent, and what every command, file and finding is. `whycheck docs` lists the same pages in the terminal, and `whycheck docs <topic>` prints one. How Whycheck is made: [design/architecture.md](design/architecture.md). Its own sentences, with the talks they come from: [.whycheck](.whycheck).
 
-Whycheck is free and open source under the [MIT license](LICENSE). Made by [Krzysztof Dudek](https://chrisdudek.com). Its sibling [Lawcheck](https://lawcheck.dev) holds how the code is built. Whycheck holds what the product does.
+Whycheck on the web: [chrisdudek.com/toolbox/whycheck](https://chrisdudek.com/toolbox/whycheck). It is free and open source under the [MIT license](LICENSE). Made by [Krzysztof Dudek](https://chrisdudek.com). Its sibling [Lawcheck](https://lawcheck.dev) holds how the code is built. Whycheck holds what the product does.

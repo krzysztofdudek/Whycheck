@@ -11,7 +11,7 @@ import { sitemap } from '../theme/sitemap.mjs';
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { facts } from './facts.ts';
 import { earlyTags, headTags } from './head.mjs';
-import { factParts } from './parts.mjs';
+import { factParts, markdownOf } from './parts.mjs';
 import { dated, questionsOf, typeset } from './words.mjs';
 
 const here = import.meta.dirname;
@@ -68,7 +68,7 @@ export function site() {
   return {
     texts: {
       [`${UNDER}/index.html`]: index.replace('{{head}}', () => headTags(shown, questionsOf(index), date)),
-      [`${UNDER}/llms.txt`]: pages['llms.txt'],
+      [`${UNDER}/llms.txt`]: markdownOf(pages['llms.txt']),
       [`${UNDER}/sitemap.xml`]: sitemap([{ address: HOME, date }]),
       '404.html': typeset(pages['404.html']),
       'vercel.json': read('public/vercel.json'),

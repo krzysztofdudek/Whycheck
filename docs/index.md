@@ -57,8 +57,8 @@ lost ticket   approved, kept
 ## What a check looks at
 
 - The words. Does the sentence say what the person said? Was their yes an answer to this, or to something else?
-- The sentences together. Which two cannot both hold, and which case did nobody decide?
-- The results. Whycheck runs your function on known calls and compares what comes out ([Have your functions run](contracts.md)).
+- The sentences together. Which two cannot both hold? Where Whycheck can run your functions: which case did nobody decide?
+- The results. Where a contract says how your functions are called, Whycheck runs them on known calls and compares what comes out ([Have your functions run](contracts.md)).
 - The changed lines. Does one do something that nobody asked for, such as a silent retry?
 
 A program runs the calls and compares the results. The questions about words and lines go to [helpers](concepts.md#helper): subagents that your own agent starts, one for each question. Whycheck needs no key for them. You pay for your agent.

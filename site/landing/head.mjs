@@ -13,7 +13,7 @@ const attribute = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&
 const pair = ([key, value]) => (value === '' ? ` ${key}` : ` ${key}="${attribute(value)}"`);
 const tag = ([name, attributes]) => `<${name}${Object.entries(attributes).map(pair).join('')}>`;
 
-const software = ({ definition, version, systems, node, git, date: released }) => ({
+const software = ({ definition, version, systems, node, git, tar, date: released }) => ({
   '@type': 'SoftwareApplication',
   '@id': SOFTWARE_ID,
   isPartOf: ref(WEBSITE['@id']),
@@ -26,7 +26,7 @@ const software = ({ definition, version, systems, node, git, date: released }) =
   operatingSystem: systems.replace(' and ', ', '),
   softwareVersion: version,
   dateModified: released,
-  softwareRequirements: `${node}, ${git}`,
+  softwareRequirements: `${node}, ${git}, ${tar}`,
   softwareHelp: { '@type': 'CreativeWork', name: 'Whycheck documentation', url: DOCS_HOME },
   releaseNotes: `${GITHUB}/blob/main/CHANGELOG.md`,
   license: `https://spdx.org/licenses/${manifest.license}.html`,

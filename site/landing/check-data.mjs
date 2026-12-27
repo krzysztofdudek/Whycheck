@@ -48,6 +48,8 @@ export function llmsProblems(text, facts) {
   const lines = text.split('\n');
   if (lines[0] !== '# Whycheck') out.push('llms.txt does not open with the heading # Whycheck');
   if (!lines.includes(`> ${facts.head.definition}`)) out.push('llms.txt does not say what Whycheck is in the sentence of the page');
+  const html = /<\/?[a-z][^>\n]*>|&(?:lt|gt|quot|amp);/.exec(text.replace(/`[^`\n]*`/g, ''));
+  if (html) out.push(`llms.txt holds HTML: ${html[0]}`);
   const hasBlock = (commands) => text.includes(['```', ...commands, '```'].join('\n'));
   if (!hasBlock(facts.install)) out.push(`llms.txt does not give the install command ${facts.install.join('; ')}`);
   if (!hasBlock(facts.gate)) out.push('llms.txt does not give the commands of the check before a commit');

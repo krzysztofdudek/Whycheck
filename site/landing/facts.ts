@@ -9,12 +9,15 @@ export function releaseDate(version: string): string {
   return line.slice(line.indexOf('(') + 1, -1);
 }
 
+// The pages of the documentation behind its front page.
+const topicsOf = (): { id: string; title: string }[] => JSON.parse(fragments.read('docs/topics.json')).filter(({ id }: { id: string }) => id !== 'index');
+
 const START = 'Start in four steps';
 
 export function needsOf(paragraph: string) {
-  const found = / needs (Node \S+ or later) and (git)\. It runs on ([^.]+)\.$/.exec(paragraph);
-  if (!found) throw new Error(`site/landing: README.md no longer says "needs Node … and git. It runs on …": ${paragraph}`);
-  return { node: found[1]!, git: found[2]!, systems: found[3]! };
+  const found = / needs (Node \S+ or later), (git \S+ or later) and (tar)\. It runs on ([^.]+)\.$/.exec(paragraph);
+  if (!found) throw new Error(`site/landing: README.md no longer says "needs Node …, git … and tar. It runs on …": ${paragraph}`);
+  return { node: found[1]!, git: found[2]!, tar: found[3]!, systems: found[4]! };
 }
 
 const needs = (): string => fragments.paragraph('README.md', START, 'Whycheck needs');
@@ -83,7 +86,7 @@ export function notesOf(step: string, tried: string): Record<string, string> {
 // A short heading for each limit of README.md, by its opening words. The build stops when README.md gains a limit that the page does not show.
 const LIMIT_NAMES: Record<string, string> = {
   'It was tried on small products': 'It is new.',
-  'A model reads the changed lines': 'It can miss something.',
+  'It is sure to see a broken decision': 'It can miss something.',
   'I have not measured': 'It may stop a good change.',
   'A hook can be skipped': 'A commit can go around it.',
   'It was tried live in Claude Code': 'It is tried in one agent.',
@@ -128,6 +131,7 @@ export function facts() {
   return {
     head: head(),
     links: { github: GITHUB, npm: NPM },
+    topics: topicsOf(),
     license: `${manifest.license} license`,
     install: ['npm install --global whycheck'].filter((command) => step('Install the tool').join(' ').includes(`\`${command}\``)),
     agents: agentsOf(fragments.item('README.md', START, 'Add the plugin')),
@@ -149,6 +153,7 @@ export function facts() {
       without: inline(without),
       refused: sentence(STORY, 'And when the code').replace(/^And when/, 'When'),
       first: sentence(STORY, 'This is the first of').replace(/:$/, '.'),
+      sums: readme(STORY, 'An hour costs'),
       gate: inline(step('In your repository run').slice(1).join(' ')),
       tell: inline(step('Tell your agent').slice(1).join(' ')),
       debt: `${sentence(START, 'You do not have to')} ${sentence(START, 'What was there before')}`,
