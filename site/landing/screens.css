@@ -10,6 +10,10 @@
   .tag { display: block; }
   .say { margin-top: .6em; }
 }
+@media (max-width: 19em) {
+  .field:not(.story *) :is(h2, h3, p, dt, dd, summary, summary *, .keep, .short, a) { white-space: normal; text-wrap: wrap; overflow-wrap: anywhere; }
+  .steps > li > *, .facts > *, .limits > *, .asked > * { min-width: 0; }
+}
 @media (max-width: 21.8em) { td .keep { white-space: normal; } }
 @media (max-width: 299px) {
   .short { white-space: normal; }
@@ -191,7 +195,8 @@
 }
 
 @media print {
-  .first { min-height: 0; }
+  .first { overflow-x: visible; }
+  .view { display: block; min-height: 0; }
   .field, .thing, .paper, .copy, h1 b { background: none; color: CanvasText; box-shadow: none; }
   .field { padding-block: 1rem; }
   .thing, .paper, .copy { border: 1px solid; }
