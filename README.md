@@ -112,7 +112,7 @@ Keep your tests. A test says that a lost ticket costs 50. It does not say that A
 
 ## Why not a list of decisions in a file?
 
-It is a good start, and on a strong model it may be enough. I gave seven requests in a row to an agent that works on one small program, and compared the program with the right results on 242 calls.
+It is a good start, and on a strong model it may be enough. I gave seven requests in a row to an agent that works on one small program, and compared the program at the end with what the people had decided by then, on 242 calls.
 
 | | Wrong results at the end | Time |
 |---|---|---|
