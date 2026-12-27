@@ -24,12 +24,25 @@ function showPlace(): void {
   });
 }
 
+// The fonts of a first visit come after the browser has gone to the place in the address, and the text above that place then changes its height.
+async function keepPlace(): Promise<void> {
+  if (location.hash === '') return;
+  const left = new AbortController();
+  for (const kind of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(kind, () => left.abort(), { once: true, passive: true, signal: left.signal });
+  await document.fonts.ready;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!left.signal.aborted) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    left.abort();
+  }));
+}
+
 export default {
   extends: DefaultTheme,
   Layout: {
     setup() {
       const { isDark, page, theme } = useData();
       onMounted(showPlace);
+      onMounted(keepPlace);
       watch(() => page.value.relativePath, showPlace, { flush: 'post' });
       // The parts of a page would fade to the other colors at different speeds.
       provide('toggle-appearance', () => {

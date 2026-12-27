@@ -242,4 +242,4 @@ tbody td { font: 850 clamp(1.2rem, 2.3vw, 2.8rem)/1.1 var(--head); letter-spacin
 .lost { min-height: calc(100svh - var(--cd-bar) - var(--cd-tool-bar)); display: grid; }
 .lost .field { display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; }
 .lost h1 { padding: 0; font-size: clamp(3rem, 11vw, 11rem); }
-.lost .links a { color: inherit; font-size: 1.2rem; }
+.lost .links a { min-width: min-content; color: inherit; font-size: 1.2rem; }

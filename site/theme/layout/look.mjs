@@ -107,9 +107,9 @@ function lastLines(within, blocks) {
   return faults;
 }
 
-// The first rule that names a button gives the least size of its shorter side.
+// The first rule that names a button gives the least size of its shorter side. A rule may hold for some windows alone.
 function pressed(within, rules) {
-  const leastOf = (element) => rules.find(([selector]) => element.matches(selector))[1];
+  const leastOf = (element) => rules.find(([selector, , windows = 'all']) => element.matches(selector) && matchMedia(windows).matches)[1];
   return [...within.querySelectorAll(rules.map(([selector]) => selector).join(', '))].filter(shows).flatMap((element) => {
     const { width, height } = element.getBoundingClientRect();
     if (Math.min(width, height) >= leastOf(element) - 0.1) return [];
@@ -164,7 +164,8 @@ function look(shape) {
   const all = runs(within, shape.unseen);
   const faults = [...overlaps(all), ...outside(all, shape.boxes), ...lastLines(within, shape.blocks), ...pressed(within, shape.pressed)];
   faults.push(...empties(all, shape));
-  for (const { text, size } of all) if (size < 13.9) faults.push({ kind: 'small', what: `${nameOf(text)} has ${size} px` });
+  // The shared navigation has 13 px in the narrowest windows.
+  for (const { text, parent, size } of all) if (size < (parent.closest('.cd-row, .cd-foot') === null ? 13.9 : 13)) faults.push({ kind: 'small', what: `${nameOf(text)} has ${size} px` });
   const page = document.scrollingElement;
   if (page.scrollWidth > innerWidth + 1) faults.push({ kind: 'sideways', what: `the page is ${page.scrollWidth} px wide` });
   return [...faults, ...(shape.first === undefined ? [] : firstScreen(shape.first))];

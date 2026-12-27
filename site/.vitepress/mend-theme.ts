@@ -52,10 +52,14 @@ const PATCHES: Patch[] = [
   { file: /[\\/]VPDoc\.vue$/, from: /<div\n {4}class="VPDoc"/, to: '<main\n    id="main"\n    tabindex="-1"\n    class="VPDoc"' },
   { file: /[\\/]VPDoc\.vue$/, from: /<main class="main">([\s\S]*?)<\/main>/, to: '<div class="main">$1</div>' },
   { file: /[\\/]VPDoc\.vue$/, from: /(<slot name="doc-bottom" \/>\n) {2}<\/div>/, to: '$1  </main>' },
-  // The site bar of chrisdudek.com is the banner of the page and holds the link that skips the bars, so the bar of the theme is no second banner and brings no second link.
-  { file: /[\\/]VPNav\.vue$/, from: /<header (v-if="hasNavbar" class="VPNav">[\s\S]*?)<\/header>/, to: '<div $1</div>' },
+  // The site bar of chrisdudek.com is the banner of the page and holds the link that skips the bars, so the bar of the theme is no second banner and brings no second link. Like the bar of the tool on the page, it is one navigation with the name in it.
+  { file: /[\\/]VPNav\.vue$/, from: /<header (v-if="hasNavbar" class="VPNav">[\s\S]*?)<\/header>/, to: '<nav aria-label="Whycheck" $1</nav>' },
   { file: /[\\/]VPSkipLink\.vue$/, from: / {2}<a\n[\s\S]*?<\/a>\n/, to: '' },
-  { file: /[\\/]VPNavBarMenu\.vue$/, from: /Main Navigation/, to: 'Whycheck' },
+  {
+    file: /[\\/]VPNavBarMenu\.vue$/,
+    from: /<nav\n( {4}v-if="theme\.nav"\n) {4}aria-labelledby="main-nav-aria-label"\n([\s\S]*?) {4}<span id="main-nav-aria-label"[\s\S]*?<\/span>\n([\s\S]*?)<\/nav>/,
+    to: '<div\n$1$2$3</div>',
+  },
   // The theme only colors the link of the place a reader is in. "Docs" is that page on the first one, and the part it belongs to on the others.
   {
     file: /[\\/]VPNavBarMenuLink\.vue$/,
