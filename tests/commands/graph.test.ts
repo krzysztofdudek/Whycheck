@@ -13,6 +13,7 @@ import { onMessage, prime } from '../../src/commands/prime.ts';
 import { say } from '../../src/commands/say.ts';
 import { accept, stories } from '../../src/commands/stories.ts';
 import { withQuestions } from '../../src/commands/with-questions.ts';
+import type { Stopped } from '../../src/core/report/fault.ts';
 import type { Question } from '../../src/ports/models.ts';
 import { answers, kindOf } from '../doubles/answers.ts';
 import type { World } from '../doubles/outside.ts';
@@ -147,11 +148,24 @@ test('init writes settings that can be read, once, and the gate is set once', as
   await init(world, []);
   assert.match((await check(world, graph)).text, /PASS +0 sentences/);
   await assert.rejects(init(world, []), /already there/);
-  assert.match((await hook(world)).text, /a commit passes only when/);
+  assert.match((await hook(world, null)).text, /a commit passes only when/);
   assert.match(world.tree.hook ?? '', /^#!\/bin\/sh\n[\s\S]*whycheck check --commit \|\| exit 1/);
-  assert.match((await hook(world)).text, /is set in/);
+  assert.match((await hook(world, null)).text, /is set in/);
   world.tree.hook = '#!/bin/sh\nnpm test\n';
-  await assert.rejects(hook(world), /another hook already/);
+  await assert.rejects(hook(world, null), /another hook already/);
+});
+
+test('the gate names the folder of a graph that lies elsewhere, and only a hook of Whycheck itself is written anew', async () => {
+  const world = outside({ now: carPark() });
+  await hook(world, null);
+  assert.match((await hook(world, "/srv/Ania's graphs/car park")).text, /a commit passes only when/);
+  assert.ok(world.tree.hook?.includes(`\n  whycheck check --commit --scope '/srv/Ania'\\''s graphs/car park' || exit 1\n`), world.tree.hook);
+  assert.match((await hook(world, "/srv/Ania's graphs/car park")).text, /is set in/);
+  world.tree.hook = '#!/bin/sh\nnpm test\nwhycheck check --commit || exit 1\n';
+  const mixed = world.tree.hook;
+  await assert.rejects(hook(world, '/graphs'), (error: Stopped) => error.fault.next.includes("--scope '/graphs'"));
+  assert.equal(world.tree.hook, mixed);
+  assert.match((await hook(world, null)).text, /is set in/);
 });
 
 test('a sentence holds only in its period', async () => {

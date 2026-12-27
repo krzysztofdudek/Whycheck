@@ -265,7 +265,7 @@ Writes `.whycheck/config.yaml` and `.whycheck/.gitattributes`. The names you giv
 
 `whycheck hook`
 
-Puts `whycheck check --commit` before each commit of this clone ([The commit hook and CI](ci.md)).
+Puts `whycheck check --commit` before each commit of this clone ([The commit hook and CI](ci.md)). With `--scope` the hook keeps the folder of the graph ([A graph outside the repository](#a-graph-outside-the-repository)). It writes over no other hook.
 
 ## whycheck doctor
 
@@ -306,6 +306,12 @@ Lists these pages by section, or prints one. It needs no graph, no repository an
 $ whycheck --scope ../decisions/parking init
 ```
 
-The folder has to lie in a git repository of its own. The sentences are compared with the last commit there, and the code with the base of the product. Set `WHYCHECK_SCOPE` in the environment you commit from, because the commit hook does not keep the option.
+The folder has to lie in a git repository of its own. The sentences are compared with the last commit there, and the code with the base of the product. Give the option to `whycheck hook` too. The hook then keeps the folder, and each commit is checked against the graph there:
+
+```text
+$ whycheck --scope ../decisions/parking hook
+```
+
+If you move the folder, run it again with the new place.
 
 Next: [The files in .whycheck](files.md)

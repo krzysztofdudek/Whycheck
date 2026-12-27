@@ -81,6 +81,7 @@ const readArguments = (args: string[]) => parseArgs({ args, options: OPTIONS, al
 
 interface Asked {
   outside: Outside;
+  scope: string | null;
   rest: string[];
   values: ReturnType<typeof readArguments>['values'];
 }
@@ -102,7 +103,7 @@ const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   check: ({ outside, values }) => check(outside, { base: values.base ?? null, full: values.full === true, graph: values.graph === true, commit: values.commit === true }),
   review: ({ outside, values }) => review(outside, { base: values.base ?? null, full: values.full === true }),
   again: ({ outside, rest }) => again(outside, rest.join(' ')),
-  hook: ({ outside }) => hook(outside),
+  hook: ({ outside, scope }) => hook(outside, scope),
   init: ({ outside, rest }) => init(outside, rest),
   doctor: ({ outside }) => doctor(outside),
   ended: ({ outside }) => ended(outside, input()),
@@ -125,7 +126,7 @@ async function run(args: string[]): Promise<Answer> {
   const found = place(name, values.scope || process.env.WHYCHECK_SCOPE || undefined);
   if (found !== null) {
     const outside = openOutside(found.root, found.scope);
-    return withQuestions(outside.models, () => command({ outside, rest, values }));
+    return withQuestions(outside.models, () => command({ outside, scope: found.scope, rest, values }));
   }
   if (name === 'prime' || name === 'ended') return { text: '', exit: 0 };
   if (name === 'init') throw new Stopped({ kind: 'whycheck', where: process.cwd(), why: 'there is no git repository here', next: 'git init' });
