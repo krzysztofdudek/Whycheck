@@ -1,6 +1,6 @@
 # Architecture
 
-For whoever changes the code. What a user meets is in [commands.md](commands.md), and why, in the graph, `.whycheck/graph/`. The law, `.lawcheck/law.yaml`, holds this page's structure.
+For whoever changes the code. What a user meets is drawn in [commands.md](commands.md), and why, in the graph, `.whycheck/graph/`. The law, `.lawcheck/law.yaml`, holds this page's structure.
 
 Whycheck is TypeScript that Node 24 runs without a build. Types are erased and never compiled, so there are no enums and no parameter properties. Its packages are `yaml` for its files, and `@chrisdudek/runes` with `web-tree-sitter` for the names that a file declares and uses.
 
@@ -23,7 +23,8 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
 | `script` | `scripts/`: what whoever works on Whycheck runs by hand. |
-| `command-page` | [commands.md](commands.md): what the user meets. The command `docs` prints it. |
+| `command-page` | [commands.md](commands.md): the drawing of what the user meets, for whoever builds Whycheck. |
+| `docs-page` | `docs/`: the docs for the user, with `docs/topics.json`, the list of its pages. The command `docs` prints them. |
 | `law-document` | This page and the law, which name the same things. |
 
 ### Inside core
@@ -78,6 +79,14 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 ## The plugin
 
 Whycheck comes in two parts. The package `whycheck` on npm is the program: `npm run build` turns `src/` into `dist/`, because Node runs no TypeScript below `node_modules`. The plugin in `plugin/` holds the hooks and the skill, and starts the `whycheck` it finds on `PATH`. CI and the gate before a commit use the same command: [ci.yml](ci.yml) is a workflow to copy.
+
+## The docs
+
+`docs/` holds the docs of the user, in Markdown. They are one text: a person on the web and an agent in the terminal read the same files, so nothing in them is written for one of the two. `docs/topics.json` lists the pages, each with its title and section. The package carries the folder, and `whycheck docs <topic>` prints a page as it is. Only a link to another page is written as `(whycheck docs <topic>)`, because a terminal follows no link.
+
+A page has at most 30,000 characters. One that grows past that is divided. `docs/changelog.md` is `CHANGELOG.md` with one line at its end, and the command leaves out its oldest releases when it is too long. The tests hold all of this, and run the page `quick-start` as it stands: every command in it has to print what the page shows.
+
+A page says what this version does. How Whycheck is made stands here and not there, and the drawings in `commands.md` are for whoever builds it.
 
 ## The page on the web
 

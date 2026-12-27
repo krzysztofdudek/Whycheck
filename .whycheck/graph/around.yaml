@@ -35,8 +35,28 @@ doctor:
   agreed: {source: "2026-12-27 Krzysztof, a yes to four sentences", quote: Yes., of: cd1727b0}
 
 docs:
-  text: The command docs prints the page about the commands, or the part about one of them.
-  from: [errors help]
-  chosen: The whole sentence.
+  text: The docs of Whycheck are one text for people and for agents. A person on the web and an agent in the terminal read the same words from the same files, and no page and no part of a page is only for one of them.
+  from:
+    - {source: "2026-12-27 Krzysztof, docs", quote: "The point is that docs for a person and for an agent is identical."}
   at: src/commands/docs.ts#docs
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7afca587}
+
+docs in the terminal:
+  text: The command docs lists the pages of the docs by section, and docs with the name of a page prints that page as its file is. Only a link to another page is written otherwise, as the command that prints that page. The pages travel in the package, so the command needs no network and no graph. A name that is no page gets the nearest one, and the command exits with 2.
+  from:
+    - {source: "2026-12-27 Krzysztof, docs", quote: "docs is to be available to the agent in the same way as it is in Lawcheck"}
+    - docs
+    - errors help
+  chosen: The list by section, what becomes of a link, and what a wrong name gets. All of it is as in Lawcheck.
+  at: [src/commands/docs.ts#docs, src/core/report/pages.ts#forTerminal]
+
+docs fit into one reading:
+  text: No page of the docs is longer than 30,000 characters, because Claude Code hands an agent only the beginning of a longer output. A page that would be longer is divided for everybody. The changelog alone may grow past that, and then the command prints its newest releases and says where the whole of it is.
+  from: [docs in the terminal]
+  chosen: The whole sentence, as in Lawcheck.
+  at: src/core/report/pages.ts#fitChangelog
+
+docs on the web:
+  text: On the web the docs are in toolbox/whycheck/docs, and not on GitHub Pages.
+  from:
+    - {source: "2026-12-27 Krzysztof, docs", quote: "docs is to be in toolbox/<tool>/docs."}
+    - {source: "2026-12-27 Krzysztof, docs", quote: "Not on GitHub Pages."}

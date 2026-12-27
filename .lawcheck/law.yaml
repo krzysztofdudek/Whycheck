@@ -30,7 +30,7 @@ types:
       program:
         about: Reads the arguments and the environment, opens the adapters, runs one command, prints and exits.
         paths: ["src/cli.ts"]
-        may_use: [command, adapter, port, core, command-page]
+        may_use: [command, adapter, port, core, docs-page]
       command:
         about: One command. It calls steps and returns a text and an exit code.
         paths: ["src/commands/*.ts"]
@@ -81,8 +81,11 @@ types:
     may_use: [script, source]
     rules: [functions-stay-small, files-stay-small, catches-say-why, models-are-settings]
   command-page:
-    about: What the user meets. The command docs prints it.
+    about: The drawing of what the user meets, for whoever builds Whycheck.
     paths: ["design/commands.md"]
+  docs-page:
+    about: The docs for the user, one text for people and agents, and the list of its pages. The command docs prints them.
+    paths: ["docs/*.md", "docs/topics.json"]
   law-document:
     about: The architecture page and the law, which name the same types and rules.
     paths: ["design/architecture.md", ".lawcheck/law.yaml"]

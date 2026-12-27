@@ -250,7 +250,24 @@ It is for a finding that is none. When the person wants what the code does, that
 
 ## whycheck init, doctor, docs
 
-`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the gate before a commit and the decision model, and says what is missing without each. `docs [<topic>]` prints this page or a part of it.
+`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the gate before a commit and the decision model, and says what is missing without each.
+
+`docs` lists the pages of `docs/` by section, and `docs <topic>` prints one as its file is. A link to another page, `[CI](ci.md)`, is printed as `CI (whycheck docs ci)`. Neither needs a graph.
+
+```
+$ whycheck docs
+whycheck docs: 18 topics; whycheck docs <topic> prints one
+
+Start
+  index    Whycheck
+  install  Install
+  …
+
+$ whycheck docs instal
+whycheck: there is no topic instal; the nearest is install, and whycheck docs lists them all
+```
+
+The second exits with 2.
 
 ## whycheck check [--base <ref>] [--graph] [--full]
 
