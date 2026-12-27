@@ -17,7 +17,7 @@
   font-size: clamp(100%, calc(.42vw + .62rem), 125%);
   --vp-layout-max-width: 92rem;
   --vp-sidebar-width: 17.5rem;
-  --vp-nav-height: 4rem;
+  --vp-nav-height: var(--cd-tool-bar);
   --side: clamp(16px, 3.4vw, 3.5rem);
   --menu: 1.5rem;
   --outer: max(0px, (100vw - var(--vp-layout-max-width)) / 2);
@@ -74,7 +74,8 @@
 }
 
 body { font-weight: 450; font-size: 1rem; }
-:focus-visible, button:focus-visible { outline: 3px solid var(--letters) !important; outline-offset: 3px; border-radius: 2px; }
+:where(#app) :focus-visible, :where(#app) button:focus-visible { outline: 3px solid var(--letters) !important; outline-offset: 3px; border-radius: 2px; }
+#main { outline: none !important; }
 .opening.first :focus-visible, .foot :focus-visible { outline-color: var(--white) !important; }
 
 .DocSearch-Button { border-radius: 10px; }
@@ -112,8 +113,7 @@ body { font-weight: 450; font-size: 1rem; }
 }
 
 @media (min-width: 960px) {
-  .VPSidebar { top: calc(var(--vp-nav-height) + 2px) !important; width: calc(var(--outer) + var(--vp-sidebar-width)) !important; }
-  .VPContent.has-sidebar { padding-left: calc(var(--outer) + var(--vp-sidebar-width)) !important; padding-right: 0 !important; }
+  .VPSidebar { top: calc(var(--vp-nav-height) + 2px) !important; }
 }
 @media (max-width: 959px) {
   .VPLocalNav button { display: flex !important; }
@@ -129,8 +129,8 @@ body { font-weight: 450; font-size: 1rem; }
 .VPLocalNavOutlineDropdown .top-link { font-size: 1rem !important; border-bottom: 2px solid var(--edge); }
 .VPLocalNavOutlineDropdown .outline-link { padding-block: .55rem !important; font-size: 1rem !important; }
 @media (min-width: 960px) {
-  .VPLocalNav.has-sidebar { padding-left: calc(var(--outer) + var(--vp-sidebar-width)) !important; top: calc(var(--vp-nav-height) + 2px) !important; border-bottom: 2px solid var(--edge) !important; }
-  .VPLocalNavOutlineDropdown .items { left: calc(var(--outer) + var(--vp-sidebar-width) + var(--side)) !important; }
+  .VPLocalNav.has-sidebar { top: calc(var(--vp-nav-height) + 2px) !important; border-bottom: 2px solid var(--edge) !important; }
+  .VPLocalNavOutlineDropdown .items { left: var(--side) !important; }
 }
 
 /* The band with the title */

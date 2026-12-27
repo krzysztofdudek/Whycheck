@@ -35,7 +35,13 @@ The check of the built folder holds all of these. The path stands in `../theme/a
 | `layout/` | says what the page is made of, for the script that looks at every screen |
 | `public/` | the card, and the headers and the redirect of the host |
 
-The bar at the top and the footer, both of the page and of the documentation, stand in `site/theme/frame.mjs`: their links, their words and their markup. Their look is in `frame-page.css` and `frame-docs.css` beside it. The build puts them into `index.html` and `404.html` at `{{frame:bar}}`, `{{frame:foot}}` and `{{frame:lost}}`.
+The page, the documentation and the 404 page have the bars and the footer of the whole of chrisdudek.com. Their markup and styles come from one text that the site and its tools share, and `site/theme/navigation/` holds a copy of it with its version. Change nothing there by hand. When a new version of the text comes, take it:
+
+```sh
+node site/theme/navigation/take.mjs <the text>
+```
+
+`site/theme/frame.mjs` puts the name and the addresses of Whycheck into that copy, for all three kinds of page. In the documentation the second bar is the bar of VitePress with the same look (`frame-docs.css`), because it also holds the search and the switch. `frame-page.css` fits the first screen of the page to what the bars leave of the window. `frame-check.mjs` is the part of both checks that finds a changed copy, a page without a bar or the footer, and a link to another part of chrisdudek.com without `target="_self"`, which the router of VitePress would keep.
 
 What the page shares with the documentation lies in `site/theme/`: the colors in `tokens.json`, the fonts, the address, the icons, the data about the site and its author, the sitemap, the script of the visits, the marks in what Whycheck prints, and the script that looks at every screen.
 

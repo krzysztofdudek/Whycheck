@@ -1,7 +1,8 @@
 import DefaultTheme from 'vitepress/theme-without-fonts';
 import { useData } from 'vitepress';
-import { h, onMounted, provide, watch, watchEffect } from 'vue';
+import { h, onMounted, provide, watch } from 'vue';
 import 'virtual:whycheck-brand.css';
+import '../../theme/navigation/bars.css';
 import '../../theme/headline.css';
 import '../../theme/fonts.css';
 import '../../theme/frame-docs.css';
@@ -30,11 +31,6 @@ export default {
       const { isDark, page, theme } = useData();
       onMounted(showPlace);
       watch(() => page.value.relativePath, showPlace, { flush: 'post' });
-      // The bar of a phone's browser takes the color of the page, and a reader can change that with the switch.
-      watchEffect(() => {
-        if (import.meta.env.SSR) return;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.value.grounds[isDark.value ? 'dark' : 'light']);
-      });
       // The parts of a page would fade to the other colors at different speeds.
       provide('toggle-appearance', () => {
         const { classList } = document.documentElement;
@@ -46,7 +42,7 @@ export default {
         'nav-bar-title-before': Wordmark,
         'doc-top': () => h(Opening),
         'doc-after': () => h(Onward),
-        'layout-bottom': () => h('footer', { class: 'foot', innerHTML: theme.value.foot }),
+        'layout-bottom': () => h('section', { class: 'foot', 'aria-label': 'About this documentation', innerHTML: theme.value.end }),
       });
     },
   },

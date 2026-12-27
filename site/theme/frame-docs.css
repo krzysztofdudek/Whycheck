@@ -1,27 +1,46 @@
-/* The bar */
-.name { font: 800 1.45rem/1 var(--head); letter-spacing: -.02em; }
-.VPNav { box-shadow: 0 2px 0 var(--edge); }
+/* The bar of the documentation: VitePress's own, because it also holds the search, the switch and the dots, with the look of the tool bar of navigation/bars.css. */
+.VPNav { background: var(--cd-tool-ground); color: var(--cd-tool-letters); box-shadow: 0 2px 0 var(--edge); }
 .VPNavBar .divider, .VPNavBar .content-body > ::before { display: none !important; }
 .VPNavBar .title { border: 0 !important; }
-.VPNavBar .wrapper { padding: 0 var(--side) !important; }
+.VPNavBar .wrapper { padding: 0 var(--cd-side) !important; }
 .VPNavBar .container { max-width: none !important; }
-.VPNavBarMenuLink { font-size: 1rem !important; font-weight: 550 !important; }
-.VPNavBarMenuLink:hover { text-decoration: underline; text-underline-offset: .18em; }
-.VPNavBarMenuLink::after { display: none !important; }
+.VPNavBarTitle { display: flex; align-items: center; height: var(--vp-nav-height); }
+.VPNavBar a.title { display: inline-flex; width: auto !important; height: 44px !important; margin-left: calc(-.375 * var(--cd-size)); padding: 0 calc(.375 * var(--cd-size)) !important; }
+.VPNavBar .name { font: 800 calc(1.2 * var(--cd-size))/1 var(--cd-head); letter-spacing: -.02em; }
+.VPNavBarMenu { align-items: center; gap: clamp(0px, 10vw - 38px, max(28px, 2vw)); }
+.VPNavBar .VPNavBarMenuLink { justify-content: center; min-width: 44px; min-height: 44px; padding: 0 calc(.375 * var(--cd-size)); font: 550 var(--cd-size)/1 var(--cd-text) !important; }
+.VPNavBar a.title:hover .name, .VPNavBarMenuLink:hover, .VPNavBarMenuLink[aria-current] { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .3em; }
+.VPNavBar a.title:focus-visible, .VPNavBarMenuLink:focus-visible { outline-offset: -3px !important; }
 
-@media (min-width: 960px) {
-  .VPNavBar.has-sidebar .VPNavBarSearch { padding-left: 0 !important; }
-  .VPNavBar.has-sidebar .wrapper { padding: 0 !important; }
-  .VPNavBar.has-sidebar .title { width: calc(var(--outer) + var(--vp-sidebar-width)) !important; padding: 0 0 0 calc(var(--outer) + var(--menu)) !important; background: var(--ground); }
-  .VPNavBar.has-sidebar .title .title { width: auto !important; padding: 0 !important; }
-  .VPNavBar.has-sidebar .content { padding: 0 calc(var(--outer) + var(--side)) 0 calc(var(--outer) + var(--vp-sidebar-width) + var(--side)) !important; }
+/* A phone has room for the name, "Docs", the search and the dots. The other link and the switch are behind the dots. */
+@media (max-width: 767px) {
+  .VPNavBarMenu { display: flex !important; order: -1; }
+  .VPNavBarMenuLink:not([aria-current]), .VPNavScreenMenuLink:not([target]) { display: none !important; }
+  .VPNavScreen { position: absolute !important; top: 100% !important; bottom: auto !important; height: calc(100svh - var(--vp-nav-height)); }
 }
 
-/* The theme hides the switch behind three dots on a tablet, where it has room for it. */
+/* The theme hides the switch behind the dots on a tablet, where it has room for it. */
 @media (min-width: 768px) {
   .VPNavBarExtra { display: none !important; }
   .VPNavBarAppearance { display: flex !important; align-items: center; padding-left: .8rem; }
 }
+
+/* The site bar scrolls away, the bar of the tool and the menu stay, and the menu ends where the footer begins. The theme fixes both to the window, where the site bar and the footer would lie under them. */
+@media (min-width: 960px) {
+  :root { scroll-padding-top: calc(var(--vp-nav-height) + 1rem); }
+  .Layout { display: grid !important; grid-template: auto auto 1fr auto / calc(var(--outer) + var(--vp-sidebar-width)) minmax(0, 1fr); }
+  .Layout > span { position: absolute; }
+  .VPNav { position: sticky !important; top: 0 !important; grid-area: 1 / 1 / 2 / -1; }
+  .VPLocalNav { grid-area: 2 / 2; }
+  .VPSidebar.VPSidebar { position: sticky !important; bottom: auto !important; grid-area: 2 / 1 / 5 / 2; align-self: start; box-sizing: border-box; width: auto !important; height: calc(100vh - var(--vp-nav-height) - 2px); }
+  .VPContent.VPContent.has-sidebar { grid-area: 3 / 2; margin: 0 !important; padding: 0 !important; }
+  .VPNavBar.has-sidebar .VPNavBarSearch { padding-left: 0 !important; }
+  .VPNavBar.has-sidebar .wrapper { padding: 0 !important; }
+  .VPNavBar.has-sidebar .container > .title { width: calc(var(--outer) + var(--vp-sidebar-width)) !important; padding: 0 0 0 var(--cd-side) !important; background: none; }
+  .VPNavBar.has-sidebar .container > .content { padding: 0 var(--cd-side) 0 calc(var(--outer) + var(--vp-sidebar-width) + var(--side)) !important; }
+}
+@media (max-width: 959px) { :root { scroll-padding-top: 4.4rem; } }
+
 .VPSwitch { width: 52px !important; height: 30px !important; border: 2px solid var(--edge) !important; border-radius: 15px !important; }
 .VPSwitch .check { top: 2px !important; left: 2px !important; width: 22px !important; height: 22px !important; background: var(--yellow) !important; }
 .VPSwitch .icon { width: 22px !important; height: 22px !important; }
@@ -34,7 +53,7 @@
 .VPNavBarHamburger:not(.active) .middle { left: 7.5px; }
 .VPNavBarHamburger:not(.active) .bottom { left: 15px; }
 
-/* The footer */
+/* The documentation's own end, above the footer */
 .foot { position: relative; padding: 1.8rem calc(var(--outer) + var(--side)) 2rem var(--side); background: var(--night); color: var(--mist); font-size: .95rem; line-height: 1.6; }
 .dark .foot { background: var(--file); }
 .foot a { color: var(--white); text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
@@ -42,4 +61,4 @@
 .foot p { text-wrap: balance; }
 .foot .links { display: flex; flex-wrap: wrap; gap: 0 .7rem; margin: 0 -.4rem .3rem; }
 .foot .links a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-inline: .4rem; font-weight: 600; }
-@media (min-width: 960px) { .foot { padding-left: calc(var(--outer) + var(--vp-sidebar-width) + var(--side)); } }
+@media (min-width: 960px) { .foot { grid-area: 4 / 2; } }

@@ -107,7 +107,7 @@ export function factParts(shown) {
     version: `<span class="version">${shown.head.version}</span>`,
     ahead: shown.head.ahead ? AHEAD(shown.head.version) : '',
     license: shown.license,
-    author: `<a href="${AUTHOR.url}">${AUTHOR.name}</a>`,
+    author: `<a href="${AUTHOR.url}" target="_self">${AUTHOR.name}</a>`,
     'llms:install': shown.install.join('\n'),
     'llms:codex-note': shown.notes.Codex,
     'llms:author': `[${AUTHOR.name}](${AUTHOR.url})`,

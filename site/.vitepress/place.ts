@@ -9,6 +9,7 @@ type Topic = { id: string; title: string };
 interface Link {
   text: string;
   link: string;
+  target?: string;
 }
 
 // What the theme draws around the text of a page. It travels in the front matter, the one part of a page's data that VitePress leaves alone.
@@ -33,7 +34,7 @@ const pathOf = (id: string): string => (id === 'index' ? '/' : `/${id}`);
 const linkTo = (id: string, text = titleOf(id)): Link => ({ text, link: pathOf(id) });
 
 // The steps from the product to the page, the page itself left out.
-export const trailOf = (id: string): Link[] => (id === 'index' ? [] : [{ text: SITE_NAME, link: HOME }, { text: 'Documentation', link: '/' }]);
+export const trailOf = (id: string): Link[] => (id === 'index' ? [] : [{ text: SITE_NAME, link: HOME, target: '_self' }, { text: 'Documentation', link: '/' }]);
 
 // Written here and not in the browser, where the first date of a page costs a phone more time than the rest of the block.
 const inWords = (date: string) => ({

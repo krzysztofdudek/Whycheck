@@ -5,10 +5,10 @@ import { TOPICS } from '../theme/topics.mjs';
 import { lookAtScreens } from '../theme/layout/screens.mjs';
 
 const SHAPE = {
-  unseen: '.VPSkipLink, script',
-  boxes: ".tasks a, .pager a, .related, div[class*='language-'], .custom-block, .opening, .foot, .VPNavBar, .VPLocalNav, .VPSidebar, .aside, .content-container",
+  unseen: '.cd-skip, .cd-hidden, script',
+  boxes: ".cd-row, .cd-foot, .tasks a, .pager a, .related, div[class*='language-'], .custom-block, .opening, .foot, .VPNavBar, .VPLocalNav, .VPSidebar, .aside, .content-container",
   pressed: [
-    ['button.copy, .VPLocalNav button, .tasks a, .pager a, .related a, .foot .links a', 44],
+    ['.cd-row a, .cd-foot a, button.copy, .VPLocalNav button, .tasks a, .pager a, .related a, .foot .links a', 44],
     ['button, .trail a, .VPSidebarItem .link, .outline-link, .VPNavBarMenuLink', 24],
   ],
   blocks: '.opening h1, .vp-doc h2, .vp-doc h3, .tasks a',

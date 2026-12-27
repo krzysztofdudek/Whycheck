@@ -16,7 +16,6 @@
 }
 @media (max-width: 299px) {
   .short { white-space: normal; }
-  .bar nav a:not(:nth-child(2)) { display: none; }
   .story, .steps > li, .two, .limits, .limits li, .facts { grid-template-columns: minmax(0, 1fr); }
   .made .links { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
   .way > div { --dot: 1.9rem; padding-left: calc(var(--dot) + .7rem); }
@@ -26,7 +25,7 @@
 
 /* A phone shows the headline and the fields at once, and a tall one the sentence below them as well. */
 @media (max-width: 559px) {
-  .story .field:first-child { padding-bottom: clamp(13px, 2.1svh, 24px); }
+  .story .field:first-child { padding-bottom: clamp(13px, calc(2.1 * var(--svh)), 24px); }
   .sub { padding-bottom: 1rem; }
   /* Code takes the whole width of a phone, so fewer of its lines break. */
   .paper { --edge: calc(var(--side) - var(--tick)); margin-inline: calc(-1 * var(--side)); border-radius: 0; }
@@ -50,11 +49,11 @@
 }
 @media (min-width: 340px) and (max-width: 559px) and (min-height: 620px) and (max-height: 759px) {
   :root { --bar: 44px; }
-  h1 { font-size: min(9.5vw, 5.4svh); padding-block: 5px 11px; }
-  .story h2 { font-size: 3.45svh; }
-  .thing .big { font-size: 3.3svh; }
-  .file .line { font-size: 2.95svh; padding-block: .32em; }
-  .view { min-height: calc(100svh - var(--bar) + 4.4rem); }
+  h1 { font-size: min(9.5vw, calc(5.4 * var(--svh))); padding-block: 5px 11px; }
+  .story h2 { font-size: calc(3.45 * var(--svh)); }
+  .thing .big { font-size: calc(3.3 * var(--svh)); }
+  .file .line { font-size: calc(2.95 * var(--svh)); padding-block: .32em; }
+  .view { min-height: calc(calc(100 * var(--svh)) - var(--bar) + 4.4rem); }
   .note, .refused { padding-block: .45rem; }
   .say { padding-block: .35rem; }
 }
@@ -73,21 +72,21 @@
   .many { flex-direction: row; }
   .many button { border-width: 0 0 0 2px; border-radius: 0 10px 10px 0; }
   .links a, .tabs label { flex: none; }
-  h1 { font-size: min(9.6vw, 8.4svh); line-height: 1.07; padding-block: max(.9svh, 4.4svh - 30px) 1.6svh; }
+  h1 { font-size: min(9.6vw, calc(8.4 * var(--svh))); line-height: 1.07; padding-block: max(calc(.9 * var(--svh)), calc(4.4 * var(--svh)) - 30px) calc(1.6 * var(--svh)); }
   .view { grid-template-rows: auto auto minmax(max-content, 1fr); }
-  .sub { order: 0; gap: 1.3svh; padding-block: 0 2.1svh; }
-  .sub p { font-size: min(3.1vw, 2.6svh); }
+  .sub { order: 0; gap: calc(1.3 * var(--svh)); padding-block: 0 calc(2.1 * var(--svh)); }
+  .sub p { font-size: min(3.1vw, calc(2.6 * var(--svh))); }
   .story { grid-auto-rows: 1fr; }
-  .story .field { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; gap: 0 3vw; padding-block: clamp(8px, 1.4svh, 40px); }
-  .story h2 { font-size: min(6.8vw, 5.5svh); align-self: center; }
-  .thing { --in: 3vw; --low: 1svh; padding-block: 0 var(--low); gap: 0; border-radius: 14px; overflow: hidden; }
+  .story .field { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; gap: 0 3vw; padding-block: clamp(8px, calc(1.4 * var(--svh)), 40px); }
+  .story h2 { font-size: min(6.8vw, calc(5.5 * var(--svh))); align-self: center; }
+  .thing { --in: 3vw; --low: calc(1 * var(--svh)); padding-block: 0 var(--low); gap: 0; border-radius: 14px; overflow: hidden; }
   .thing > .big { margin-block: auto; }
   .note { border-radius: 3px; }
   .tag { display: block; font-size: max(.875rem, 1.75vw); padding-block: .4em; }
-  .thing .big { font-size: min(4.45vw, 3.5svh); }
-  .file .line { font-size: min(2.95vw, 3svh); padding-block: .5em; margin-block: auto; }
-  .say { font-size: min(2.9vw, 2.2svh); margin-top: 0; padding: 0; }
-  .reason { font-size: max(15px, min(2.7vw, 2.05svh)); margin-bottom: auto; }
+  .thing .big { font-size: min(4.45vw, calc(3.5 * var(--svh))); }
+  .file .line { font-size: min(2.95vw, calc(3 * var(--svh))); padding-block: .5em; margin-block: auto; }
+  .say { font-size: min(2.9vw, calc(2.2 * var(--svh))); margin-top: 0; padding: 0; }
+  .reason { font-size: max(15px, min(2.7vw, calc(2.05 * var(--svh)))); margin-bottom: auto; }
   .refused .big { margin-bottom: .2em; }
   .thing.file { padding-bottom: 0; }
   .what .is { font-size: max(1.0625rem, 2.4vw); max-width: none; }
@@ -99,58 +98,58 @@
 }
 
 @media (min-width: 560px) and (min-aspect-ratio: 7/10) {
-  h1 { font-size: min(9.62vw, 8svh); padding-block: max(.9svh, 4.4svh - 36px) 1.6svh; }
-  .thing { --low: .45svh; }
+  h1 { font-size: min(9.62vw, calc(8 * var(--svh))); padding-block: max(calc(.9 * var(--svh)), calc(4.4 * var(--svh)) - 36px) calc(1.6 * var(--svh)); }
+  .thing { --low: calc(.45 * var(--svh)); }
   .file .line { padding-block: .36em; }
   .tag { padding-block: .3em; }
   .refused .big { font-size: 4.6vw; }
-  .story .field { padding-block: max(1.2svh, min(2vw, 100svh - 128vw)); }
+  .story .field { padding-block: max(calc(1.2 * var(--svh)), min(2vw, calc(100 * var(--svh)) - 128vw)); }
   .refused .big { margin-bottom: .14em; }
-  .reason { font-size: max(15px, min(2.35vw, 1.9svh)); }
+  .reason { font-size: max(15px, min(2.35vw, calc(1.9 * var(--svh)))); }
 }
 
 /* A screen wider than tall: three columns. */
 @media (min-width: 560px) and (min-aspect-ratio: 6/5) {
   /* The height that a screen of this width has over one of 16:9. The space around the headline takes most of it, so the fields stay full. */
-  .first { --air: max(0px, 100svh - 56vw); }
-  h1 { font-size: min(0.06145 * (100vw - 2 * var(--side)), 10.25svh); line-height: 1; padding-block: calc(3.2svh + .13 * var(--air)) calc(3.6svh + .17 * var(--air)); }
+  .first { --air: max(0px, calc(100 * var(--svh)) - 56vw); }
+  h1 { font-size: min(0.06145 * (100vw - 2 * var(--side)), calc(10.25 * var(--svh))); line-height: 1; padding-block: calc(calc(3.2 * var(--svh)) + .13 * var(--air)) calc(calc(3.6 * var(--svh)) + .17 * var(--air)); }
   h1 .tall { display: none; }
-  .sub { grid-template-columns: minmax(0, 1fr) minmax(calc((100% - 8vw) / 3), max-content); align-items: center; gap: 4vw; padding-block: 0 calc(3svh + .1 * var(--air)); }
-  .sub p { font-size: min(1.95vw, 4svh); line-height: 1.32; }
+  .sub { grid-template-columns: minmax(0, 1fr) minmax(calc((100% - 8vw) / 3), max-content); align-items: center; gap: 4vw; padding-block: 0 calc(calc(3 * var(--svh)) + .1 * var(--air)); }
+  .sub p { font-size: min(1.95vw, calc(4 * var(--svh))); line-height: 1.32; }
   .sub .copy { font-size: max(.875rem, 1.12vw); letter-spacing: -.02em; }
   .sub .copy pre { padding-inline: 1.6vw .4em; }
   .sub .copy button { min-width: min(5em, 5.4vw); }
   .story { --card: calc((100% - 2 * var(--side) - 8vw) / 3); grid-template-columns: calc(var(--card) + var(--side) + 2vw) calc(var(--card) + 4vw) minmax(0, 1fr); }
-  .story .field { display: flex; gap: min(2.6svh, 1.8vw); padding: min(2.6svh, 2.2vw) 2vw min(3.4svh, 2.8vw); }
+  .story .field { display: flex; gap: min(calc(2.6 * var(--svh)), 1.8vw); padding: min(calc(2.6 * var(--svh)), 2.2vw) 2vw min(calc(3.4 * var(--svh)), 2.8vw); }
   .story .field:first-child { padding-left: var(--side); }
   .story .field:last-child { padding-right: var(--side); }
-  .story h2 { font-size: min(2.8vw, 5.6svh); align-self: start; white-space: nowrap; }
-  .thing { --in: 1.6vw; --low: min(1.6svh, 1vw); padding-block: 0 var(--low); }
+  .story h2 { font-size: min(2.8vw, calc(5.6 * var(--svh))); align-self: start; white-space: nowrap; }
+  .thing { --in: 1.6vw; --low: min(calc(1.6 * var(--svh)), 1vw); padding-block: 0 var(--low); }
   .tag { font-size: max(.875rem, 1.15vw); padding-block: .7em; }
   .note { padding-right: .7vw; }
   .note .tag { margin-right: -.7vw; }
-  .thing .big { font-size: min(3.3vw, 6.6svh); line-height: 1.2; }
-  .file .line { font-size: max(14px, min(2.45vw, 4.9svh)); padding-block: .6em; }
-  .say { font-size: max(14px, min(2.05vw, 3.6svh)); }
-  .refused .big { gap: .35em; margin-bottom: .45em; font-size: min(2.8vw, 5.9svh); }
-  .reason { font-size: max(14px, min(1.8vw, 3.2svh)); }
+  .thing .big { font-size: min(3.3vw, calc(6.6 * var(--svh))); line-height: 1.2; }
+  .file .line { font-size: max(14px, min(2.45vw, calc(4.9 * var(--svh)))); padding-block: .6em; }
+  .say { font-size: max(14px, min(2.05vw, calc(3.6 * var(--svh)))); }
+  .refused .big { gap: .35em; margin-bottom: .45em; font-size: min(2.8vw, calc(5.9 * var(--svh))); }
+  .reason { font-size: max(14px, min(1.8vw, calc(3.2 * var(--svh)))); }
   .what .is { font-size: max(1.0625rem, 1.95vw); }
 }
 
 /* A low screen, such as a phone on its side or a small window: the headline takes one line. */
 @media (min-width: 560px) and (min-aspect-ratio: 2/1), (min-width: 560px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
-  h1 { font-size: min(3.55vw, 14svh); padding-block: 1.6svh 2svh; }
+  h1 { font-size: min(3.55vw, calc(14 * var(--svh))); padding-block: calc(1.6 * var(--svh)) calc(2 * var(--svh)); }
   h1 .fold { display: none; }
 }
 @media (min-width: 560px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
-  .refused .big { gap: .4em; font-size: min(2.75vw, 7.4svh); }
+  .refused .big { gap: .4em; font-size: min(2.75vw, calc(7.4 * var(--svh))); }
   .reason { font-size: max(14px, 1.6vw); }
-  h1 { padding-block: 3.2svh 4svh; }
-  .thing { --low: 2svh; }
+  h1 { padding-block: calc(3.2 * var(--svh)) calc(4 * var(--svh)); }
+  .thing { --low: calc(2 * var(--svh)); }
   .tag { padding-block: .4em; }
   .file .line { padding-block: .3em; }
-  .story .field { padding-block: 4svh 5svh; }
-  .sub { padding-bottom: 3svh; }
+  .story .field { padding-block: calc(4 * var(--svh)) calc(5 * var(--svh)); }
+  .sub { padding-bottom: calc(3 * var(--svh)); }
   .sub { gap: 3vw; }
   .sub p { font-size: max(14px, 1.64vw); }
   .sub .copy { letter-spacing: -.035em; }
@@ -160,11 +159,11 @@
 @media (min-width: 560px) and (max-width: 799px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
   .sub { grid-template-columns: minmax(0, 1fr); }
   .sub .copy { display: none; }
-  .note .big { font-size: min(3.1vw, 6.1svh); }
-  .story .field { padding-block: 3.6svh 4.2svh; }
+  .note .big { font-size: min(3.1vw, calc(6.1 * var(--svh))); }
+  .story .field { padding-block: calc(3.6 * var(--svh)) calc(4.2 * var(--svh)); }
 }
 @media (min-width: 800px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
-  .story .field { padding-block: 2.6svh 3.4svh; }
+  .story .field { padding-block: calc(2.6 * var(--svh)) calc(3.4 * var(--svh)); }
 }
 
 @media (min-width: 900px) {
@@ -232,7 +231,7 @@
   .thing, .paper, .copy { border: 1px solid; }
   .reason, .say, .at, .text b, .made, .links a { color: CanvasText !important; }
   .old::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .copy button, .skip, .bar nav { display: none; }
+  .copy button { display: none; }
   details > *, .tab { display: block !important; }
   .tab::before { content: attr(data-for); display: block; margin-top: .8rem; font-weight: 700; }
   .tabs label { display: none; }

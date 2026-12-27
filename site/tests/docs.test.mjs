@@ -16,7 +16,7 @@ import { AUTHOR, iconHead, jsonLdOf, jsonLdText } from '../theme/seo.mjs';
 import { docsPages, pagesOf } from '../theme/sitemap.mjs';
 import { TOPICS } from '../theme/topics.mjs';
 import { countVisits } from '../theme/visits.mjs';
-import { HOME, ICON_FILES, inTemp, PATH, read, tagsOf, write } from './bench.mjs';
+import { docsFrame, HOME, ICON_FILES, inTemp, PATH, read, tagsOf, write } from './bench.mjs';
 
 const DOCS = `${PATH}/docs`;
 const textOf = (id) => read(`docs/${id}.md`);
@@ -27,7 +27,7 @@ const dates = { added: new Map(TOPICS.map(({ source }) => [source, DATES.publish
 function pageOf(id, body = '') {
   const [head, topic] = [heads.find((one) => one.id === id), TOPICS.find((one) => one.id === id)];
   const heading = id === 'index' ? 'Whycheck documentation' : topic.title;
-  const steps = id === 'index' ? [] : [['Whycheck', HOME], ['Documentation', DOCS], [heading]];
+  const steps = id === 'index' ? [] : [['Whycheck', `${HOME}" target="_self`], ['Documentation', DOCS], [heading]];
   const trail = steps.map(([name, href]) => `<li>${href ? `<a href="${href}">${name}</a>` : `<span aria-current="page">${name}</span>`}</li>`).join('');
   const meta = (attribute, name, content) => `<meta ${attribute}="${name}" content="${content}">`;
   return [
@@ -35,10 +35,11 @@ function pageOf(id, body = '') {
     tagsOf([...iconHead(PATH), ...cardHead(), ...twitterHead(head.title, head.description)]),
     `<link rel="canonical" href="${head.url}">`,
     meta('name', 'description', head.description), meta('property', 'og:site_name', SITE_NAME), meta('property', 'og:title', head.title), meta('property', 'og:description', head.description), meta('property', 'og:url', head.url),
-    `<script>${countVisits}</script><script type="application/ld+json">${jsonLdText(structured(head, DATES, steps.map(([name]) => name)))}</script></head><body>`,
+    `<script>${countVisits}</script><script type="application/ld+json">${jsonLdText(structured(head, DATES, steps.map(([name]) => name)))}</script>`,
+    docsFrame.open(id === 'index'),
     steps.length > 0 ? `<nav aria-label="Breadcrumb"><ol>${trail}</ol></nav>` : '',
     `<h1 id="top">${heading}</h1>${body}<p>This page changed on <time datetime="${DATES.changed}">27 December 2026</time>.</p>`,
-    `<footer><a href="${AUTHOR.url}">${AUTHOR.name}</a></footer></body></html>`,
+    `<a href="${AUTHOR.url}" target="_self">${AUTHOR.name}</a>${docsFrame.close}`,
   ].join('\n');
 }
 
@@ -87,7 +88,7 @@ test('the check names a wrong address, a wrong day, a missing icon, a hidden pag
   assert.deepEqual(withInstall('"datePublished":"2026-12-20"', '"datePublished":"2026-12-21"'), ['install.html: the TechArticle\'s datePublished is "2026-12-21", not "2026-12-20"']);
   assert.deepEqual(withInstall('</head>', '<meta name="robots" content="noindex"></head>'), ['install.html says noindex']);
   assert.deepEqual(withInstall('sizes="192x192"', 'sizes="64x64"').length, 1);
-  assert.deepEqual(withInstall(`<li><a href="${HOME}">Whycheck</a></li>`, '').map((one) => one.split(' says ')[0]), ['install.html: the BreadcrumbList', `install.html: the first step above the title does not lead to ${HOME}`]);
+  assert.deepEqual(withInstall(`<li><a href="${HOME}" target="_self">Whycheck</a></li>`, '').map((one) => one.split(' says ')[0]), ['install.html: the BreadcrumbList', `install.html: the first step above the title does not lead to ${HOME}`]);
   assert.deepEqual(shownTrail(pageOf('install')).map(({ name }) => name), ['Whycheck', 'Documentation', 'Install']);
 });
 

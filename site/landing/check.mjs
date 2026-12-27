@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { HOME, PATH } from '../theme/address.mjs';
 import { cardProblems, pngProblems, twitterProblems } from '../theme/card.mjs';
 import { lostPageProblems } from '../theme/lost.mjs';
+import { COPY, copyProblems, lostFrameProblems, pageFrameProblems } from '../theme/frame-check.mjs';
 import { AUTHOR, authorProblems, iconFileProblems, iconLinkProblems } from '../theme/seo.mjs';
 import { docsPages, sitemapProblems } from '../theme/sitemap.mjs';
 import { rewrites as docsRewrites, TOPICS } from '../theme/topics.mjs';
@@ -230,7 +231,8 @@ export function siteProblems(dir, facts) {
   const icons = [...iconLinkProblems(index, PAGE, PATH), ...iconLinkProblems(lost, '404.html', PATH), ...iconFileProblems(join(dir, UNDER))];
   const page = [...twitterProblems(index, PAGE), ...authorProblems(index, PAGE), ...graphProblems(index)];
   const visits = [...visitProblems(index, PAGE), ...visitProblems(lost, '404.html')];
-  return [...icons, ...pathProblems(dir), ...linkProblems(dir), ...page, ...visits, ...dayProblems(index), ...llmsProblems(readIn(dir, `${UNDER}/llms.txt`), facts), ...sitemapProblems(readIn(dir, `${UNDER}/sitemap.xml`), [{ address: HOME, date: dated().date }, ...docsPages()])];
+  const frame = [...copyProblems(), ...pageFrameProblems(index, PAGE), ...lostFrameProblems(lost, '404.html')];
+  return [...frame, ...icons, ...pathProblems(dir), ...linkProblems(dir), ...page, ...visits, ...dayProblems(index), ...llmsProblems(readIn(dir, `${UNDER}/llms.txt`), facts), ...sitemapProblems(readIn(dir, `${UNDER}/sitemap.xml`), [{ address: HOME, date: dated().date }, ...docsPages()])];
 }
 
 export const PHONE_WIDTHS = [320, 360, 390];
@@ -321,7 +323,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     'one h1, which leaves the crossed-out word to the styles, and every command as text beside its button',
     `JSON-LD for ${version} with the ids of the site, the page, the tool and ${AUTHOR.name}, and the questions of the page`,
     'the day its words last changed',
-    "the icons drawn from site/theme/icon.svg and the author's link in the footer",
+    "the icons drawn from site/theme/icon.svg and a link to the author",
+    `the bars and the footer of ${COPY}, one footer, and target="_self" on every link to chrisdudek.com outside the documentation`,
     'llms.txt, a 404 page, and sitemap.xml with the page and each page of docs/topics.json, each with the day it last changed',
     'vercel.json, which redirects / alone and keeps only files with a hash for good',
     'every file it loads on its own host',

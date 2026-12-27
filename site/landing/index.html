@@ -9,8 +9,7 @@
 {{head}}
 </head>
 <body>
-<a class="skip" href="#main">Skip to the text</a>
-{{frame:bar}}
+{{frame:bars}}
 
 <main id="main" tabindex="-1">
 <div class="first">
@@ -193,7 +192,29 @@
   </section>
 </main>
 
-{{frame:foot}}
+<section class="field end" aria-labelledby="end-title">
+  <h2 id="end-title">What do you want to do?</h2>
+  <div class="two ways"><div><h3>Use Whycheck</h3>
+  <ul class="tasks">
+    <li><a class="rule" href="#start">Start in four steps</a></li>
+    <li><a href="{{docs}}">Read the documentation</a></li>
+    <li><a href="{{ci}}">Copy the CI workflow</a></li>
+  </ul></div>
+  <div class="other"><h3>See its sibling</h3>
+  <ul class="tasks">
+    <li><a href="{{lawcheck}}" target="_self">Look at Lawcheck</a></li>
+  </ul>
+  <p class="aside">Lawcheck holds how the code is built. Whycheck holds what the product does.</p></div></div>
+  <div class="made">
+    <p>Whycheck is its own first user. The decisions behind it, with the words they come from, lie in <a href="{{github}}/tree/main/.whycheck">its repository</a>.</p>
+    <div>
+    <p>Made by {{author}}. <span class="keep">Whycheck {{version}}</span>, {{license}}.</p>
+    <p class="links"><a href="{{github}}">GitHub</a><a href="{{github}}/issues">Report a problem</a><a href="{{npm}}">npm</a><a href="{{github}}/blob/main/CHANGELOG.md">Changelog</a></p>
+    {{ahead}}
+    </div>
+  </div>
+</section>
+{{frame:footer}}
 {{script}}
 </body>
 </html>

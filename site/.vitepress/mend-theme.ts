@@ -24,12 +24,6 @@ const PATCHES: Patch[] = [
     to: "$1; actualPathname = actualPathname.replace(/\\/$/, '');",
   },
   { file: /[\\/]VPLocalSearchBox\.vue$/, from: /:href="p\.id"/, to: `:href="p.id.replace(/\\/(?=#|$)/, '')"` },
-  // The other pages of chrisdudek.com are on the same host, and the script of these pages has none of them.
-  {
-    file: /[\\/]client[\\/]app[\\/]router\.js$/,
-    from: /if \(origin === currentUrl\.origin && treatAsHtml\(pathname\)\) \{/,
-    to: 'if (origin === currentUrl.origin && treatAsHtml(pathname) && `${pathname}/`.startsWith(siteDataRef.value.base)) {',
-  },
   // The theme sets each sidebar group's name in an h2, and the sidebar comes before the page in the document, so the first heading of a page would be the group's name and not its h1.
   {
     file: /[\\/]VPSidebarItem\.vue$/,
@@ -55,9 +49,19 @@ const PATCHES: Patch[] = [
     to: '$1$2      ref="navEl"\n',
   },
   // The theme's <main> holds the text alone, and here the title of the page stands in the band above the text, so <main> takes in the band.
-  { file: /[\\/]VPDoc\.vue$/, from: /<div\n {4}class="VPDoc"/, to: '<main\n    class="VPDoc"' },
+  { file: /[\\/]VPDoc\.vue$/, from: /<div\n {4}class="VPDoc"/, to: '<main\n    id="main"\n    tabindex="-1"\n    class="VPDoc"' },
   { file: /[\\/]VPDoc\.vue$/, from: /<main class="main">([\s\S]*?)<\/main>/, to: '<div class="main">$1</div>' },
   { file: /[\\/]VPDoc\.vue$/, from: /(<slot name="doc-bottom" \/>\n) {2}<\/div>/, to: '$1  </main>' },
+  // The site bar of chrisdudek.com is the banner of the page and holds the link that skips the bars, so the bar of the theme is no second banner and brings no second link.
+  { file: /[\\/]VPNav\.vue$/, from: /<header (v-if="hasNavbar" class="VPNav">[\s\S]*?)<\/header>/, to: '<div $1</div>' },
+  { file: /[\\/]VPSkipLink\.vue$/, from: / {2}<a\n[\s\S]*?<\/a>\n/, to: '' },
+  { file: /[\\/]VPNavBarMenu\.vue$/, from: /Main Navigation/, to: 'Whycheck' },
+  // The theme only colors the link of the place a reader is in. "Docs" is that page on the first one, and the part it belongs to on the others.
+  {
+    file: /[\\/]VPNavBarMenuLink\.vue$/,
+    from: / {4}tabindex="0"\n/,
+    to: `    :aria-current="item.link !== '/' ? undefined : page.relativePath === 'index.md' ? 'page' : 'true'"\n`,
+  },
   // The search box calls itself a button with a list of options inside, and each option holds a link. A screen reader then finds no link and no field in it.
   {
     file: /[\\/]VPLocalSearchBox\.vue$/,

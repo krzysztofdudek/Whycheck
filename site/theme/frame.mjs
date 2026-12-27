@@ -1,53 +1,51 @@
-// The bar at the top and the footer of the page and of the documentation: their links, their words and their markup. Their look is in frame-page.css and frame-docs.css.
+// The bars at the top and the footer of the page, of the documentation and of the 404 page. chrisdudek.com and its other tools have the same ones, and navigation/ holds a copy of their markup and styles.
+import { readFileSync } from 'node:fs';
 import { DOCS, HOME } from './address.mjs';
 import { GITHUB, manifest, NPM } from './brand.ts';
 import { AUTHOR } from './seo.mjs';
 
-// The page is typeset and filled after these are put into it, so the names in {{}} are those of index.html.
-export const pageFrame = {
-  'frame:bar': `<header class="bar">
-  <a class="name" href="{{path}}">Whycheck</a>
-  <nav aria-label="Whycheck"><a href="#start">Start</a><a href="{{docs}}">Docs</a><a href="{{github}}">GitHub</a></nav>
-</header>`,
-  'frame:lost': `<header class="bar"><a class="name" href="{{path}}">Whycheck</a></header>`,
-  'frame:foot': `<footer class="field end" aria-labelledby="end-title">
-  <h2 id="end-title">What do you want to do?</h2>
-  <div class="two ways"><div><h3>Use Whycheck</h3>
-  <ul class="tasks">
-    <li><a class="rule" href="#start">Start in four steps</a></li>
-    <li><a href="{{docs}}">Read the documentation</a></li>
-    <li><a href="{{ci}}">Copy the CI workflow</a></li>
-  </ul></div>
-  <div class="other"><h3>See its sibling</h3>
-  <ul class="tasks">
-    <li><a href="{{lawcheck}}">Look at Lawcheck</a></li>
-  </ul>
-  <p class="aside">Lawcheck holds how the code is built. Whycheck holds what the product does.</p></div></div>
-  <div class="made">
-    <p>Whycheck is its own first user. The decisions behind it, with the words they come from, lie in <a href="{{github}}/tree/main/.whycheck">its repository</a>.</p>
-    <div>
-    <p>Made by {{author}}. <span class="keep">Whycheck {{version}}</span>, {{license}}.</p>
-    <p class="links"><a href="{{github}}">GitHub</a><a href="{{github}}/issues">Report a problem</a><a href="{{npm}}">npm</a><a href="{{github}}/blob/main/CHANGELOG.md">Changelog</a></p>
-    {{ahead}}
-    </div>
-  </div>
-</footer>`,
+const shared = (name) => readFileSync(new URL(`./navigation/${name}`, import.meta.url), 'utf8').trim();
+
+export const sharedStyles = shared('bars.css');
+
+// The bar of a phone's browser takes the color of the site bar.
+export const barColor = /--cd-ground: (#\w+);/.exec(sharedStyles)[1];
+
+const siteBar = shared('site-bar.html');
+
+// `current` is "page" on the page a link leads to, and "true" on a page below that place.
+function toolBar(current) {
+  const bar = shared('tool-bar.html').replaceAll('Lawcheck', 'Whycheck').replaceAll('lawcheck', 'whycheck');
+  return bar.replace('aria-current="page"', `aria-current="${current}"`);
+}
+
+export const pageBars = `${siteBar}\n${toolBar('page')}`;
+export const lostBars = `${siteBar}\n${toolBar('true')}`;
+// The router of VitePress keeps a click on a link without a target, and the focus would stay behind.
+export const docsSiteBar = siteBar.replace('href="#main"', 'href="#main" target="_self"');
+
+export const footer = shared('footer.html').replace(/(&copy; )\d{4}/, `$1${new Date().getFullYear()}`);
+
+const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' };
+
+export const docsBar = {
+  logoLink: { link: HOME, target: '_self' },
+  nav: [
+    { text: 'Docs', link: '/' },
+    { text: 'GitHub<span class="cd-hidden"> (opens in a new tab)</span>', link: GITHUB, noIcon: true, ...NEW_TAB },
+  ],
 };
 
-export const docsBar = [
-  { text: 'About Whycheck', link: HOME, target: '_self', rel: '' },
-  { text: 'GitHub', link: GITHUB },
+const END_LINKS = [
+  `<a href="${HOME}" target="_self">About Whycheck</a>`,
+  `<a href="${GITHUB}">GitHub</a>`,
+  `<a href="${GITHUB}/issues">Report a problem</a>`,
+  `<a href="${NPM}">npm</a>`,
+  `<a href="${DOCS}/changelog">Changelog</a>`,
 ];
 
-const FOOT_LINKS = [
-  ['About Whycheck', HOME],
-  ['GitHub', GITHUB],
-  ['Report a problem', `${GITHUB}/issues`],
-  ['npm', NPM],
-  ['Changelog', `${DOCS}/changelog`],
-];
-
-export const docsFoot = [
-  `<p class="links">${FOOT_LINKS.map(([text, link]) => `<a href="${link}">${text}</a>`).join('')}</p>`,
-  `<p>Made by <a href="${AUTHOR.url}">${AUTHOR.name}</a>. These pages describe <span class="version">whycheck ${manifest.version}</span>, free and open source under the MIT license.</p>`,
+// The documentation's own end, above the footer.
+export const docsEnd = [
+  `<p class="links">${END_LINKS.join('')}</p>`,
+  `<p>Made by <a href="${AUTHOR.url}" target="_self">${AUTHOR.name}</a>. These pages describe <span class="version">whycheck ${manifest.version}</span>, free and open source under the MIT license.</p>`,
 ].join('');

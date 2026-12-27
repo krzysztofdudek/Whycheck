@@ -7,6 +7,7 @@ import { dataProblems } from '../theme/article.mjs';
 import { REPOSITORY } from '../theme/brand.ts';
 import { cardProblems, metaOf, twitterProblems } from '../theme/card.mjs';
 import { addedOn, changedOn } from '../theme/dates.mjs';
+import { COPY, docsFrameProblems } from '../theme/frame-check.mjs';
 import { authorProblems, iconLinkProblems, jsonLdOf, personProblems, SOFTWARE_ID } from '../theme/seo.mjs';
 import { TOPICS } from '../theme/topics.mjs';
 import { visitProblems } from '../theme/visits.mjs';
@@ -77,12 +78,12 @@ export function llmsProblems(text, pages) {
   return pages.filter(({ address, html }) => !lines.includes(`- [${titleOf(html)}](${address}): ${metaOf(html, 'name', 'description')[0]}`)).map(({ file }) => `llms.txt does not list ${file} with its title, address and description`);
 }
 
-function pageProblems({ file, html, address, source }, { added, changed }) {
+function pageProblems({ file, html, address, source, id }, { added, changed }) {
   const out = [...iconLinkProblems(html, file, PATH), ...cardProblems(html, file), ...twitterProblems(html, file), ...visitProblems(html, file)];
   if (canonicalOf(html) !== address) out.push(`${file}: the canonical address is ${canonicalOf(html)}, not ${address}`);
   if (metaOf(html, 'property', 'og:url')[0] !== address) out.push(`${file}: og:url is not ${address}`);
   if (/noindex/i.test(html)) out.push(`${file} says noindex`);
-  out.push(...authorProblems(html, file), ...articleProblems(html, file), ...addressProblems(html, file));
+  out.push(...docsFrameProblems(html, file, id === 'index'), ...authorProblems(html, file), ...articleProblems(html, file), ...addressProblems(html, file));
   return [...out, ...dataProblems(html, file, { published: added.get(source), changed: changed.get(source) })];
 }
 
@@ -109,6 +110,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   }
   const passed = [
     `${TOPICS.length} pages below ${DOCS}, one for each of docs/topics.json, and vercel.json leads each address to its file`,
+    `on each: the bars and the footer of ${COPY}, one footer, "Docs" marked, and target="_self" on every link to chrisdudek.com outside the documentation`,
     'on each: its canonical address, the icons, the card, the X card fields, and the data of its article with the steps the page shows',
     dates.changed.size === 0 ? 'no dates, because this clone does not hold the history of docs/' : 'the day git says the page last changed',
     'every link to a page and to a place on it, whole from the root and without a slash at the end',

@@ -138,10 +138,9 @@ test('the data ties the page to the site and the person of chrisdudek.com, and h
   assert.deepEqual(graphProblems(''), ['index.html has 0 JSON-LD blocks, not one']);
 });
 
-test('the footer links the name of the author to chrisdudek.com', () => {
+test('the page links the name of the author to chrisdudek.com', () => {
   assert.deepEqual(authorProblems(INDEX, 'p'), []);
-  assert.deepEqual(authorProblems('<footer><p>Made by Krzysztof Dudek</p></footer>', 'p'), ['p: the name Krzysztof Dudek in the footer is not a link to https://chrisdudek.com']);
-  assert.deepEqual(authorProblems('<p>Made by <a href="https://chrisdudek.com">Krzysztof Dudek</a></p>', 'p'), ['p: the page has no footer']);
+  assert.deepEqual(authorProblems('<p>Made by Krzysztof Dudek</p>', 'p'), ['p: the name Krzysztof Dudek is nowhere a link to https://chrisdudek.com']);
 });
 
 test('the sitemap lists each page with the day it last changed, and nothing outside the address of the page', () => {

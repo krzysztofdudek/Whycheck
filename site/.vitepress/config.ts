@@ -3,10 +3,10 @@ import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { defineConfig, type HeadConfig } from 'vitepress';
 import { DOCS, PATH } from '../theme/address.mjs';
-import { manifest, REPOSITORY, tokens } from '../theme/brand.ts';
+import { manifest, REPOSITORY } from '../theme/brand.ts';
 import { cardHead, twitterHead } from '../theme/card.mjs';
 import { addedOn, changedOn } from '../theme/dates.mjs';
-import { docsBar, docsFoot } from '../theme/frame.mjs';
+import { barColor, docsBar, docsEnd, docsSiteBar, footer } from '../theme/frame.mjs';
 import { AUTHOR, iconHead, jsonLdText } from '../theme/seo.mjs';
 import { TOPICS } from '../theme/topics.mjs';
 import { countVisits } from '../theme/visits.mjs';
@@ -75,7 +75,7 @@ export default defineConfig({
   markdown: { theme: codeThemeOfBrand, config: dressMarkdown },
   head: [
     ...iconHead(PATH),
-    ['meta', { name: 'theme-color', content: tokens.colors.paper }],
+    ['meta', { name: 'theme-color', content: barColor }],
     ['script', {}, countVisits],
   ],
   vite: {
@@ -101,6 +101,8 @@ export default defineConfig({
     const { trail, heading } = pageData.frontmatter.place as Place;
     return [...headTags(head, trail.length > 0 ? [...trail.map((step) => step.text), heading] : []), ...fonts];
   },
+  // The site bar and the footer stand outside the app, so they need no script and no part of the page's data.
+  transformHtml: (html) => html.replace('<body>', () => `<body>\n${docsSiteBar}`).replace('</body>', () => `${footer}\n</body>`),
   buildEnd(site) {
     const problems = headProblems(heads, textOf);
     for (const name of readdirSync(site.outDir, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.html') && path !== '404.html')) {
@@ -116,9 +118,8 @@ export default defineConfig({
   },
   themeConfig: {
     siteTitle: false,
-    grounds: { light: tokens.colors.paper, dark: tokens.colors.night },
-    foot: docsFoot,
-    nav: docsBar,
+    ...docsBar,
+    end: docsEnd,
     search: { provider: 'local', options: { _render: (text, env, md) => md.render(text, Object.assign(env, { search: true })) } },
     docFooter: { prev: false, next: false },
     notFound: { title: LOST, quote: '', linkLabel: LOST_HOME, linkText: LOST_HOME },

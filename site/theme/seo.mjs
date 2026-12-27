@@ -209,10 +209,8 @@ export function iconFileProblems(dir, colors = iconColors()) {
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function authorProblems(html, page) {
-  const footer = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0];
-  if (footer === undefined) return [`${page}: the page has no footer`];
   const link = new RegExp(`<a\\b[^>]*\\bhref="${escapeRegExp(AUTHOR.url)}"[^>]*>${escapeRegExp(AUTHOR.name)}</a>`);
-  return link.test(footer) ? [] : [`${page}: the name ${AUTHOR.name} in the footer is not a link to ${AUTHOR.url}`];
+  return link.test(html) ? [] : [`${page}: the name ${AUTHOR.name} is nowhere a link to ${AUTHOR.url}`];
 }
 
 // A browser ends a script block at the first </script>, also inside a string of its JSON, so each < is written as the escape that JSON reads back.
