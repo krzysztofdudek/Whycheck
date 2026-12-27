@@ -160,7 +160,7 @@ export function facts() {
       gate: inline(step('In your repository run').slice(1).join(' ')),
       tell: inline(step('Tell your agent').slice(1).join(' ')),
       debt: `${sentence(START, 'You do not have to')} ${sentence(START, 'What was there before')}`,
-      tried: sentence(START, 'I tried that on').replace(/(\d+) minutes/g, '$1&nbsp;minutes'),
+      tried: sentence(START, 'I tried that on').replace(/(\d+) minutes( later)?/g, (span: string) => span.replaceAll(' ', '&nbsp;')),
       when: readme('What it checks', '`whycheck check` does'),
       runs: `${sentence('What it checks', 'A program runs')} ${sentence('What it checks', 'The contract it needs')}`,
       helpers: sentence('What it checks', 'Whether words'),
