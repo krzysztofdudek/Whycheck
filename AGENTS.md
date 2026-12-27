@@ -9,3 +9,4 @@ Design: `design/commands.md`, and the graph `.whycheck/graph/`. Architecture: `d
 - Everything runs in the dev container: `devcontainer up --workspace-folder .`, then `devcontainer exec --workspace-folder . npm test`. Lawcheck runs outside it.
 - After a change of the law, run `node .lawcheck/faults.mjs`: it plants the mistakes the law must refuse. A new rule gets its fault there.
 - No test calls a model.
+- The page of Whycheck on the web lives in this repository, and chrisdudek.com serves it: read "The page on the web" in `design/architecture.md` before you touch it.

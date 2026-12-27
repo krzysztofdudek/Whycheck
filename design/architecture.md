@@ -78,3 +78,12 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 ## The plugin
 
 Whycheck comes in two parts. The package `whycheck` on npm is the program: `npm run build` turns `src/` into `dist/`, because Node runs no TypeScript below `node_modules`. The plugin in `plugin/` holds the hooks and the skill, and starts the `whycheck` it finds on `PATH`. CI and the gate before a commit use the same command: [ci.yml](ci.yml) is a workflow to copy.
+
+## The page on the web
+
+Decided on 27 December 2026, not built yet. chrisdudek.com is the hub of the tools, in the repository LandingPage. The page of Whycheck will be at `https://chrisdudek.com/toolbox/whycheck`, beside `/toolbox/lawcheck`.
+
+- Its source lives here, in `site/`, and not in LandingPage, so that it changes with a release and says what the program does.
+- It is built for the path `/toolbox/whycheck`, with every file it asks for below that path, and is deployed at a release to a project of its own on Vercel.
+- LandingPage serves the path from that project by a rewrite, so the reader sees chrisdudek.com. The list of tools on the home page, the rewrite and the sitemap are LandingPage's. They change there, by the one who leads it.
+- The look is the one that LandingPage and Lawcheck share: the colours of `brand/tokens.json` in Lawcheck, Archivo, Inter and JetBrains Mono, light only.
