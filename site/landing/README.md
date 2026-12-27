@@ -47,7 +47,7 @@ Run the commands in the dev container, at the root of the repository:
 npm --prefix site ci
 npm --prefix site run build
 npm --prefix site run check
-node --test "site/tests/*.test.ts"
+node --test "site/tests/*.test.mjs"
 ```
 
 The build stops when a place has no fact and when a fact has no place.

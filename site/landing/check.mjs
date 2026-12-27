@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { HOME, PATH } from '../theme/address.mjs';
+import { DOCS, HOME, PATH } from '../theme/address.mjs';
 import { cardProblems, pngProblems, twitterProblems } from '../theme/card.mjs';
 import { lostPageProblems } from '../theme/lost.mjs';
 import { AUTHOR, authorProblems, iconFileProblems, iconLinkProblems } from '../theme/seo.mjs';
@@ -207,6 +207,20 @@ export function pathProblems(dir) {
   });
 }
 
+// The documentation is built on its own. Until it lies beside the page, its front page is the one address that is known and not there.
+const AWAITED = [DOCS];
+
+export function linkProblems(dir) {
+  const isBuilt = (path) => [path, `${path}/index.html`].some((file) => /\.\w+$/.test(file) && existsSync(join(dir, file)));
+  return [PAGE, '404.html'].flatMap((name) => {
+    const html = readIn(dir, name) ?? '';
+    const links = [...new Set([...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) => match[1]))];
+    const lost = links.filter((link) => link.startsWith('/') && !AWAITED.includes(link) && !isBuilt(link));
+    const loose = links.filter((link) => link.startsWith('#') && !html.includes(` id="${link.slice(1)}"`));
+    return [...lost, ...loose].map((link) => `${name} links to ${link}, which is not there`);
+  });
+}
+
 export function siteProblems(dir, facts) {
   const index = readIn(dir, PAGE);
   if (index === null) return [`${PAGE} is missing`];
@@ -214,7 +228,7 @@ export function siteProblems(dir, facts) {
   const icons = [...iconLinkProblems(index, PAGE, PATH), ...iconLinkProblems(lost, '404.html', PATH), ...iconFileProblems(join(dir, UNDER))];
   const page = [...twitterProblems(index, PAGE), ...authorProblems(index, PAGE), ...graphProblems(index)];
   const visits = [...visitProblems(index, PAGE), ...visitProblems(lost, '404.html')];
-  return [...icons, ...pathProblems(dir), ...page, ...visits, ...dayProblems(index), ...llmsProblems(readIn(dir, `${UNDER}/llms.txt`), facts), ...sitemapProblems(readIn(dir, `${UNDER}/sitemap.xml`), { address: HOME, date: dated().date })];
+  return [...icons, ...pathProblems(dir), ...linkProblems(dir), ...page, ...visits, ...dayProblems(index), ...llmsProblems(readIn(dir, `${UNDER}/llms.txt`), facts), ...sitemapProblems(readIn(dir, `${UNDER}/sitemap.xml`), { address: HOME, date: dated().date })];
 }
 
 export const PHONE_WIDTHS = [320, 360, 390];
@@ -310,5 +324,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     'every file it loads on its own host',
     `no grid of more than one column at ${PHONE_WIDTHS.join(', ')} px`,
   ];
+  if (!existsSync(join(dir, DOCS))) passed.push(`${DOCS}, which the page links to, is known and not built yet`);
   console.log(`landing: PASS  ${dir} has\n${passed.map((one) => `  ${one}`).join('\n')}`);
 }

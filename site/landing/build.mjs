@@ -1,4 +1,4 @@
-// Run: npm --prefix site run build. Writes the page into site/dist, the folder that page.yml checks and deploys, or into the folder it is given.
+// Run: npm --prefix site run build. Writes the page into site/dist, the folder that landing.yml checks and deploys, or into the folder it is given.
 // index.html, 404.html and llms.txt hold the words. Each {{name}} in them is filled here with a fact of the repository, and the build stops at a name that one side does not know.
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
