@@ -1,0 +1,20 @@
+[
+  { "id": "index", "title": "Whycheck", "section": "Start" },
+  { "id": "install", "title": "Install", "section": "Start" },
+  { "id": "quick-start", "title": "Quick start", "section": "Start" },
+  { "id": "concepts", "title": "Concepts", "section": "Start" },
+  { "id": "begin-in-an-existing-product", "title": "Begin in an existing product", "section": "Guides" },
+  { "id": "talk-with-your-agent", "title": "Talk with your agent", "section": "Guides" },
+  { "id": "whose-yes", "title": "Whose yes counts", "section": "Guides" },
+  { "id": "contracts", "title": "Have your functions run", "section": "Guides" },
+  { "id": "claude-code", "title": "Whycheck in Claude Code", "section": "Guides" },
+  { "id": "other-agents", "title": "Whycheck in Codex, Copilot CLI and Antigravity", "section": "Guides" },
+  { "id": "ci", "title": "The commit hook and CI", "section": "Guides" },
+  { "id": "commands", "title": "The commands", "section": "Reference" },
+  { "id": "files", "title": "The files in .whycheck", "section": "Reference" },
+  { "id": "findings", "title": "The findings", "section": "Reference" },
+  { "id": "questions", "title": "Questions and helpers", "section": "Reference" },
+  { "id": "costs-and-limits", "title": "Costs and limits", "section": "Project" },
+  { "id": "support", "title": "Supported environments", "section": "Project" },
+  { "id": "changelog", "title": "Changelog", "section": "Project" }
+]

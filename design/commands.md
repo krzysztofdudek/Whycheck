@@ -158,7 +158,7 @@ lost ticket   approved, kept
 
 A place prints every sentence that leads there, each as above. States, reckoned and never written: `a question waits`, `no yes`, `no place`, `to be built`, `broken`, `kept`. The first that fits, in this order, is shown after `approved` or alone.
 
-An unknown name exits with 1 and names the three nearest ones.
+An unknown name exits with 2 and names the three nearest ones.
 
 ## whycheck diff [--base <ref>]
 
