@@ -2,6 +2,6 @@
   "version": 1,
   "hooks": {
     "sessionStart": [{ "type": "command", "exec": "node", "args": ["${PLUGIN_ROOT}/hooks/whycheck-hook.ts", "start", "copilot"], "timeoutSec": 30 }],
-    "userPromptSubmitted": [{ "type": "command", "exec": "node", "args": ["${PLUGIN_ROOT}/hooks/whycheck-hook.ts", "message", "copilot"], "timeoutSec": 300 }]
+    "userPromptSubmitted": [{ "type": "command", "exec": "node", "args": ["${PLUGIN_ROOT}/hooks/whycheck-hook.ts", "message", "copilot"], "timeoutSec": 30 }]
   }
 }

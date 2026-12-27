@@ -2,15 +2,12 @@ import type { Call, Result } from '../core/examples/example.ts';
 import type { Area } from '../core/graph/areas.ts';
 import { parsePlace } from '../core/places/place.ts';
 import { codeIn } from '../core/prompts/answer.ts';
-import { applyEdits, buildPrompt, editPrompt } from '../core/prompts/build.ts';
-import type { Settings } from '../core/settings/settings.ts';
+import { buildPrompt } from '../core/prompts/build.ts';
 import { readSettings } from '../core/settings/settings.ts';
 import { shortHash } from '../core/text/hash.ts';
 import type { Outside } from '../ports/outside.ts';
 
 const TRIES = 3;
-// Edits that do not fit the program they were made for. Another try may fit.
-const UNFIT = '';
 // Whycheck's own files are JavaScript and need no setting.
 const OWN = readSettings('covers: []');
 const SYSTEM = 'You write exact, small programs from agreed sentences.';
@@ -21,11 +18,8 @@ export interface NamedCall {
 }
 
 export interface Work {
-  settings: Settings;
   area: Area;
   calls: readonly NamedCall[];
-  // The area before a change. When a proven build of it is at hand, only that build is changed.
-  before?: Area;
 }
 
 export interface Build {
@@ -52,29 +46,15 @@ export async function runOwn(outside: Outside, code: string, calls: readonly Nam
   return outside.product.run('', calls.map(({ name, args }) => ({ at: parsePlace(`${path}#${name}`), args })), OWN);
 }
 
-async function writer({ files, models }: Outside, { settings, area, before }: Work): Promise<{ key: string; make: () => Promise<string | null> }> {
-  const start = before === undefined ? null : files.read(provenPath(before));
-  const prompt = start === null || before === undefined ? buildPrompt(area) : editPrompt(before, area, start);
-  const ask = (): Promise<string | null> => models.ask({ model: settings.models.build, effort: start === null ? 'medium' : 'low', system: SYSTEM, prompt });
-  return {
-    key: shortHash(prompt),
-    make: async () => {
-      const answer = await ask();
-      if (answer === null) return null;
-      return start === null ? codeIn(answer) : (applyEdits(start, answer) ?? UNFIT);
-    },
-  };
-}
-
 // One build by a model that sees only the area, run on every call. Null when no try gave a program that works at all.
 async function oneBuild(outside: Outside, work: Work, number: number): Promise<Build | null> {
-  const { key, make } = await writer(outside, work);
-  const path = `.whycheck/.local/builds/${key}-${number}.mjs`;
+  const prompt = buildPrompt(work.area);
+  const path = `.whycheck/.local/builds/${shortHash(prompt)}-${number}.mjs`;
   const before = outside.files.read(path);
   for (let attempt = 0; attempt < TRIES; attempt++) {
-    const code = attempt === 0 && before !== null ? before : await make();
-    if (code === null) return null;
-    if (code === UNFIT) continue;
+    const answer = attempt === 0 && before !== null ? before : await outside.models.ask({ who: 'small', shape: 'words', system: SYSTEM, prompt, number: number * TRIES + attempt });
+    if (answer === null) return null;
+    const code = codeIn(answer);
     outside.files.write(path, code);
     const made: Call[] = work.calls.map(({ name, args }) => ({ at: parsePlace(`${path}#${name}`), args }));
     const results = await outside.product.run('', made, OWN);

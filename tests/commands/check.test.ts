@@ -100,7 +100,7 @@ test('something inside a place is a fault when a stronger model confirms it', as
 test('without an answer of the model nothing passes', async () => {
   const { text, exit } = await look({ now: carPark() });
   assert.equal(exit, 2);
-  assert.match(text, /not read +price/);
+  assert.match(text, /NOT YET, questions wait/);
 });
 
 test('with --full old differences are listed as debt, and only the change stops', async () => {

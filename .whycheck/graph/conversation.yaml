@@ -23,65 +23,56 @@ decisions are asked for:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 23c0f7d5}
 
 talk needs a strong model:
-  text: The model that talks with the person, and the one that holds their words against the graph, is Sonnet or stronger. Haiku never does either.
+  text: The model that talks with the person is Sonnet or stronger, never Haiku. The agent is told so at the start of a session, and a weaker one says so and stops.
   from:
     - {source: "2026-12-26 Krzysztof, talks with Sonnet", quote: "Talks always through at least Sonnet."}
+  chosen: How it is held.
+  at: src/commands/prime.ts#prime
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5ee513ee}
 
-clash:
-  text: The command clash holds a person's words against every sentence of the graph in one reading. It says what already works so, what would change, what it contradicts and who agreed that, who gets something else, how it could be abused, and what was not said, with a proposed value. With an empty graph it says that there is nothing to hold the words against, and to a hook it says nothing. The words come from the command line or, for long ones, from its input.
-  from: [three ways out, effects are told]
-  chosen: The whole sentence.
-  at: src/commands/clash.ts#clash
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f3dd1744}
+held against the graph:
+  text: Before the agent answers a message about how the product works, it holds the words against every sentence of the graph. It finds what already works so, what would change, what it contradicts and who agreed that, who gets something worse, how it could be abused, and what was not said, with a proposed value. It reads the graph once in a talk, and again when the graph has changed or the talk was cut down to a summary. After a decision in the talk only what is new is held against it.
+  from:
+    - {source: "2026-12-27 Krzysztof, a skill and a plain CLI", quote: "Wait, you made a machine that starts Claude Code, although it may just as well be a skill in the plugin, and whycheck the CLI alone."}
+    - three ways out
+    - effects are told
+  chosen: What it looks for, when it reads the graph again, and that after a decision only what is new is held. The graph does not change by itself in a talk, and reading it at every message would cost time and money for nothing.
+  at: src/commands/prime.ts#ON_MESSAGE
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f984d7bc}
 
-clash runs by itself:
-  text: The words of every message of the person are held against the graph before the agent answers. The agent does not have to remember it. When there is a graph and they could not be held against it, the agent is told so.
-  from: [clash]
-  chosen: That it is a hook, because an agent that had to remember the step once skipped it and invented a price, and that the agent is told when it failed, because silence would read as nothing to say.
-  at: plugin/hooks/whycheck-hook.ts#onMessage
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 79415bb8}
+asked at every message:
+  text: The order to hold the words against the graph, step by step, stands under every message of the person that is no command of the harness, so the agent does not have to remember it. When the graph cannot be read, the reason stands there. Without a graph, or while it has no sentence, nothing does.
+  from: [held against the graph]
+  chosen: The whole sentence. An agent that had to remember the step once skipped it and invented a price.
+  at: [plugin/hooks/whycheck-hook.ts#onMessage, src/commands/prime.ts#onMessage]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a5c75f9c}
 
 small talk passes:
-  text: A message that says nothing about how the product works is not held against the graph.
-  from: [clash runs by itself]
-  chosen: A cheap question decides it, so that "thanks" costs no reading of the graph. A message it cannot place is held against the graph.
-  at: src/steps/worth-a-clash.ts#worthAClash
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 54d72f45}
+  text: A message that says nothing about how the product works is not held against the graph. The agent sees that itself.
+  from: [asked at every message]
+  chosen: The whole sentence.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 8784ebae}
 
 results are counted:
-  text: In an answer of clash, every result that comes from the running product was given by running the product, and every result after the change by running a trial build. A result after the change counts when two trial builds agree on it. A trial build changes a build that gave every example of the area, or is made from nothing when there is none. What could not be run is marked as not counted.
-  from: [effects are told]
-  chosen: The whole sentence. A program counts, because a model that counted invented sums. A proven build is changed because the person waits for the answer.
-  at: src/steps/count-effects.ts#countEffects
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a6403beb}
+  text: Every sum the agent tells comes from a run. For what would be after a change, it copies the code that would change into .whycheck/.local/try/, changes the copy, and runs the old and the new with the same calls.
+  from: [effects are told, held against the graph]
+  chosen: The whole sentence. A model that counted by itself invented sums.
+  at: src/commands/prime.ts#ON_MESSAGE
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5a77f748}
 
 a trial is no change:
   text: A trial build lies outside the product's files and is never committed.
   from: [results are counted, only what is approved]
   chosen: The whole sentence. Code without a yes may exist only to show what would happen.
-  at: src/steps/trial-build.ts#trialBuild
+  at: [src/steps/trial-build.ts#trialBuild, src/adapters/disk/disk.ts#openDisk]
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19fd147e}
-
-the talk is known:
-  text: The last eight messages of the talk, cut in the middle to 1500 characters each, are read together with the person's words, so that a short yes is understood.
-  from: [clash runs by itself]
-  chosen: The whole sentence.
-  at: plugin/hooks/whycheck-hook.ts#talkIn
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 32afaf7c}
 
 commands of the harness pass:
   text: A message that begins with a slash is a command of the harness and is not held against the graph.
-  from: [clash runs by itself]
+  from: [asked at every message]
   chosen: The whole sentence.
   at: plugin/hooks/whycheck-hook.ts#onMessage
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 288a07c1}
-
-no question about a question:
-  text: The hook stays silent inside the questions that Whycheck itself asks a model.
-  from: [clash runs by itself]
-  chosen: The whole sentence. Otherwise every question would ask another without an end.
-  at: plugin/hooks/whycheck-hook.ts#onMessage
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 3ce526b7}
 
 the answer:
   text: The agent answers in plain words, in the language of the person, in at most 90 words. First what changes for people, on an example with a number. Then the worst effect. Then what it proposes for what was not said. Then one question that a short answer settles.

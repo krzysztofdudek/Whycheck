@@ -1,63 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agree } from '../../src/commands/agree.ts';
-import { clash } from '../../src/commands/clash.ts';
 import { diff } from '../../src/commands/diff.ts';
 import { examples } from '../../src/commands/examples.ts';
 import { explain } from '../../src/commands/explain.ts';
-import { prime } from '../../src/commands/prime.ts';
+import { onMessage, prime } from '../../src/commands/prime.ts';
 import type { Question } from '../../src/ports/models.ts';
 import { GRAPH, carPark, outside } from '../doubles/outside.ts';
 
 const CONTRACT = { '.whycheck/contracts/parking.md': 'fee(hours) -> grosze' };
-const READING = JSON.stringify({ already: [], changes: [{ sentence: 'price', area: 'parking', text: 'The first hour costs 5.00 zł.' }], against: [], effects: [{ area: 'parking', name: 'fee', args: [1] }], abuse: ['Many short stays.'], missing: [{ what: 'the second hour', propose: 'as today' }] });
 
-function talker({ prompt, model }: Question): string {
-  if (prompt.includes('one word, yes or no')) return /\nThanks!\n/.test(prompt) ? 'no' : 'yes';
-  if (prompt.includes('Hold these words')) { assert.match(model, /sonnet/); return READING; }
+function talker({ prompt }: Question): string {
   if (prompt.includes('one small edit')) return '[]';
   if (prompt.includes('give 8 calls')) return '[{"of":"price","name":"fee","args":[1]},{"of":"price","name":"fee","args":[2]},{"of":"price","name":"nothing","args":[2]}]';
   return '```js\nexport function fee() {}\n```';
 }
-
-test('clash counts now and then by running', async () => {
-  const world = outside({ now: carPark(CONTRACT), functions: { 'src/fee.js#fee': () => 600, 'build#fee': () => 500 }, answer: talker });
-  const { text, exit } = await clash(world, { words: 'Make the first hour 5 zł.', talk: '', message: true });
-  assert.equal(exit, 0);
-  assert.match(text, /changes\n +price +now: +The first hour costs 6\.00 zł\. \(Director, 2026-10-05\)\n +then: The first hour costs 5\.00 zł\./);
-  assert.match(text, /fee\(1\) +now 600 +then 500 +counted/);
-  assert.match(text, /read 1 sentences and changed nothing/);
-  assert.equal(world.tree['src/fee.js'], carPark()['src/fee.js']);
-});
-
-test('a trial changes the build that gave the examples', async () => {
-  const functions = { 'src/fee.js#fee': () => 600, 'build#fee': () => 600 };
-  const answer = (question: Question): string => (question.prompt.includes('touch nothing else') ? '[{"find":"fee() {}","replace":"fee() { return 5; }"}]' : talker(question));
-  const world = outside({ now: carPark(CONTRACT), functions, answer });
-  await examples(world, []);
-  await clash(world, { words: 'a', talk: '', message: false });
-  const edited = Object.values(world.tree).filter((text) => text.includes('return 5;'));
-  assert.equal(edited.length, 2);
-  assert.match(world.asked.at(-1)?.prompt ?? '', /was: The first hour costs 6\.00 zł\.\nis: +The first hour costs 5\.00 zł\./);
-});
-
-test('two trial builds that disagree count nothing', async () => {
-  let next = 0;
-  const { text } = await clash(outside({ now: carPark(CONTRACT), functions: { 'src/fee.js#fee': () => 600, 'build#fee': () => next++ }, answer: talker }), { words: 'a', talk: '', message: false });
-  assert.match(text, /now 600 +then not counted/);
-});
-
-test('small talk from the hook prints nothing', async () => {
-  assert.equal((await clash(outside({ now: carPark(), answer: talker }), { words: 'Thanks!', talk: '', message: true })).text, '');
-});
-
-test('a message that nobody could place is held against the graph, and no answer changes nothing', async () => {
-  const world = outside({ now: carPark() });
-  const { text, exit } = await clash(world, { words: 'x', talk: '', message: true });
-  assert.equal(world.asked.length, 2);
-  assert.equal(exit, 2);
-  assert.match(text, /change nothing/);
-});
 
 test('examples are what two of three builds give', async () => {
   let build = 0;
@@ -116,4 +73,9 @@ test('prime fits on a page', async () => {
   const { text } = await prime(outside({ now: carPark() }));
   assert.match(text, /1 sentences, 0 areas with a contract, 0 questions, 0 choices without a yes/);
   assert.ok(text.split('\n').length < 40);
+});
+
+test('the text under a message asks to look before answering, and is not there without a sentence', async () => {
+  assert.match((await onMessage(outside({ now: carPark() }))).text, /^Whycheck\. Do this before you answer/);
+  assert.equal((await onMessage(outside({ now: { '.whycheck/config.yaml': 'covers: []' } }))).text, '');
 });

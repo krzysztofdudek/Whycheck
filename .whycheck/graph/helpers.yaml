@@ -1,0 +1,75 @@
+Whycheck asks no language model:
+  text: Whycheck starts no language model and no agent. What has to be judged is judged by helpers of the agent that talks with the person. The one model the program asks itself is the decision model.
+  from:
+    - {source: "2026-12-27 Krzysztof, a skill and a plain CLI", quote: "Then only the decision one would stay."}
+    - {source: "2026-12-27 Krzysztof, a yes to the simple way", quote: "Yes, I want this simplification."}
+  chosen: That helpers of the agent judge.
+  at: src/adapters/models/questions.ts#openQuestions
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1881ce80}
+
+questions wait:
+  text: A command that needs an answer writes each question into a file of its own in .whycheck/.local/ask/, which names the file for the answer. It lists the questions and exits with 2, or with 1 when it found a fault too. Run again, it goes on with the answers. An answer that is empty, not the kind of JSON that was asked for, or without a part that was asked for, is none, and its question waits again with the reason. Words around the JSON do no harm. An answer holds as long as the question reads the same.
+  from: [Whycheck asks no language model]
+  chosen: The whole sentence.
+  at: [src/commands/with-questions.ts#withQuestions, src/adapters/models/questions.ts#openQuestions]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 62c87740}
+
+who answers:
+  text: Each question gets a helper of its own, all at the same time, that is given the file of the question and nothing else. The list says for each whether a strong model has to answer, as strong as Sonnet, or a small one may, the cheapest. Who wrote what is asked about does not answer, and the question itself says so. Whycheck cannot prove who answered.
+  from: [questions wait]
+  chosen: The whole sentence.
+  at: [src/commands/with-questions.ts#list, src/adapters/models/questions.ts#page, src/commands/prime.ts#prime]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7505c0d5}
+
+decision models:
+  text: Under decisions the settings name the provider and the model that answers simple questions with a number. The provider is subq with its known model, or none, and then helpers judge everything. Another maker is one more entry in the table of makers, with its address and the shape of its question and answer, and one more name in the settings, with its known model.
+  from:
+    - {source: "2026-12-27 Krzysztof, the same providers", quote: "Here there is also the decision one from SubQ, but maybe we will add other decision ones like it."}
+  chosen: The whole sentence but that others may come.
+  at: [src/adapters/sieve/decisions.ts#openSieve, src/core/settings/decisions.ts#readDecisions]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 283fa429}
+
+keys:
+  text: The decision model gets its key from the variable usual for its maker, SUBQ_API_KEY for SubQ, or else from WHYCHECK_DECISIONS_KEY. WHYCHECK_DECISIONS_ENDPOINT sets another address, which gets only the key in WHYCHECK_DECISIONS_KEY and never the usual one. An address that is not http or https, or that holds a user, a password or more than the base, is refused, as is a key with a character that no header can carry, and a redirect is not followed.
+  from: [decision models]
+  chosen: The whole sentence. So a key never reaches somebody it was not meant for.
+  at: [src/adapters/sieve/keys.ts#addressOf, src/adapters/sieve/decisions.ts#post]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: fe8220b3}
+
+the same harnesses as Lawcheck:
+  text: The plugin works in Claude Code, Codex and GitHub Copilot CLI. In each a session begins with the same text, and the same text stands under the messages of the person.
+  from:
+    - {source: "2026-12-27 Krzysztof, the same providers", quote: "Can we have identical support as in Lawcheck when it comes to harnesses?"}
+    - asked at every message
+    - prime
+  chosen: That a text stands under every message in each of them, because Lawcheck has only the start of a session.
+  at: plugin/hooks/whycheck-hook.ts#onMessage
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: daaa8ce5}
+
+what a harness gives:
+  text: The hook takes the folder from cwd, or from the first of workspace_roots, which Cursor gives. Copilot gets additionalContext alone, and the others get it inside hookSpecificOutput.
+  from: [the same harnesses as Lawcheck]
+  chosen: The whole sentence.
+  at: [plugin/hooks/whycheck-hook.ts#whycheck, plugin/hooks/whycheck-hook.ts#respond]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cc087aad}
+
+three systems:
+  text: Whycheck works on Linux, macOS and Windows, and its tests run on all three.
+  from:
+    - {source: "2026-12-27 Krzysztof, three systems", quote: "Yes."}
+  chosen: What "yes" is read as, from the question it answers.
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2462bd8e}
+
+programs on Windows:
+  text: A program is looked for in the absolute folders of PATH, on Windows with the endings of PATHEXT, or .COM, .EXE, .BAT and .CMD where it is not set.
+  from: [three systems]
+  chosen: The whole sentence.
+  at: src/adapters/processes/find-program.ts#findProgram
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e40c1fad}
+
+files on Windows:
+  text: Lines of a file that end the way of Windows are read as if they ended the usual way, so that a verdict made on one system holds on another.
+  from: [three systems, checked once]
+  chosen: The whole sentence.
+  at: src/adapters/disk/disk.ts#openDisk
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: cf6ec727}

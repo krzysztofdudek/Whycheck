@@ -78,6 +78,12 @@ function sorted(change: Change, faults: readonly Fault[], debt: readonly Fault[]
   return { faults: faults.filter(mine), debt: [...faults.filter((one) => !mine(one)), ...debt] };
 }
 
+function verdict(faults: number, waits: boolean, silent: number): string {
+  if (faults > 0) return `FAIL   ${faults} faults;`;
+  if (waits) return 'NOT YET, questions wait;';
+  return silent > 0 ? 'STOPPED  ' : 'PASS  ';
+}
+
 // A program looks first. The models read the sentences once a program finds nothing wrong with them, and the code once nothing else is wrong, because reading costs money and what is mended is read anew.
 export async function check(outside: Outside, { base, full, graph }: CheckOptions): Promise<Answer> {
   const change = await findChange(outside, base, full);
@@ -89,11 +95,12 @@ export async function check(outside: Outside, { base, full, graph }: CheckOption
   const last = graph || first.faults.length > 0 || said.silent.length > 0 ? judged({}) : await read(outside, change, OF_CODE);
   const second = sorted(change, last.faults, []);
   const [faults, debt] = [[...first.faults, ...second.faults], [...first.debt, ...second.debt]];
-  const silent = unanswered([...said.silent, ...code.silent, ...last.silent]);
-  const word = faults.length > 0 ? `FAIL   ${faults.length} faults;` : silent.length > 0 ? 'STOPPED  ' : 'PASS  ';
+  const waits = outside.models.waiting().length > 0;
+  // What a question waits for stands in the list of questions.
+  const silent = unanswered(waits ? code.silent : [...said.silent, ...code.silent, ...last.silent]);
   const wait = !graph && first.faults.length > 0 ? ['the code is read once these are mended'] : [];
   const notes = said.notes.map((one) => `think over  ${one}\n`).join('');
   const old = debt.length === 0 ? '' : `debt, not from this change: ${debt.length}\n\n${shownFaults(debt)}`;
   const shown = [old, shownFaults([...faults, ...silent]), notes].filter((one) => one !== '').join('\n');
-  return { text: `${shown}${shown === '' ? '' : '\n'}whycheck: ${word} ${[`${change.touched.size} sentences`, ...code.counts, ...wait].join(', ')}\n`, exit: faults.length > 0 ? 1 : silent.length > 0 ? 2 : 0 };
+  return { text: `${shown}${shown === '' ? '' : '\n'}whycheck: ${verdict(faults.length, waits, silent.length)} ${[`${change.touched.size} sentences`, ...code.counts, ...wait].join(', ')}\n`, exit: faults.length > 0 ? 1 : waits || silent.length > 0 ? 2 : 0 };
 }

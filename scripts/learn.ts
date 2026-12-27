@@ -1,7 +1,7 @@
 // Learns the weights of the sieve from scripts/steps.jsonl, whose steps are labelled, and writes src/core/sieve/weights.ts. Run it when the decision model gets a new version: npm run learn -- <model> [<provider>], with the key or the address it needs in the environment
 import { readFileSync, writeFileSync } from 'node:fs';
 import { openSieve } from '../src/adapters/sieve/decisions.ts';
-import { DECISIONS } from '../src/core/settings/models.ts';
+import { DECISIONS } from '../src/core/settings/decisions.ts';
 import { QUESTIONS } from '../src/core/sieve/questions.ts';
 import type { Weights } from '../src/core/sieve/weigh.ts';
 import { features, suspicion } from '../src/core/sieve/weigh.ts';

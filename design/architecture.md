@@ -37,16 +37,16 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 |---|---|
 | files | the disk below the root; with `--scope` the folder of the graph lies elsewhere, and `realPaths` is the one place that knows |
 | git | the base, the changed files, a copy of the base in `.whycheck/.local/base/` |
-| models | `models/`: the programs `claude`, `codex`, `gemini` and `copilot`, with no tools and no session, and five services over HTTP, each one entry of a table |
+| models | files in `.whycheck/.local/ask/`: a question is written there, and a helper of the agent writes the answer beside it. Nothing here asks a language model |
 | product | the runner for JavaScript and TypeScript, else the command from `config.yaml` |
 | names | Runes |
 | sieve | the services of decision models, each one entry of a table |
 | screens | Chrome, Chromium or Edge without a window |
 | clock | the date of a new source |
 
-`processes/` is behind no port: the other adapters find and start programs through it, which is where the systems differ.
+`processes/` is behind no port: other adapters find programs through it, which is where the systems differ.
 
-Nothing in `models/` but `models.ts` knows of Whycheck, and Lawcheck asks the same nine providers. The folder is written so that the two can share it one day.
+A command does not wait for an answer. It asks everything it can at once, gets null where no answer is, and ends; `with-questions.ts` lists what waits. Run again, it takes the same way with the answers in place, so a command has to ask the same question in the same words each time, and may write its result only when nothing it depends on is missing.
 
 A product's code runs in a process of its own with a limit of time, under Node's permission model: it reads the root, writes nothing and starts nothing. A command from `config.yaml` gets one JSON call on each line of its input, `{"at","args"}`, and prints one result on each line, `{"gives"}` or `{"throws"}`.
 
@@ -60,7 +60,7 @@ The graph stands first and is always written the same, so that the provider's ca
 |---|---|
 | `outside-through-adapters` | A module of Node or a package imported elsewhere is a second door to the outside, and a test of a command would then touch the real disk or pay for a model. `core` may import `yaml`, which only turns text into data. |
 | `inside-is-pure` | The same graph and code must give the same answer on every machine and at every hour, so `core`, `port`, `step` and `command` take the clock, chance and the environment as arguments. |
-| `models-are-settings` | The owner decided that a talk is never led by a model weaker than Sonnet. A model named in the middle of the code escapes that check, so names of models stand only in `core/settings/`, and in the learnt weights, which belong to one model. |
+| `models-are-settings` | A decision model has its own weights, and a name in the middle of the code would part the two. Other models have no name here at all: a question says whether a strong or a small one may answer. So names of models stand only in `core/settings/` and in the learnt weights. |
 | `catches-say-why` | A dropped failure of a model or of a run would read as a pass. |
 | `functions-stay-small` | A place is what a sentence leads to. A function of more than 60 lines, 15 paths, 3 levels or 4 parameters is the place of too many. |
 | `files-stay-small` | A file past 400 lines holds more than one job. |
@@ -71,8 +71,8 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 
 ## Tests
 
-`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model. `npm run try` (not built yet) runs the car park of trial 22 with real models. It costs money, so nothing starts it by itself.
+`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model.
 
 ## The plugin
 
-`npm run pack` makes `dist/plugin/`, which is what a harness installs: the hooks, the skill, the program with its packages in `program/`, and `bin/whycheck`, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. CI runs the same program from a pinned copy of the plugin with `--no-models`: [ci.yml](ci.yml) is a workflow to copy.
+`npm run pack` makes `dist/plugin/`, which is what a harness installs: the hooks, the skill, the program with its packages in `program/`, and `bin/whycheck`, so that nothing has to be installed from npm. In this repository the hook starts `src/cli.ts`. CI runs the same program from a pinned copy of the plugin: [ci.yml](ci.yml) is a workflow to copy.

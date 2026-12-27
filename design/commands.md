@@ -20,7 +20,7 @@ Between the two answers of the agent: her words are saved as a source, the sente
 
 ```
 .whycheck/
-  config.yaml    the files the graph answers for, what runs an example, the models
+  config.yaml    the files the graph answers for, what runs an example, the decision model
   sources/       one file for each source, word for word, named by its date, its author and its matter
   graph/         the sentences, one file for each area
   contracts/     how the places of an area are called: names, arguments, results
@@ -68,7 +68,7 @@ Any other key is an error, and so is a name used twice in the graph.
 
 An area is one file of the graph, and `contracts/<area>.md` says in plain text how its places are called. The independent builds see the sentences of the area, what those follow from, and the contract. An area without a contract has no examples.
 
-An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence and `said` is the hash of its text: when the text changes, its calls are made anew, and the calls of the other sentences stay. `graph` is the hash of everything the builds saw, so an example is fresh until a sentence of its area, one above it, or the contract changes.
+An example is one line of JSON in `examples/<area>.jsonl`. `of` names its sentence and `said` is the hash of its text and the contract: when one of them changes, its calls are made anew, and the calls of the other sentences stay. `graph` is the hash of everything the builds saw, so an example is fresh until a sentence of its area, one above it, or the contract changes.
 
 ```json
 {"of":"lost ticket","said":"b1c044e2","graph":"3f9a01c7","at":"src/parking.mjs#fee","args":[{"minutes":180,"lost":true}],"gives":{"amount":6500}}
@@ -89,52 +89,34 @@ covers: ["src/**", "!src/**/*.test.ts"]
 run: { "**/*.py": "python3 tools/run_calls.py" }
 screens: { month: { page: "http://localhost:3000/month", width: 390, height: 844 } }
 private: true          # the words of the sources never go to the decision model
-models: { provider: claude-code, talk: claude-sonnet-5-6, build: claude-haiku-5-5, read: claude-haiku-5-5 }
 decisions: { provider: subq, model: subq-snap-1.3 }
 ```
 
-| `models.provider` | What answers | Signs in with |
-|---|---|---|
-| `claude-code`, `codex`, `gemini-cli`, `copilot-cli` | the program on this machine | its own sign-in |
-| `anthropic`, `openai`, `google` | the service | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, or `WHYCHECK_KEY` |
-| `openai-compatible` | the server at `WHYCHECK_ENDPOINT` | `WHYCHECK_KEY`, when it wants one |
-| `ollama` | Ollama on this machine, or at `WHYCHECK_ENDPOINT` | nothing |
-
-For every provider but `claude-code` and `anthropic` name `talk`, `build` and `read` yourself; `talk` has to be as strong as Sonnet. `decisions.provider` is `subq`, with `SUBQ_API_KEY`, or with `WHYCHECK_DECISIONS_ENDPOINT` and `WHYCHECK_DECISIONS_KEY` for a gateway, or `none`. An address is the base alone, such as `https://api.subq.ai/v1`, and gets no key but the one in the variable of Whycheck.
-
-One machine may differ: `.whycheck/.local/config.yaml` holds `models` and `decisions` of its own and is not committed.
+`decisions.provider` is `subq`, with `SUBQ_API_KEY`, or with `WHYCHECK_DECISIONS_ENDPOINT` and `WHYCHECK_DECISIONS_KEY` for a gateway, or `none`. An address is the base alone, such as `https://api.subq.ai/v1`, and gets no key but the one in `WHYCHECK_DECISIONS_KEY`.
 
 The program under `run` gets one line of JSON for each call, `{"at":"file#name","args":[…]}`, and prints one line for each result, `{"gives":…}` or `{"throws":"message"}`.
 
-## whycheck clash "<words>"
+## Under every message
+
+The hook puts one text under each message of the person, and `whycheck prime --message` prints it. It has the agent read the graph, hold the words against every sentence, look for harm nobody asked about, count on a copy of the code in `.whycheck/.local/try/`, and propose what was not said, before it answers. Under a command of the harness, without a graph and while the graph is empty, there is nothing.
+
+## Questions
+
+Whycheck asks no language model. What has to be judged waits as files, after the usual output of the command:
 
 ```
-$ whycheck clash "A lost ticket is 80 zł, full stop."
-changes
-  lost ticket  now:  A lost ticket costs the whole stay and 80.00 zł on top. (Director, 2026-10-05)
-      then: A lost ticket costs 80.00 zł, however long the stay.
-against
-  lost ticket  The stay is always paid, so that hiding a ticket never pays. (Director, 2026-10-05)
-comes out differently
-  fee({"lost":true,"minutes":180})    now {"amount":9500}   then {"amount":8000}  counted
-  fee({"lost":true,"minutes":12960})  now {"amount":43100}  then {"amount":8000}  counted
-abuse
-  After nine days it pays to hide the ticket: 80.00 in place of 351.00.
-not said
-  Discounts with a lost ticket.  proposed: none, as today
+$ whycheck check
+whycheck: NOT YET, questions wait; 1 sentences, 12 examples
 
-whycheck: read 24 sentences and changed nothing
+questions wait: 2
+  strong  .whycheck/.local/ask/7bd1c2e0.md
+  small   .whycheck/.local/ask/e04f9a17.md  again: the answer holds no JSON list
+   next: start one helper for each, all at the same time, with the words "Read <file> and do what it says." strong is a model as strong as Sonnet, small the cheapest one. Answer none yourself. Then run the same command again.
 ```
 
-- A part with nothing in it is left out. When the words are already the case, the first part is `already so` with those sentences, and often the only one.
-- `now` and `then` come from runs. A call that could not be run says `not counted`, and one whose trial builds disagree says `then not counted`.
-- `--talk <file>` gives the last messages of the talk, so that "yes, do that" can be understood.
-- `--message` is for the hook: words that say nothing about the product print nothing.
-- `then` is shown when two trial builds agree on it.
-- An empty graph: `whycheck: the graph is empty, so there is nothing to hold these words against`, exit 0.
-- No answer of the model: exit 2, `clash: the model did not answer`, and the next step. The agent then says it does not know the effects and changes nothing.
-
-The hook runs it on every message and hands the agent the output above, under the line `Whycheck held these words against the graph:`. For small talk and without a graph it hands over nothing.
+- Each file says where its answer goes. `check`, `examples`, `stories` and `holes` ask, and often in two or three rounds: a finding is confirmed by another helper.
+- While questions wait, the command exits with 2, or with 1 when it found a fault too.
+- An answer counts until the question reads differently, so nothing is asked twice.
 
 ## whycheck explain <sentence or place>
 
@@ -281,9 +263,9 @@ It exits with 1 when there are holes, and with 2 when an area could not be judge
 
 ## whycheck init, doctor, docs
 
-`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the models, the browser and the builds, and says what is missing without each. `docs [<topic>]` prints this page or a part of it.
+`init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the decision model, the browser and the builds, and says what is missing without each. `docs [<topic>]` prints this page or a part of it.
 
-## whycheck check [--base <ref>] [--full] [--graph] [--no-models]
+## whycheck check [--base <ref>] [--full] [--graph]
 
 ```
 $ whycheck check
@@ -308,7 +290,7 @@ whycheck: FAIL   4 faults; 3 sentences, 31 examples, 2 files read; debt 12 names
 
 `--full` looks at the whole graph and all the code, so it finds old differences too. What the change did not bring stands first, under `debt, not from this change: 12`, and stops nothing.
 
-`--graph` looks at the sentences alone, before there is code. `--no-models` is for CI: what no committed verdict covers is named, exit 2.
+`--graph` looks at the sentences alone, before there is code. In CI nobody answers, so what no committed verdict covers waits there, exit 2.
 
 The insides of files are read last, when nothing else is wrong, so the last fault above would come alone. Until then the line says `the code is read once these are mended`.
 
@@ -332,7 +314,7 @@ The insides of files are read last, when nothing else is wrong, so the last faul
 | `answer` | an answer of the product's language model breaks a sentence |
 | `not fresh` | an area with a contract has no examples, or they were made before its sentences changed |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
-| `not read` | a model did not answer, so nobody knows; exit 2 |
+| `not read` | something could not be looked at, such as a page without a browser; exit 2 |
 | `unasked` | a name, or something inside a place, that no sentence asks for |
 
 A passing run prints one line: `whycheck: PASS   3 sentences, 31 examples, 2 files read; debt 12 names`. Lines that begin with `think over` name sentences that may depend on a changed one. They stop nothing.

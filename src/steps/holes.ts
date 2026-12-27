@@ -5,7 +5,6 @@ import { jsonIn } from '../core/prompts/answer.ts';
 import type { AskedEdit } from '../core/prompts/calls.ts';
 import { edited, editsIn } from '../core/prompts/calls.ts';
 import { ANGLES, geniePrompt, settledPrompt } from '../core/prompts/hunt.ts';
-import type { Settings } from '../core/settings/settings.ts';
 import { cut } from '../core/text/words.ts';
 import type { Outside } from '../ports/outside.ts';
 import { proven, runOwn } from './builds.ts';
@@ -24,10 +23,10 @@ function other({ what, name, args }: AskedEdit, [one, two]: readonly (Result | n
 }
 
 // A genie changes a program that keeps every sentence so that somebody gets something else. What the sentences do not decide is a hole. Null when no build or no answer is at hand.
-export async function findHoles(outside: Outside, { models: { talk } }: Settings, area: Area): Promise<Hole[] | null> {
+export async function findHoles(outside: Outside, area: Area): Promise<Hole[] | null> {
   const right = proven(outside, area);
   if (right === null) return null;
-  const asked = await Promise.all(ANGLES.map(async (angle) => editsIn(await outside.models.ask({ model: talk, effort: 'medium', system: 'You are a malicious genie who keeps to the letter.', prompt: geniePrompt(area, right, angle) }))));
+  const asked = await Promise.all(ANGLES.map(async (angle) => editsIn(await outside.models.ask({ who: 'strong', shape: 'list', system: 'You are a malicious genie who keeps to the letter.', prompt: geniePrompt(area, right, angle) }))));
   if (asked.includes(null)) return null;
   const edits = asked.flatMap((one) => one ?? []);
   const ran = await Promise.all(edits.map(async (edit) => {
@@ -39,7 +38,7 @@ export async function findHoles(outside: Outside, { models: { talk } }: Settings
   if (ran.every((one) => one === null)) return null;
   const real = ran.flatMap((one) => one ?? []);
   if (real.length === 0) return [];
-  const said = jsonIn((await outside.models.ask({ model: talk, effort: 'medium', system: 'You judge what a set of rules decides.', prompt: settledPrompt(area, real) })) ?? '', '[');
+  const said = jsonIn((await outside.models.ask({ who: 'strong', shape: 'list', system: 'You judge what a set of rules decides.', prompt: settledPrompt(area, real) })) ?? '', '[');
   if (!Array.isArray(said)) return null;
   const open = new Set((said as { n?: unknown; decided?: unknown; ordinary?: unknown }[]).filter(({ decided, ordinary }) => decided === false && ordinary === true).map(({ n }) => n));
   return real.filter((_, index) => open.has(index));

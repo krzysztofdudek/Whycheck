@@ -14,7 +14,7 @@ import type { World } from './open-world.ts';
 const MOST = 14;
 
 function silent(where: string): Stopped {
-  return new Stopped({ kind: 'stories', where, why: 'the model did not answer', next: 'run whycheck stories again' });
+  return new Stopped({ kind: 'stories', where, why: 'nobody has answered yet', next: 'run whycheck stories again' });
 }
 
 // Fourteen things that happen in this area, first those that show what the agent chose. The results come from running a proven build, or the product when there is none.
@@ -22,7 +22,7 @@ export async function tellStories(outside: Outside, { settings, graph, stories }
   const chosen = area.own.filter((one) => one.chosen !== null).map(({ name }) => name);
   const known = stories.filter((one) => one.area === area.name);
   const { models } = outside;
-  const asked = callsIn(await models.ask({ model: settings.models.build, effort: 'medium', system: 'You show people how a product works.', prompt: storiesPrompt(area, chosen, known.map(({ story }) => story)) }));
+  const asked = callsIn(await models.ask({ who: 'small', shape: 'list', system: 'You show people how a product works.', prompt: storiesPrompt(area, chosen, known.map(({ story }) => story)) }));
   if (asked === null) throw silent(area.name);
   const fresh = asked.flatMap(({ of, name, args }): (Call & { of: string; name: string })[] => {
     const at = placeIn(area, name);
@@ -43,7 +43,8 @@ export async function tellStories(outside: Outside, { settings, graph, stories }
   });
   if (ran.length === 0) throw new Stopped({ kind: 'stories', where: area.name, why: 'no call could be run', next: `whycheck examples ${area.name}, then tell the stories again` });
   const words = area.own[0]?.quotes[0]?.quote ?? area.own[0]?.text ?? '';
-  const told = jsonIn((await models.ask({ model: settings.models.talk, effort: 'low', system: 'You tell short true stories.', prompt: tellPrompt(area, ran.map((one) => `${callText(one)}\n${resultText(one.result)}`), words) })) ?? '', '[');
-  if (!Array.isArray(told) || told.length !== ran.length) throw silent(area.name);
-  return ran.map(({ of, at, args, result }, index) => ({ area: area.name, of, at, args, result, story: String(told[index]), yes: null }));
+  const fits = (read: unknown): read is string[] => Array.isArray(read) && read.length === ran.length && read.every((one) => typeof one === 'string');
+  const told = jsonIn((await models.ask({ who: 'strong', shape: 'list', fits, system: 'You tell short true stories.', prompt: tellPrompt(area, ran.map((one) => `${callText(one)}\n${resultText(one.result)}`), words) })) ?? '', '[');
+  if (!fits(told)) throw silent(area.name);
+  return ran.map(({ of, at, args, result }, index) => ({ area: area.name, of, at, args, result, story: told[index] ?? '', yes: null }));
 }

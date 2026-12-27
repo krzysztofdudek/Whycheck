@@ -9,6 +9,16 @@ The graph in `.whycheck/graph/` is the truth about the product, and the code fol
 
 The conversation is led by Sonnet or a stronger model. If you are a weaker one, say so and stop.
 
+## Questions that wait
+
+`whycheck check`, `examples`, `stories` and `holes` need judgement, and Whycheck asks no model itself. They print `questions wait` with a list of files.
+
+1. Start one helper for each file, all in one go, with only these words: "Read <file> and do what it says." In Claude Code that is the tool Agent, `strong` with the model sonnet and `small` with haiku. In another harness take its subagents, with a model as strong as Sonnet and with its cheapest.
+2. When all are done, run the same command again. A finding is confirmed by another helper, so two or three rounds are usual.
+3. Never answer yourself, never tell a helper what you hope for, and never change an answer. A finding you think wrong goes to the person, who may have it set aside with `whycheck overrule`.
+
+Without helpers in your harness, tell the person that nothing can be judged there, and show them the list.
+
 ## A long source
 
 A ticket, a mail or a transcript is not the truth. Go through it sentence by sentence, and give each one a fate:

@@ -5,10 +5,10 @@ import { findHoles } from '../steps/holes.ts';
 import { TOP, openWorld } from '../steps/open-world.ts';
 
 export async function holes(outside: Outside, names: readonly string[]): Promise<Answer> {
-  const { areas, settings } = openWorld(outside.files, TOP);
+  const { areas } = openWorld(outside.files, TOP);
   const asked = areas.filter(({ name }) => names.length === 0 || names.includes(name));
   if (asked.length === 0) throw new Stopped({ kind: 'holes', where: names.join(', ') || 'the graph', why: 'there is no such area with a contract', next: areas.length === 0 ? 'write .whycheck/contracts/<area>.md' : `use one of ${areas.map(({ name }) => name).join(', ')}` });
-  const found = await Promise.all(asked.map(async (area) => ({ name: area.name, open: await findHoles(outside, settings, area) })));
+  const found = await Promise.all(asked.map(async (area) => ({ name: area.name, open: await findHoles(outside, area) })));
   const unknown = found.filter(({ open }) => open === null).map(({ name }) => name);
   const text = found.flatMap(({ name, open }) => (open ?? []).map(({ what, call, one, other }) => `hole        ${name}\n   ${what}\n   ${call}\n   gives ${one}\n   or    ${other}\n`)).join('\n');
   const count = found.reduce((sum, { open }) => sum + (open?.length ?? 0), 0);

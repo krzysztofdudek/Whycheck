@@ -10,7 +10,7 @@ It needs Node 24, git and one of Claude Code, Codex and GitHub Copilot CLI, on L
 
 What each command prints is in [design/commands.md](design/commands.md), and how Whycheck is made in [design/architecture.md](design/architecture.md). Its own graph is in [.whycheck/graph](.whycheck/graph).
 
-Its own questions go to Claude Code, unless the settings name one of eight other providers. `SUBQ_API_KEY` lets a decision model read the sentences first; without it a stronger and dearer model judges every one. `WHYCHECK_BROWSER` names the browser when none is found. `whycheck doctor` says what is missing.
+Whycheck asks no language model itself. The agent you talk with has its helpers build and read, and the program runs, compares and keeps what they found. It cannot prove that a helper answered and not the agent itself. `SUBQ_API_KEY` lets a decision model read the sentences first; without it a helper reads every one. `WHYCHECK_BROWSER` names the browser when none is found. `whycheck doctor` says what is missing.
 
 ## What it cannot promise
 

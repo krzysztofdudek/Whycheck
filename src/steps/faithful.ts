@@ -10,6 +10,7 @@ import type { Judged } from '../core/verdicts/judged.ts';
 import { groupsOf, judged, remembered, together } from '../core/verdicts/judged.ts';
 import type { Verdicts } from '../core/verdicts/verdicts.ts';
 import { verdictLine } from '../core/verdicts/verdicts.ts';
+import type { Shape } from '../ports/models.ts';
 import type { Outside } from '../ports/outside.ts';
 import type { Change } from './find-change.ts';
 
@@ -45,14 +46,14 @@ function fault(one: Sentence, situation: string): Fault {
 }
 
 // A finding counts when a second reading of that one sentence confirms it.
-async function confirmed(ask: (prompt: string) => Promise<string | null>, prompt: string, situation: string): Promise<boolean | null> {
-  const said = await ask(confirmPrompt(prompt, situation));
+async function confirmed(ask: (prompt: string, shape: Shape) => Promise<string | null>, prompt: string, situation: string): Promise<boolean | null> {
+  const said = await ask(confirmPrompt(prompt, situation), 'words');
   return said === null ? null : /^\W*yes\b/i.test(said);
 }
 
 async function judge({ models }: Outside, { now }: Change, group: readonly Asked[]): Promise<Judged> {
-  const ask = (prompt: string): Promise<string | null> => models.ask({ model: now.settings.models.talk, effort: 'medium', system: 'You compare what was written down with what was said.', prompt });
-  const answer = await ask(faithfulPrompt(group.map(({ one }) => one), now.graph));
+  const ask = (prompt: string, shape: Shape): Promise<string | null> => models.ask({ who: 'strong', shape, system: 'You compare what was written down with what was said.', prompt });
+  const answer = await ask(faithfulPrompt(group.map(({ one }) => one), now.graph), 'list');
   const found = jsonIn(answer ?? '', '[');
   if (!Array.isArray(found)) return judged({ silent: group.map(({ one }) => one.name) });
   const named = (found as { n?: unknown; situation?: unknown }[]).flatMap(({ n, situation }) => (typeof n === 'number' && group[n] !== undefined ? [{ asked: group[n], situation: word(situation) }] : []));

@@ -40,11 +40,11 @@ function textOf(result: Result | null): string {
   return result === null ? 'did not run' : resultText(result);
 }
 
-async function inputs({ models }: Outside, { settings }: World, area: Area, wanting: Area['own']): Promise<Wanted[]> {
+async function inputs({ models }: Outside, area: Area, wanting: Area['own']): Promise<Wanted[]> {
   const names = wanting.map(({ name }) => name);
   const groups = Array.from({ length: Math.ceil(names.length / AT_ONCE) }, (_, index) => names.slice(index * AT_ONCE, (index + 1) * AT_ONCE));
   const asked = await Promise.all(groups.map(async (group) => {
-    const answer = await models.ask({ model: settings.models.talk, effort: 'low', system: 'You find the inputs that betray a wrong program.', prompt: inputsPrompt(area, group) });
+    const answer = await models.ask({ who: 'strong', shape: 'list', system: 'You find the inputs that betray a wrong program.', prompt: inputsPrompt(area, group) });
     const read = jsonIn(answer ?? '', '[');
     if (!Array.isArray(read)) throw silent(area.name);
     return read as { of?: unknown; name?: unknown; args?: unknown }[];
@@ -52,17 +52,22 @@ async function inputs({ models }: Outside, { settings }: World, area: Area, want
   return asked.flat().flatMap((one) => {
     const at = placeIn(area, word(one.name));
     const said = wanting.find(({ name }) => name === word(one.of))?.text;
-    return at === null || !Array.isArray(one.args) || said === undefined ? [] : [{ of: word(one.of), said: shortHash(said), at, args: one.args as unknown[] }];
+    return at === null || !Array.isArray(one.args) || said === undefined ? [] : [{ of: word(one.of), said: saidHash(area, said), at, args: one.args as unknown[] }];
   });
 }
 
+// A call was chosen for the words of its sentence and for the contract it is called by.
+function saidHash({ contract }: Area, text: string): string {
+  return shortHash(`${contract}\n${text}`);
+}
+
 function silent(where: string): Stopped {
-  return new Stopped({ kind: 'examples', where, why: 'the model did not answer', next: 'run whycheck examples again' });
+  return new Stopped({ kind: 'examples', where, why: 'nobody has answered yet', next: 'run whycheck examples again' });
 }
 
 // Three independent builds run the calls, and what at least two of them give is the example.
-async function settled(outside: Outside, { settings }: World, area: Area, wanted: readonly Wanted[]): Promise<Made> {
-  const builds = await runBuilds(outside, { settings, area, calls: wanted.map(({ at, args }) => ({ name: at.name ?? '', args })) }, BUILDS);
+async function settled(outside: Outside, area: Area, wanted: readonly Wanted[]): Promise<Made> {
+  const builds = await runBuilds(outside, { area, calls: wanted.map(({ at, args }) => ({ name: at.name ?? '', args })) }, BUILDS);
   if (builds.length < 2) throw new Stopped({ kind: 'examples', where: area.name, why: 'fewer than two builds could be run', next: `look at .whycheck/contracts/${area.name}.md, then run whycheck examples again` });
   const made: Made = { examples: [], twoReadings: [], noExample: [], calls: wanted.length };
   wanted.forEach((call, index) => {
@@ -85,18 +90,19 @@ function once(wanted: readonly Wanted[]): Wanted[] {
 
 // The examples of an area. Then a proven build is broken at every sentence, and where no example notices, new ones are added.
 export async function makeExamples(outside: Outside, world: World, area: Area): Promise<Made & { broken: number; added: number }> {
-  const kept = [...world.examples, ...world.unsettled].filter((one) => one.area === area.name && area.own.some(({ name, text }) => name === one.of && shortHash(text) === one.said));
+  const kept = [...world.examples, ...world.unsettled].filter((one) => one.area === area.name && area.own.some(({ name, text }) => name === one.of && saidHash(area, text) === one.said));
   const wanting = area.own.filter(({ name }) => !kept.some(({ of }) => of === name));
-  const [asked] = await Promise.all([inputs(outside, world, area, wanting), makeWorld(outside, world.settings, area)]);
+  const [asked, drawn] = await Promise.all([inputs(outside, area, wanting), makeWorld(outside, area)]);
+  if (!drawn) throw silent(area.name);
   const wanted = once([...asked, ...kept.map(({ of, said, at, args }) => ({ of, said, at, args }))]);
-  const first = await settled(outside, world, area, wanted);
-  const { missing, tried } = await unnoticed(outside, world.settings, area, first.examples.map(({ at, args }) => ({ name: at.name ?? '', args })));
+  const first = await settled(outside, area, wanted);
+  const { missing, tried } = await unnoticed(outside, area, first.examples.map(({ at, args }) => ({ name: at.name ?? '', args })));
   const extra = missing.flatMap(({ of, name, args }): Wanted[] => {
     const at = placeIn(area, name);
     const text = area.own.find((one) => one.name === of)?.text;
-    return at === null || text === undefined ? [] : [{ of, said: shortHash(text), at, args }];
+    return at === null || text === undefined ? [] : [{ of, said: saidHash(area, text), at, args }];
   });
   const all = once([...extra, ...wanted]);
-  const made = all.length === wanted.length ? first : await settled(outside, world, area, all);
+  const made = all.length === wanted.length ? first : await settled(outside, area, all);
   return { ...made, broken: tried, added: all.length - wanted.length };
 }

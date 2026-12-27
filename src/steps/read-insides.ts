@@ -55,8 +55,7 @@ function oldLines({ files }: Outside, change: Change, { path, code }: Asked): (l
 async function readOne(outside: Outside, change: Change, asked: Asked): Promise<Judged> {
   const { path, code, prompt, line } = asked;
   const { models } = outside;
-  const { read, talk } = change.now.settings.models;
-  const found = jsonIn((await models.ask({ model: read, effort: 'medium', system: SYSTEM, prompt })) ?? '', '[');
+  const found = jsonIn((await models.ask({ who: 'small', shape: 'list', system: SYSTEM, prompt })) ?? '', '[');
   if (!Array.isArray(found)) return judged({ silent: [path] });
   const lines = code.split('\n').map(flat);
   const isOld = oldLines(outside, change, asked);
@@ -64,7 +63,7 @@ async function readOne(outside: Outside, change: Change, asked: Asked): Promise<
   // What is old is debt, and told only when everything is looked at. The file is then not recorded as passed.
   const told = change.full ? all : all.filter(({ old }) => !old);
   const said = together(await Promise.all(told.map(async (one) => {
-    const answer = await models.ask({ model: talk, effort: 'low', system: SYSTEM, prompt: confirmPrompt(prompt, `${one.what}\n${one.line}`) });
+    const answer = await models.ask({ who: 'strong', shape: 'words', system: SYSTEM, prompt: confirmPrompt(prompt, `${one.what}\n${one.line}`) });
     if (answer === null) return judged({ silent: [path] });
     if (!/^\W*yes\b/i.test(answer)) return judged({});
     const at = lines.indexOf(one.line) + 1;

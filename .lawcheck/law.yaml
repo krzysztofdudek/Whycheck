@@ -8,7 +8,7 @@ rules:
   inside-is-pure:
     why: The same graph and code give the same answer on every machine and at every hour (design/architecture.md).
   models-are-settings:
-    why: A model named in the middle of the code escapes the check that no talk is led by one weaker than Sonnet (design/architecture.md).
+    why: The decision model has its own weights, and a name in the middle of the code would part the two (design/architecture.md).
   catches-say-why:
     why: A dropped failure of a model or of a run would read as a pass (design/architecture.md).
   functions-stay-small:

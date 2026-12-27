@@ -15,6 +15,7 @@ import type { Judged } from '../core/verdicts/judged.ts';
 import { judged, settledFor, together } from '../core/verdicts/judged.ts';
 import type { Verdicts } from '../core/verdicts/verdicts.ts';
 import { isJudged, verdictLine } from '../core/verdicts/verdicts.ts';
+import type { Shape } from '../ports/models.ts';
 import type { Outside } from '../ports/outside.ts';
 import { proven, runOwn } from './builds.ts';
 import type { Change } from './find-change.ts';
@@ -30,7 +31,7 @@ async function notAsked(outside: Outside, { now }: Change, found: readonly Diffe
     const own = found.filter(({ example }) => example.area === area.name);
     const calls = own.map(({ example }) => ({ name: example.at.name ?? '', args: example.args }));
     const right = proven(outside, area);
-    const results = calls.length === 0 ? [] : right === null ? await trialBuild(outside, { settings: now.settings, area, calls }) : await runOwn(outside, right, calls);
+    const results = calls.length === 0 ? [] : right === null ? await trialBuild(outside, { area, calls }) : await runOwn(outside, right, calls);
     return own.filter((one, index) => {
       const result = results[index] ?? null;
       return result === null || resultText(result) !== resultText(one.now);
@@ -52,7 +53,7 @@ export async function readChanges(outside: Outside, change: Change, verdicts: Ve
     const prompt = changedPrompt(areas.map(({ contract }) => contract).join('\n\n'), old, fresh);
     const line = verdictLine('changes', prompt);
     if (isJudged(verdicts, line)) return judged({});
-    const calls = callsIn(await outside.models.ask({ model: now.settings.models.read, effort: 'medium', system: 'You find what a change of code does.', prompt }));
+    const calls = callsIn(await outside.models.ask({ who: 'small', shape: 'list', system: 'You find what a change of code does.', prompt }));
     if (calls === null) return judged({ silent: [path] });
     const examples = calls.flatMap(({ name, args }): Example[] => areas.flatMap((area) => {
       const at = placeIn(area, name);
@@ -75,14 +76,14 @@ export async function readKept(outside: Outside, change: Change, verdicts: Verdi
     const line = verdictLine('kept', prompt);
     const before = verdicts.failed.get(line);
     if (isJudged(verdicts, line) || before !== undefined) return judged({ faults: [...(before ?? [])] });
-    const ask = (text: string, effort: 'low' | 'medium'): Promise<string | null> => outside.models.ask({ model: now.settings.models.talk, effort, system: 'You read code beside what was agreed.', prompt: text });
-    const found = jsonIn((await ask(prompt, 'medium')) ?? '', '[');
+    const ask = (text: string, shape: Shape): Promise<string | null> => outside.models.ask({ who: 'strong', shape, system: 'You read code beside what was agreed.', prompt: text });
+    const found = jsonIn((await ask(prompt, 'list')) ?? '', '[');
     if (!Array.isArray(found)) return judged({ silent: [path] });
     const lines = code.split('\n').map(flat);
     const read = await Promise.all((found as { n?: unknown; situation?: unknown; line?: unknown }[]).map(async ({ n, situation, line: at }) => {
       const sentence = typeof n === 'number' ? sentences[n] : undefined;
       if (sentence === undefined) return judged({});
-      const said = await ask(confirmBroken(path, code, sentence, word(situation)), 'medium');
+      const said = await ask(confirmBroken(path, code, sentence, word(situation)), 'words');
       if (said === null) return judged({ silent: [path] });
       if (!/^\W*yes\b/i.test(said)) return judged({});
       const row = lines.indexOf(flat(word(at))) + 1;

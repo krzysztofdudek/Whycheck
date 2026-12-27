@@ -13,6 +13,10 @@ import type { Change } from './find-change.ts';
 const AT_ONCE = 6;
 const TOLD_LIMIT = 0.3;
 
+function isWhole(read: unknown): read is { exclude: unknown[]; think: unknown[] } {
+  return typeof read === 'object' && read !== null && 'exclude' in read && Array.isArray(read.exclude) && 'think' in read && Array.isArray(read.think);
+}
+
 // Can every new sentence be kept together with all the others?
 export async function readWhole({ models }: Outside, { before, now, full }: Change, verdicts: Verdicts): Promise<Judged> {
   const changed = full ? new Set(now.graph.keys()) : meaningChanged(before.graph, now.graph);
@@ -22,8 +26,8 @@ export async function readWhole({ models }: Outside, { before, now, full }: Chan
   const asked = ask.map(({ one }) => one);
   const gone = [...before.graph.keys()].filter((name) => !now.graph.has(name));
   const read = await Promise.all(groupsOf(asked, AT_ONCE).map(async (group) => {
-    const answer = jsonIn((await models.ask({ model: now.settings.models.talk, effort: 'medium', system, prompt: wholePrompt(group) })) ?? '', '{');
-    if (typeof answer !== 'object' || answer === null || !('exclude' in answer && Array.isArray(answer.exclude)) || !('think' in answer && Array.isArray(answer.think))) return judged({ silent: group.map(({ name }) => name) });
+    const answer = jsonIn((await models.ask({ who: 'strong', shape: 'object', fits: isWhole, system, prompt: wholePrompt(group) })) ?? '', '{');
+    if (!isWhole(answer)) return judged({ silent: group.map(({ name }) => name) });
     const at = (one: Record<string, unknown>): Sentence | undefined => (typeof one.n === 'number' ? group[one.n] : undefined);
     const apart = listIn(answer, 'exclude').flatMap((one) => {
       const sentence = at(one);
@@ -51,7 +55,7 @@ export async function readCovers({ models }: Outside, { before, now, full }: Cha
   const asked = now.areas.filter(({ name, hash }) => full || before.areas.find((one) => one.name === name)?.hash !== hash).map((area) => ({ area, line: verdictLine('covers', coversPrompt(area)) }));
   const { ask, known } = remembered(asked, verdicts);
   return together([known, ...(await Promise.all(ask.map(async ({ area, line }) => {
-    const found = jsonIn((await models.ask({ model: now.settings.models.talk, effort: 'medium', system: 'You find what a set of rules leaves open.', prompt: coversPrompt(area) })) ?? '', '[');
+    const found = jsonIn((await models.ask({ who: 'strong', shape: 'list', system: 'You find what a set of rules leaves open.', prompt: coversPrompt(area) })) ?? '', '[');
     if (!Array.isArray(found)) return judged({ silent: [area.name] });
     const open = found as { field?: unknown; case?: unknown }[];
     const faults = open.map((one) => ({ kind: 'open', where: area.name, why: `nothing says what ${word(one.field)} is: ${word(one.case)}`, next: 'propose a sentence, put it under chosen, and ask for a yes' }));
@@ -66,7 +70,7 @@ export async function readBackground({ models, sieve }: Outside, { before, now, 
   const scores = await Promise.all(asked.map(async ({ quote }) => (settings.private ? null : ((await sieve.ask(settings.decisions.model, { fragment: quote }, { told: TOLD }))?.told ?? null))));
   const doubted = asked.filter((_, index) => (scores[index] ?? 1) >= TOLD_LIMIT);
   if (doubted.length === 0) return judged({ passed: asked.map(({ line }) => line) });
-  const found = jsonIn((await models.ask({ model: settings.models.talk, effort: 'low', system: 'You read what people said.', prompt: toldPrompt(doubted.map(({ quote }) => quote)) })) ?? '', '[');
+  const found = jsonIn((await models.ask({ who: 'strong', shape: 'list', system: 'You read what people said.', prompt: toldPrompt(doubted.map(({ quote }) => quote)) })) ?? '', '[');
   if (!Array.isArray(found)) return judged({ silent: doubted.map(({ source }) => source) });
   const told = doubted.filter((_, index) => found.includes(index));
   return judged({ faults: told.map(({ source, quote }) => ({ kind: 'background', where: source, why: `"${quote}" says how something is to work`, next: 'write its sentence, or cut it for another reason' })), passed: asked.filter((one) => !told.includes(one)).map(({ line }) => line) });

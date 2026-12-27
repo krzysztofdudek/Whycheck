@@ -55,9 +55,9 @@ every name has a reason:
 the inside has a reason:
   text: A model reads every changed place beside its sentences and names what the code does beyond them. A finding that a stronger model confirms is a fault until a sentence is written or the code goes, unless it lies in a line that stood there before the change while the sentences behind the file stayed the same, which is debt.
   from: [only what is approved, quality is a requirement]
-  chosen: The whole sentence. The reader is Haiku unless the settings name another, and a stronger model confirms, because a finding that is none would stop the work for nothing.
+  chosen: The whole sentence. The reader is a small model, and a stronger model confirms, because a finding that is none would stop the work for nothing.
   at: src/steps/read-insides.ts#readInsides
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ad958fb7}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b0eb48bc}
 
 no trace in the code:
   text: The code holds no ticket number and no name of a sentence.
@@ -81,13 +81,13 @@ a contract:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 0d95231d}
 
 weak models build:
-  text: Examples come from three builds that see only the graph, by Haiku unless the settings name another model. A stronger model names the calls, eight for a sentence and six sentences in one question, and the calls stay until their sentence changes. The result that at least two builds give is the example. A build in which no call gives a result is made again, twice at most.
+  text: Examples come from three builds that see only the graph, by a small model. A stronger model names the calls, eight for a sentence and six sentences in one question, and the calls stay until their sentence or the contract changes. A call that two sentences share belongs to one of them. The result that at least two builds give is the example. A build in which no call gives a result is made again, twice at most.
   from:
     - {source: "2026-12-26 Krzysztof, weak models build", quote: "And when it is clear what has to be done, maybe strong models are not needed at all apart from design."}
     - {source: "2026-12-26 Krzysztof, the goal", quote: "I can start one agent or 50, and the effect has to be identical"}
   chosen: The whole sentence. One build in six was broken in the trials, the majority never. The calls come from a stronger model, because a weak one overlooks limits.
   at: src/steps/make-examples.ts#makeExamples
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: f7e08b36}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 707ee06c}
 
 builds that disagree:
   text: A call on which no two builds agree is no example. It is kept as unsettled, stops check, and is shown, because its sentence can be read in two ways. A call on which one build differs from the other two is shown for the same reason.

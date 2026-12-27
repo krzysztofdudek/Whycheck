@@ -1,6 +1,6 @@
 one program:
   text: Every command is run by one program, whycheck. It alone reads the arguments, prints and sets the exit code.
-  from: [check, clash]
+  from: [check, held against the graph]
   chosen: The whole sentence.
   at: src/cli.ts#main
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1ae44522}
@@ -56,11 +56,11 @@ checked once:
   at: src/core/verdicts/verdicts.ts#isJudged
 
 no answer is no pass:
-  text: When a model did not answer, check exits with 2 and says what was not judged.
+  text: While an answer is missing, check does not pass. It exits with 2, or with 1 when it found a fault too, and lists the questions that wait. What has no answer yet is only in that list, and what could not be looked at for another reason is named.
   from: [checked once, check]
   chosen: The whole sentence.
-  at: src/core/verdicts/judged.ts#unanswered
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 09de2879}
+  at: [src/commands/check.ts#check, src/core/verdicts/judged.ts#unanswered]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5a162f0a}
 
 cheap:
   text: A check of a change that no model has to judge asks no model.
@@ -113,13 +113,6 @@ a run harms nothing:
   at: src/runner/run-calls.ts#run
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a823adda}
 
-a question to a model:
-  text: A question to a language model has four minutes. It is asked a second time when no answer came, after two seconds when the provider asked for a pause, but not when asking again would change nothing, such as with a wrong key or a missing program. At most sixteen are asked at once.
-  from: [no answer is no pass]
-  chosen: The whole sentence.
-  at: src/adapters/models/models.ts#openModels
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 539d12c4}
-
 any language:
   text: The graph and what the commands do with it know no programming language; only the reading of names does. What runs an example of a file is set in config.yaml, and JavaScript and TypeScript run without a setting.
   from:
@@ -143,11 +136,11 @@ errors help:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 25fc41aa}
 
 settings:
-  text: The settings are read from config.yaml. covers names the files the graph answers for, a pattern after "!" leaves files out, and {a,b} stands for either. Everything else may be left out, and then the built-in runner, the program claude with Sonnet for talks and Haiku for builds and reading, and the known decision model are used, no words are private and no screens are drawn. A key nobody knows is an error.
-  from: [every name has a reason, any language, talk needs a strong model]
+  text: The settings are read from config.yaml. covers names the files the graph answers for, a pattern after "!" leaves files out, and {a,b} stands for either. Everything else may be left out, and then the built-in runner and the known decision model are used, no words are private and no screens are drawn. A key nobody knows is an error.
+  from: [every name has a reason, any language]
   chosen: The whole sentence.
   at: [src/core/settings/settings.ts#readSettings, src/core/text/glob.ts#matches]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 4468331e}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 12e5290c}
 
 the base:
   text: A change is measured from the last commit it shares with the main branch, or with the branch named by --base. Without a main branch it is the last commit, and without a commit everything is new.
@@ -165,17 +158,10 @@ own files:
 
 the root:
   text: A command works in the nearest folder above that holds .whycheck/. When the graph lies elsewhere, and for init, it is the nearest git repository. Where there is no graph, a command stops with an error, except init, which makes one, docs, which needs none, and the hook and prime, which stay silent.
-  from: [check, prime, clash runs by itself]
+  from: [check, prime, asked at every message]
   chosen: The whole sentence.
   at: [src/adapters/disk/disk.ts#findRoot, src/cli.ts#run]
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5b1b7e1e}
-
-a model only answers:
-  text: A model that is asked gets the question, one line that says what its part is, and what the program of the provider adds by itself, nothing of the product beyond it. Where the provider lets the effort be set, it is low or medium. It has no tools, no settings of the person that the program can leave out, no session, and no MCP servers of the person, which are listed once in a run where each has to be switched off by its name, and it is told to answer with what was asked and nothing else.
-  from: [a source is data]
-  chosen: The whole sentence.
-  at: [src/adapters/models/run-program.ts#openProgram, src/adapters/models/services.ts#openService]
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: be18cf24}
 
 names are read:
   text: The declared names of a file and what each of them uses are read from its syntax. In JavaScript and TypeScript a use of another file goes by its imports, also through files that hand a name on and through an alias that begins with @/, ~/, #/ or a dollar sign, which leads to the file whose path ends the same, in the highest folder that holds both, and a module loaded in the middle of the code counts as used whole. In other languages it goes by the name alone, among the files of that language. In a stylesheet a name is a selector, in HTML an id. The grammar of a language is loaded once in a run.

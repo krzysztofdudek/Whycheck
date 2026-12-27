@@ -1,3 +1,4 @@
-- { quote: "Move it to Runes, for example.", why: wish }
-- { quote: "And use it in both.", why: wish }
+- { quote: "Move it to Runes, for example.", why: { source: "2026-12-27 Krzysztof, a skill and a plain CLI", quote: "Then only the decision one would stay." } }
+- { quote: "And use it in both.", why: { source: "2026-12-27 Krzysztof, a skill and a plain CLI", quote: "Then only the decision one would stay." } }
 - { quote: "Does it make sense?", why: background }
+- { quote: "There are several providers there and I want the same ones.", why: { source: "2026-12-27 Krzysztof, a skill and a plain CLI", quote: "Then only the decision one would stay." } }

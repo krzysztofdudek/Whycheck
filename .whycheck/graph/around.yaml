@@ -7,11 +7,11 @@ graph elsewhere:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 27bcc8b6}
 
 in CI:
-  text: With --no-models check asks no model and reads the committed verdicts. What nobody has judged is named, and it exits with 2.
+  text: Where nobody answers questions, check goes by the committed verdicts. What nobody has judged is listed, and it does not pass.
   from: [checked once, no answer is no pass]
-  chosen: The option.
-  at: src/cli.ts#openOutside
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1ee45d73}
+  chosen: The whole sentence.
+  at: src/commands/check.ts#check
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: ca2592ba}
 
 init:
   text: The command init writes the first settings, for all of src or for the files that are named, and never over settings that are there. It also tells git to join the verdicts of two branches.
@@ -21,11 +21,11 @@ init:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d701f825}
 
 doctor:
-  text: The command doctor tries everything outside that Whycheck needs and says what is missing without it. It exits with 2 when no model answers or a needed browser is missing.
+  text: The command doctor tries everything outside that Whycheck needs and says what is missing without it. It exits with 2 when a needed browser is missing.
   from: [errors help]
   chosen: The whole sentence.
   at: src/commands/doctor.ts#doctor
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7d0611d1}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: bd32d4aa}
 
 docs:
   text: The command docs prints the page about the commands, or the part about one of them.

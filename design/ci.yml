@@ -20,4 +20,4 @@ jobs:
       - name: Is the product what was agreed?
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: tools/whycheck/bin/whycheck check --no-models --base "$BASE"
+        run: tools/whycheck/bin/whycheck check --base "$BASE"

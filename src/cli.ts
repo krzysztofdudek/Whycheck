@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { systemClock } from './adapters/clock/clock.ts';
 import { findRoot, openDisk, realPaths } from './adapters/disk/disk.ts';
 import { openGit } from './adapters/git/git.ts';
-import { openModels } from './adapters/models/models.ts';
+import { openQuestions } from './adapters/models/questions.ts';
 import { openNames } from './adapters/names/names.ts';
 import { openProduct } from './adapters/product/product.ts';
 import { openScreens } from './adapters/screens/browser.ts';
@@ -13,7 +13,6 @@ import { openSieve } from './adapters/sieve/decisions.ts';
 import { add } from './commands/add.ts';
 import { agree } from './commands/agree.ts';
 import { check } from './commands/check.ts';
-import { clash } from './commands/clash.ts';
 import { diff } from './commands/diff.ts';
 import { docs } from './commands/docs.ts';
 import { doctor } from './commands/doctor.ts';
@@ -24,19 +23,16 @@ import { init } from './commands/init.ts';
 import { open } from './commands/open.ts';
 import { overrule } from './commands/overrule.ts';
 import { owner } from './commands/owner.ts';
-import { prime } from './commands/prime.ts';
+import { onMessage, prime } from './commands/prime.ts';
 import { say } from './commands/say.ts';
 import { accept, stories } from './commands/stories.ts';
-import type { Settings } from './core/settings/settings.ts';
-import { OWN, SHARED, readSettings } from './core/settings/settings.ts';
+import { withQuestions } from './commands/with-questions.ts';
+import { readSettings } from './core/settings/settings.ts';
 import type { Answer } from './core/report/fault.ts';
 import { Stopped, faultText } from './core/report/fault.ts';
-import type { Models } from './ports/models.ts';
 import type { Outside } from './ports/outside.ts';
-import type { Sieve } from './ports/sieve.ts';
 
 const USAGE = `When somebody speaks
-  whycheck clash "<words>"                              what their words would cause
   whycheck add "<who>" "<matter>" --where "<where>"     keeps words from standard input as a source
   whycheck agree "<who>" "<words>" <sentence>...        their yes to what the agent chose
   whycheck stories <area>                               how it works in life, to show them
@@ -51,7 +47,7 @@ When you write
   whycheck holes [<area>...]                            what the sentences leave open
   whycheck examples [<area>...]                         new examples from three independent builds
   whycheck diff [--base <ref>] [--all]                  what comes out differently
-  whycheck check [--base <ref>] [--full] [--graph] [--no-models]
+  whycheck check [--base <ref>] [--full] [--graph]
 
   whycheck init [<files>...]    whycheck doctor    whycheck docs [<topic>]    whycheck prime
 
@@ -59,23 +55,19 @@ With --scope <folder>, or WHYCHECK_SCOPE, the graph lies in that folder and not 
 `;
 
 const OPTIONS = {
-  base: { type: 'string' }, full: { type: 'boolean' }, graph: { type: 'boolean' }, 'no-models': { type: 'boolean' }, all: { type: 'boolean' },
-  talk: { type: 'string' }, message: { type: 'boolean' }, where: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
+  base: { type: 'string' }, full: { type: 'boolean' }, graph: { type: 'boolean' }, all: { type: 'boolean' },
+  message: { type: 'boolean' }, where: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
 } as const;
 
-const NOBODY: Models = { ask: async () => null, problem: () => 'no model was to be asked' };
-const NO_DECISIONS: Sieve = { ask: async () => null };
-
-function openOutside(root: string, scope: string | null, noModels: boolean): Outside {
+function openOutside(root: string, scope: string | null): Outside {
   const real = realPaths(root, scope);
   const files = openDisk(real);
-  const settings = (): Settings => readSettings(files.read(SHARED), files.read(OWN));
   return {
     files,
     git: openGit(root, real, '.whycheck/.local/base'),
     graphGit: scope === null ? null : openGit(scope, real, '.whycheck/.local/graph'),
-    models: noModels ? NOBODY : openModels(() => settings().models.provider, process.env),
-    sieve: noModels ? NO_DECISIONS : openSieve(() => settings().decisions.provider, process.env),
+    models: openQuestions(files, scope === null ? (path) => path : real),
+    sieve: openSieve(() => readSettings(files.read('.whycheck/config.yaml')).decisions.provider, process.env),
     screens: openScreens(real, process.env),
     product: openProduct(real),
     names: openNames(),
@@ -96,7 +88,6 @@ function input(): string {
 }
 
 const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
-  clash: ({ outside, rest, values }) => clash(outside, { words: rest.join(' ') || input(), talk: values.talk === undefined ? '' : readFileSync(values.talk, 'utf8'), message: values.message === true }),
   add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? '', words: input() }),
   agree: ({ outside, rest: [who = '', words = '', ...names] }) => agree(outside, { who, words, names }),
   stories: ({ outside, rest }) => stories(outside, rest.join(' ')),
@@ -112,7 +103,7 @@ const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   init: ({ outside, rest }) => init(outside, rest),
   doctor: ({ outside }) => doctor(outside),
   overrule: ({ outside, rest: [where = '', who = '', words = ''] }) => overrule(outside, { where, who, words }),
-  prime: ({ outside }) => prime(outside),
+  prime: ({ outside, values }) => (values.message === true ? onMessage(outside) : prime(outside)),
 };
 
 // Where the graph lies: the root of the product, and the folder of the graph when it is elsewhere. Null when there is none.
@@ -128,8 +119,11 @@ async function run(args: string[]): Promise<Answer> {
   const command = COMMANDS[name];
   if (command === undefined) return { text: `${name === '' ? '' : `whycheck: there is no command ${name}\n\n`}${USAGE}`, exit: 2 };
   const found = place(name, values.scope || process.env.WHYCHECK_SCOPE || undefined);
-  if (found !== null) return command({ outside: openOutside(found.root, found.scope, values['no-models'] === true), rest, values });
-  if (name === 'prime' || (name === 'clash' && values.message === true)) return { text: '', exit: 0 };
+  if (found !== null) {
+    const outside = openOutside(found.root, found.scope);
+    return withQuestions(outside.models, () => command({ outside, rest, values }));
+  }
+  if (name === 'prime') return { text: '', exit: 0 };
   if (name === 'init') throw new Stopped({ kind: 'whycheck', where: process.cwd(), why: 'there is no git repository here', next: 'git init' });
   throw new Stopped({ kind: 'whycheck', where: process.cwd(), why: 'there is no graph here', next: 'whycheck init' });
 }

@@ -26,8 +26,8 @@ function path({ hash }: Area): string {
   return `.whycheck/.local/worlds/${hash}.mjs`;
 }
 
-export async function makeWorld({ files, models }: Outside, { models: { talk } }: Settings, area: Area): Promise<boolean> {
-  const answer = await models.ask({ model: talk, effort: 'low', system: 'You write generators of odd situations.', prompt: worldPrompt(area) });
+export async function makeWorld({ files, models }: Outside, area: Area): Promise<boolean> {
+  const answer = await models.ask({ who: 'strong', shape: 'words', system: 'You write generators of odd situations.', prompt: worldPrompt(area) });
   if (answer !== null) files.write(path(area), codeIn(answer) + DRAWN);
   return answer !== null;
 }

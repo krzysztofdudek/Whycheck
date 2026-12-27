@@ -11,8 +11,7 @@ import { openNames } from '../../src/adapters/names/names.ts';
 import { reachedFrom, usesBetween } from '../../src/core/places/reached.ts';
 import { parsePlace } from '../../src/core/places/place.ts';
 import { readSettings } from '../../src/core/settings/settings.ts';
-import { carPark } from '../doubles/outside.ts';
-import { fakeProgram, withPath } from '../doubles/programs.ts';
+import { GRAPH, carPark } from '../doubles/outside.ts';
 
 const CLI = fileURLToPath(new URL('../../src/cli.ts', import.meta.url));
 const HOOK = fileURLToPath(new URL('../../plugin/hooks/whycheck-hook.ts', import.meta.url));
@@ -24,14 +23,13 @@ function put(path: string, text: string): void {
 }
 
 function run(file: string, args: string[], input = '', env: Record<string, string> = {}): { out: string; exit: number | null } {
-  const { stdout, stderr, status } = spawnSync(process.execPath, [file, ...args], { cwd: root, input, encoding: 'utf8', env: withPath(join(root, 'bin'), env) });
+  const { stdout, stderr, status } = spawnSync(process.execPath, [file, ...args], { cwd: root, input, encoding: 'utf8', env: { ...process.env, ...env } });
   return { out: stdout + stderr, exit: status };
 }
 
 before(() => {
   root = mkdtempSync(join(tmpdir(), 'whycheck-program-'));
   for (const [path, text] of Object.entries(carPark({ '.gitignore': 'bin/\n' }))) put(path, text);
-  fakeProgram(join(root, 'bin'), 'claude', 'process.stdin.resume().on("end", () => console.log(JSON.stringify({ result: "{}", is_error: false })));\n');
   const git = (...args: string[]): void => void execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root });
   git('init', '-q', '-b', 'main');
   git('add', '-A');
@@ -54,28 +52,32 @@ test('a wrong command, a wrong option and a wrong base exit with 2', () => {
   assert.equal(run(CLI, ['check', '--base', 'nothing']).exit, 2);
 });
 
-test('the hook primes a session, and is silent inside a question of Whycheck', () => {
-  assert.match(run(HOOK, ['start'], JSON.stringify({ cwd: root })).out, /^\{"hookSpecificOutput":\{"hookEventName":"SessionStart","additionalContext":"Whycheck holds this product/);
-  assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' }), { WHYCHECK_INSIDE: '1' }).out, '');
+test('the hook begins a session and stands under every message, but not under a command of the harness', () => {
+  const given = (more: Record<string, unknown>): string => JSON.stringify({ cwd: root, ...more });
+  assert.match(run(HOOK, ['start'], given({})).out, /^\{"hookSpecificOutput":\{"hookEventName":"SessionStart","additionalContext":"Whycheck holds this product/);
+  assert.match(run(HOOK, ['message'], given({ prompt: 'cheaper' })).out, /^\{"hookSpecificOutput":\{"hookEventName":"UserPromptSubmit","additionalContext":"Whycheck\. Do this/);
+  assert.match(run(HOOK, ['message', 'copilot'], JSON.stringify({ workspace_roots: [root], prompt: 'cheaper' })).out, /^\{"additionalContext":"Whycheck\. Do this/);
+  assert.equal(run(HOOK, ['message'], given({ prompt: '/clear' })).out, '');
   assert.equal(run(HOOK, ['message'], JSON.stringify({ cwd: tmpdir(), prompt: 'cheaper' })).out, '');
-  put('talk.jsonl', `${JSON.stringify({ type: 'user', message: { content: 'hello' } })}\n{"type":"assis\n`);
-  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper', transcript_path: join(root, 'talk.jsonl') })).out, /"additionalContext":"Whycheck held these words against the graph:/);
-  fakeProgram(join(root, 'bin'), 'claude', 'process.exit(1);\n');
-  assert.match(run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper' })).out, /"additionalContext":"Whycheck could NOT hold/);
 });
 
-test('the hook reads the talk of every harness, and answers Copilot its own way', () => {
-  const seen = join(root, 'seen.txt');
-  fakeProgram(join(root, 'bin'), 'claude', `import { readFileSync, writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(seen)}, readFileSync(0, 'utf8'));\nconsole.log('{"result":"{}"}');\n`);
-  const codex = (role: string, type: string, text: string): string => JSON.stringify({ type: 'response_item', payload: { type: 'message', role, content: [{ type, text }] } });
-  put('codex.jsonl', [codex('developer', 'input_text', 'rules'), codex('user', 'input_text', '<environment_context>x'), codex('user', 'input_text', '[Request interrupted by user]'), JSON.stringify({ type: 'user', message: { content: [{ type: 'text', text: '<ide_opened_file>a</ide_opened_file>' }, { type: 'text', text: 'is it free?' }] } }), codex('assistant', 'output_text', 'no')].join('\n'));
-  run(HOOK, ['message'], JSON.stringify({ cwd: root, prompt: 'cheaper', transcript_path: join(root, 'codex.jsonl') }));
-  assert.match(readFileSync(seen, 'utf8'), /Person: is it free\?\s+Agent: no/);
-  assert.doesNotMatch(readFileSync(seen, 'utf8'), /environment_context|rules|ide_opened|interrupted/);
-  put('session-state/s1/events.jsonl', [{ type: 'user.message', data: { content: 'and at night?' } }, { type: 'assistant.message', data: { content: 'the same' } }].map((one) => JSON.stringify(one)).join('\n'));
-  const { out } = run(HOOK, ['message', 'copilot'], JSON.stringify({ cwd: root, prompt: 'cheaper', sessionId: 's1' }), { COPILOT_HOME: root });
-  assert.match(out, /^\{"additionalContext":"Whycheck held/);
-  assert.match(readFileSync(seen, 'utf8'), /Person: and at night\?\s+Agent: the same/);
+test('what has to be judged waits as files, and the same command goes on with the answers', () => {
+  put('src/fee.js', 'export function fee(hours) {\n  return hours * 6; // six\n}\n');
+  const files = (out: string): string[] => [...out.matchAll(/^ {2}(?:strong|small) +(\S+)/gm)].map(([, file]) => file ?? '');
+  const first = run(CLI, ['check']);
+  assert.equal(first.exit, 2);
+  assert.match(first.out, /questions wait: 2\n/);
+  const answer = (file: string): string => /into the file (\S+)\. Then/.exec(readFileSync(join(root, file), 'utf8'))?.[1] ?? '';
+  for (const file of files(first.out)) put(answer(file), 'I think it is fine.');
+  assert.match(run(CLI, ['check']).out, /again: the answer holds no JSON list/);
+  for (const file of files(first.out)) put(answer(file), '[]');
+  assert.match(run(CLI, ['check']).out, /PASS/);
+  put('src/fee.js', carPark()['src/fee.js'] ?? '');
+  put('.whycheck/graph/parking.yaml', `${GRAPH}lost:\n  text: A lost ticket costs 80 zł.\n  from: [price]\n`);
+  for (const file of files(run(CLI, ['check', '--graph']).out)) put(answer(file), '{"exclude":[]}');
+  assert.match(run(CLI, ['check', '--graph']).out, /again: the answer (?:lacks a part|holds no JSON list)/);
+  put('.whycheck/graph/parking.yaml', GRAPH);
+  put('src/fee.js', carPark()['src/fee.js'] ?? '');
 });
 
 test('a run gives results, takes a throw, and cannot write or start anything', async () => {

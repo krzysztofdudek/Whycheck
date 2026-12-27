@@ -12,7 +12,7 @@ import { readGraph } from '../core/graph/read-graph.ts';
 import { readSource } from '../core/graph/read-source.ts';
 import type { Graph, Source } from '../core/graph/sentence.ts';
 import type { Settings } from '../core/settings/settings.ts';
-import { OWN, readSettings } from '../core/settings/settings.ts';
+import { readSettings } from '../core/settings/settings.ts';
 import type { Files } from '../ports/files.ts';
 
 export interface World {
@@ -39,7 +39,8 @@ export function openWorld(files: Files, top: string | null): World {
   const graph = readGraph(all('graph', '.yaml').map(({ name, text }) => ({ area: name, text })));
   const known = all('examples', '.jsonl').flatMap(({ name, text }) => readExamples(name, text));
   return {
-    settings: readSettings(files.read(`${top}/config.yaml`), files.read(OWN)),
+    // An earlier commit may have settings that a later version does not know, and nothing is decided by them.
+    settings: top === TOP ? readSettings(files.read(`${top}/config.yaml`)) : EMPTY.settings,
     graph,
     sources: new Map(all('sources', '.md').map(({ name, text }) => [name, readSource(name, text)])),
     areas: areasOf(graph, new Map(all('contracts', '.md').map(({ name, text }) => [name, text]))),

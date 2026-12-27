@@ -2,7 +2,7 @@ import { openNames } from '../../src/adapters/names/names.ts';
 import type { Result } from '../../src/core/examples/example.ts';
 import type { Outside } from '../../src/ports/outside.ts';
 import type { Picture } from '../../src/ports/screens.ts';
-import type { Question } from '../../src/ports/models.ts';
+import type { Question, Waiting } from '../../src/ports/models.ts';
 
 export type Tree = Record<string, string>;
 export type Functions = Record<string, (...args: never[]) => unknown>;
@@ -22,6 +22,7 @@ const names = openNames();
 export function outside({ now, before, functions = {}, answer = () => null, sieve, pictures = {} }: World): Outside & { asked: Question[]; tree: Tree } {
   const tree: Tree = { ...now, ...Object.fromEntries(Object.entries(before ?? {}).map(([path, text]) => [`base/${path}`, text])) };
   const asked: Question[] = [];
+  const waiting: Waiting[] = [];
   const run = (key: string, args: readonly unknown[]): Result | null => {
     const found = functions[key];
     if (found === undefined) return null;
@@ -46,7 +47,15 @@ export function outside({ now, before, functions = {}, answer = () => null, siev
       listAt: async () => Object.keys(before ?? {}),
       copyOf: async () => 'base',
     },
-    models: { ask: async (question) => { asked.push(question); return answer(question); }, problem: () => 'nobody answers' },
+    models: {
+      ask: async (question) => {
+        asked.push(question);
+        const said = answer(question);
+        if (said === null) waiting.push({ who: question.who, file: `${waiting.length}.md`, wrong: null });
+        return said;
+      },
+      waiting: () => waiting,
+    },
     product: {
       run: async (root, calls) => calls.map(({ at, args }) => run(at.file.startsWith('.whycheck/.local/') ? `build#${at.name}` : `${root === '' ? '' : `${root}/`}${at.file}#${at.name}`, args)),
     },
