@@ -45,6 +45,7 @@ main:focus { outline: none; }
 .bar nav a { padding-inline: 6px; }
 .bar .name { font: 800 1.2em/1 var(--head); letter-spacing: -.02em; }
 h1 { font-weight: 850; letter-spacing: -.045em; line-height: 1.09; font-size: min(9.5vw, 5.8svh); padding: clamp(6px, 3svh - 12px, 14px) var(--side) clamp(9px, 3svh - 9px, 18px); }
+.first { overflow-x: clip; }
 .first h1 { white-space: nowrap; }
 h1 b { display: inline-block; font-weight: 900; line-height: .86; padding: .03em .18em .01em .12em; background: var(--red); color: var(--white); }
 .old { position: relative; display: inline-block; color: var(--crossed); margin-right: .2em; }
@@ -145,7 +146,7 @@ summary::after { content: ''; --dash: linear-gradient(currentColor 0 0) no-repea
 #start { padding-bottom: 0; }
 .steps { counter-reset: step; margin-top: clamp(1.8rem, 4vw, 4rem); }
 .lead { margin-top: 1.2rem; }
-.steps > li { --digit: clamp(3.6rem, 6.6vw, 8rem); --gap: clamp(.9rem, 1.6vw, 2rem); counter-increment: step; border-top: 4px solid var(--ink); padding: clamp(1.4rem, 2.6vw, 3rem) 0; display: grid; gap: 1rem clamp(1.5rem, 4vw, 5rem); }
+.steps > li { --digit: clamp(3.6rem, 6.6vw, 8rem); --gap: clamp(.9rem, 1.6vw, 2rem); counter-increment: step; border-top: 4px solid var(--ink); padding: clamp(1.4rem, 2.6vw, 3rem) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem clamp(1.5rem, 4vw, 5rem); }
 .steps > li > h3 { display: flex; align-items: center; align-self: start; gap: var(--gap); }
 .steps > :first-child > h3::before { margin: 0 .1em 0 -.1em; }
 .steps > li > h3::before { content: counter(step); flex: none; min-width: .68em; font: 900 var(--digit)/.8 var(--head); letter-spacing: -.06em; color: var(--red); }
