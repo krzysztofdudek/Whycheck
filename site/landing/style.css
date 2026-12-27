@@ -39,12 +39,6 @@ main:focus { outline: none; }
 .skip:focus { left: 0; }
 
 /* The first screen: the headline, one sentence and three fields. On a phone the sentence comes after the fields. */
-.bar { display: flex; justify-content: space-between; align-items: center; height: var(--bar); padding: 4px var(--side) 0; font-size: max(1rem, 1.1vw); }
-.bar a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; font-weight: 550; }
-.bar a:hover { text-decoration: underline; }
-.bar nav { display: flex; gap: clamp(0px, 10vw - 36px, max(28px, 2vw)); margin-right: -6px; }
-.bar nav a { padding-inline: 6px; }
-.bar .name { font: 800 1.2em/1 var(--head); letter-spacing: -.02em; }
 h1 { font-weight: 850; letter-spacing: -.045em; line-height: 1.09; font-size: min(9.5vw, 5.8svh); padding: clamp(6px, 3svh - 12px, 14px) var(--side) clamp(9px, 3svh - 9px, 18px); }
 .first { overflow-x: clip; }
 .first h1 { white-space: nowrap; }
@@ -219,7 +213,6 @@ thead th, thead td { border-top: 0; padding-block: 0 .6rem; font-size: max(.875r
 tbody th { font-weight: 750; }
 tbody th span { display: block; font-weight: 450; font-size: .9em; }
 tbody td { font: 850 clamp(1.2rem, 2.3vw, 2.8rem)/1.1 var(--head); letter-spacing: -.02em; word-spacing: .1em; text-indent: -.04em; }
-.end .aside { margin-top: .9rem; }
 .own { background: var(--yellow); }
 .limits { margin-top: clamp(1.8rem, 3.4vw, 3.6rem); }
 .limits li { border-top: 2px solid var(--white-30); padding: 1.1rem 0 1.4rem; display: grid; gap: .4rem 4vw; }
@@ -236,18 +229,14 @@ tbody td { font: 850 clamp(1.2rem, 2.3vw, 2.8rem)/1.1 var(--head); letter-spacin
 .asked summary:hover h3 { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .14em; }
 .asked p { font-size: clamp(1.1rem, 1.4vw, 1.5rem); padding: 0 0 1.8rem; max-width: 38em; }
 
-.end { background: var(--night); color: var(--white); }
 .ask { display: grid; gap: .8rem; }
 .ask a { justify-self: start; font-size: clamp(1.1rem, 1.4vw, 1.6rem); font-weight: 650; padding-block: .5rem; }
-.end h3 { margin-top: clamp(1.4rem, 2.6vw, 2.8rem); font-size: clamp(1.15rem, 1.4vw, 1.6rem); letter-spacing: 0; }
 .tasks { margin-top: .8rem; display: grid; gap: clamp(8px, .8vw, 20px); }
 .tasks a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; height: 100%; padding: .7rem 1.1rem; border-radius: 10px; background: var(--paper); color: var(--ink); font: 800 clamp(1.2rem, 1.75vw, 2.1rem)/1.12 var(--head); letter-spacing: -.012em; word-spacing: .07em; text-decoration: none; text-wrap: balance; }
 .tasks a::after { content: ''; flex: none; width: .6em; height: .6em; margin-right: .2em; border: solid; border-width: .2em .2em 0 0; transform: rotate(45deg); }
 #start .paper { margin-top: 0; }
 .tasks a:hover { text-decoration: underline; text-decoration-thickness: .1em; }
 .tasks .rule { background: var(--yellow); }
-.made { display: grid; gap: 1rem var(--split); margin-top: clamp(2.6rem, 5vw, 5.5rem); padding-top: clamp(1.4rem, 2vw, 2.4rem); border-top: 2px solid var(--white-30); color: var(--mist); }
-.made p { max-width: 44em; }
 .ahead { margin-top: .6rem; }
 .links { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: .4rem 0 0 -.4rem; }
 .links a { flex: 0 0 calc(50% - .6rem); display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-inline: .4rem; color: var(--white); font-weight: 600; }

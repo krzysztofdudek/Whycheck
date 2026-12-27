@@ -4,9 +4,9 @@ import { h, onMounted, provide, watch, watchEffect } from 'vue';
 import 'virtual:whycheck-brand.css';
 import '../../theme/headline.css';
 import '../../theme/fonts.css';
+import '../../theme/frame-docs.css';
 import './frame.css';
 import './text.css';
-import Foot from './Foot.vue';
 import Onward from './Onward.vue';
 import Opening from './Opening.vue';
 
@@ -46,7 +46,7 @@ export default {
         'nav-bar-title-before': Wordmark,
         'doc-top': () => h(Opening),
         'doc-after': () => h(Onward),
-        'layout-bottom': () => h(Foot),
+        'layout-bottom': () => h('footer', { class: 'foot', innerHTML: theme.value.foot }),
       });
     },
   },

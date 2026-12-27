@@ -2,10 +2,11 @@ import { createRequire } from 'node:module';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { defineConfig, type HeadConfig } from 'vitepress';
-import { DOCS, HOME, PATH } from '../theme/address.mjs';
-import { GITHUB, manifest, NPM, REPOSITORY, tokens } from '../theme/brand.ts';
+import { DOCS, PATH } from '../theme/address.mjs';
+import { manifest, REPOSITORY, tokens } from '../theme/brand.ts';
 import { cardHead, twitterHead } from '../theme/card.mjs';
 import { addedOn, changedOn } from '../theme/dates.mjs';
+import { docsBar, docsFoot } from '../theme/frame.mjs';
 import { AUTHOR, iconHead, jsonLdText } from '../theme/seo.mjs';
 import { TOPICS } from '../theme/topics.mjs';
 import { countVisits } from '../theme/visits.mjs';
@@ -20,7 +21,6 @@ type Topic = { id: string; title: string; section: string };
 
 const LOST = 'This page is not in the documentation';
 const LOST_HOME = 'Documentation home';
-const BRAND = `whycheck ${manifest.version}`;
 
 const changed: Map<string, string> = changedOn(REPOSITORY, 'docs');
 const added: Map<string, string> = addedOn(REPOSITORY, 'docs');
@@ -117,21 +117,8 @@ export default defineConfig({
   themeConfig: {
     siteTitle: false,
     grounds: { light: tokens.colors.paper, dark: tokens.colors.night },
-    foot: {
-      author: AUTHOR,
-      version: BRAND,
-      links: [
-        { text: 'About Whycheck', link: HOME },
-        { text: 'GitHub', link: GITHUB },
-        { text: 'Report a problem', link: `${GITHUB}/issues` },
-        { text: 'npm', link: NPM },
-        { text: 'Changelog', link: '/changelog' },
-      ],
-    },
-    nav: [
-      { text: 'About Whycheck', link: HOME, target: '_self', rel: '' },
-      { text: 'GitHub', link: GITHUB },
-    ],
+    foot: docsFoot,
+    nav: docsBar,
     search: { provider: 'local', options: { _render: (text, env, md) => md.render(text, Object.assign(env, { search: true })) } },
     docFooter: { prev: false, next: false },
     notFound: { title: LOST, quote: '', linkLabel: LOST_HOME, linkText: LOST_HOME },

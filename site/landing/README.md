@@ -35,6 +35,8 @@ The check of the built folder holds all of these. The path stands in `../theme/a
 | `layout/` | says what the page is made of, for the script that looks at every screen |
 | `public/` | the card, and the headers and the redirect of the host |
 
+The bar at the top and the footer, both of the page and of the documentation, stand in `site/theme/frame.mjs`: their links, their words and their markup. Their look is in `frame-page.css` and `frame-docs.css` beside it. The build puts them into `index.html` and `404.html` at `{{frame:bar}}`, `{{frame:foot}}` and `{{frame:lost}}`.
+
 What the page shares with the documentation lies in `site/theme/`: the colors in `tokens.json`, the fonts, the address, the icons, the data about the site and its author, the sitemap, the script of the visits, the marks in what Whycheck prints, and the script that looks at every screen.
 
 The card is `public/og.png`, a picture of what `site/theme/og.mjs` prints, 1200 by 630 pixels. `design/pictures/story.png` and `story-tall.png`, the picture at the top of the repository's README.md on a wide screen and on a phone, are pictures of what `site/theme/story.mjs wide` and `tall` print, taken at 1280 and 800 pixels wide and twice the scale. The icons in `site/theme/icons/` are drawn from `site/theme/icon.svg`.

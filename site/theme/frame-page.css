@@ -1,0 +1,12 @@
+/* The bar and the footer of the page. */
+.bar { display: flex; justify-content: space-between; align-items: center; height: var(--bar); padding: 4px var(--side) 0; font-size: max(1rem, 1.1vw); }
+.bar a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; font-weight: 550; }
+.bar a:hover { text-decoration: underline; }
+.bar nav { display: flex; gap: clamp(0px, 10vw - 36px, max(28px, 2vw)); margin-right: -6px; }
+.bar nav a { padding-inline: 6px; }
+.bar .name { font: 800 1.2em/1 var(--head); letter-spacing: -.02em; }
+.end .aside { margin-top: .9rem; }
+.end { background: var(--night); color: var(--white); }
+.end h3 { margin-top: clamp(1.4rem, 2.6vw, 2.8rem); font-size: clamp(1.15rem, 1.4vw, 1.6rem); letter-spacing: 0; }
+.made { display: grid; gap: 1rem var(--split); margin-top: clamp(2.6rem, 5vw, 5.5rem); padding-top: clamp(1.4rem, 2vw, 2.4rem); border-top: 2px solid var(--white-30); color: var(--mist); }
+.made p { max-width: 44em; }

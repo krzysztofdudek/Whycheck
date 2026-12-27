@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DOCS, DOCS_HOME, HOME, PATH } from '../theme/address.mjs';
 import { posterCss } from '../theme/css.mjs';
+import { pageFrame } from '../theme/frame.mjs';
 import { copyIcons } from '../theme/seo.mjs';
 import { docsPages, sitemap } from '../theme/sitemap.mjs';
 import tokens from '../theme/tokens.json' with { type: 'json' };
@@ -17,6 +18,7 @@ import { dated, questionsOf, typeset } from './words.mjs';
 
 const here = import.meta.dirname;
 const read = (path) => readFileSync(join(here, path), 'utf8');
+const framed = (text) => text.replace(/\{\{(frame:\w+)\}\}/g, (place, name) => pageFrame[name] ?? place);
 const PAGES = ['index.html', '404.html', 'llms.txt'];
 const UNDER = PATH.slice(1);
 
@@ -38,7 +40,7 @@ const FONT = /url\('(@fontsource-variable\/[^']+)'\)/g;
 
 // The styles stand in the page itself, so the first text waits for no second answer of the host.
 function styles(base) {
-  const sheet = `${posterCss(tokens)}${read('../theme/headline.css')}${read('../theme/fonts.css')}\n${read('style.css')}${read('screens.css')}`;
+  const sheet = `${posterCss(tokens)}${read('../theme/headline.css')}${read('../theme/fonts.css')}\n${read('style.css')}${read('../theme/frame-page.css')}${read('screens.css')}`;
   const fonts = [...sheet.matchAll(FONT)].map((match) => match[1]);
   const own = sheet.replace(FONT, (_, path) => `url('${base}fonts/${basename(path)}')`);
   return { fonts, sheet: own.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '\n').replace(/\n+/g, '\n').trim() };
@@ -64,7 +66,7 @@ export function site() {
     docs: DOCS,
     'docs:whole': DOCS_HOME,
   };
-  const pages = filled(Object.fromEntries(PAGES.map((name) => [name, read(name)])), { ...factParts(shown), ...own });
+  const pages = filled(Object.fromEntries(PAGES.map((name) => [name, framed(read(name))])), { ...factParts(shown), ...own });
   const index = typeset(pages['index.html']);
   return {
     texts: {
