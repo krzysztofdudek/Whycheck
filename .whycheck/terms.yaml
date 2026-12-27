@@ -1,0 +1,11 @@
+area:
+  means: One file of the graph, with the sentences about one part of the product.
+source:
+  means: Something that came from outside the code, such as a message or a ticket, kept word for word.
+helper:
+  means: An agent that is started for a single question and knows nothing else of the work.
+decision model:
+  means: A model that answers a simple question with how sure it is of a yes.
+base:
+  means: The commit that a change is measured from.
+  see: the base

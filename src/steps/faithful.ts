@@ -53,11 +53,11 @@ async function confirmed(ask: (prompt: string, shape: Shape) => Promise<string |
 
 async function judge({ models }: Outside, { now }: Change, group: readonly Asked[]): Promise<Judged> {
   const ask = (prompt: string, shape: Shape): Promise<string | null> => models.ask({ who: 'strong', shape, system: 'You compare what was written down with what was said.', prompt });
-  const answer = await ask(faithfulPrompt(group.map(({ one }) => one), now.graph), 'list');
+  const answer = await ask(faithfulPrompt(group.map(({ one }) => one), now.graph, now.terms), 'list');
   const found = jsonIn(answer ?? '', '[');
   if (!Array.isArray(found)) return judged({ silent: group.map(({ one }) => one.name) });
   const named = (found as { n?: unknown; situation?: unknown }[]).flatMap(({ n, situation }) => (typeof n === 'number' && group[n] !== undefined ? [{ asked: group[n], situation: word(situation) }] : []));
-  const right = await Promise.all(named.map(({ asked, situation }) => confirmed(ask, faithfulPrompt([asked.one], now.graph), situation)));
+  const right = await Promise.all(named.map(({ asked, situation }) => confirmed(ask, faithfulPrompt([asked.one], now.graph, now.terms), situation)));
   const wrong = named.filter((_, index) => right[index] === true);
   const silent = named.filter((_, index) => right[index] === null).map(({ asked }) => asked);
   return judged({ faults: wrong.map(({ asked, situation }) => fault(asked.one, situation)), failed: wrong.map(({ asked, situation }) => [asked.line, [fault(asked.one, situation)]]), silent: silent.map(({ one }) => one.name), passed: group.filter((one) => !silent.includes(one) && !wrong.some(({ asked }) => asked === one)).map(({ line }) => line) });

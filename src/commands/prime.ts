@@ -20,15 +20,17 @@ export async function onMessage({ files }: Outside): Promise<Answer> {
 }
 
 export async function prime({ files }: Outside): Promise<Answer> {
-  const { graph, areas } = openWorld(files, TOP);
+  const { graph, areas, terms } = openWorld(files, TOP);
   const all = [...graph.values()];
   const questions = all.filter(({ asks }) => asks !== null).length;
   const waiting = all.filter((one) => !hasConsent(one)).length;
+  const words = terms.length === 0 ? '' : `What words mean here, from .whycheck/terms.yaml. When a person seems to mean something else by one of them, ask.
+${terms.map(({ name, means, not }) => `- ${name}: ${means}${not.length === 0 ? '' : ` Not: ${not.join(', ')}.`}`).join('\n')}\n\n`;
   return {
     exit: 0,
     text: `Whycheck holds this product. The graph in .whycheck/graph/ says how it works, sentence by sentence, and the code follows the graph. ${all.length} sentences, ${areas.length} areas with a contract, ${questions} questions, ${waiting} choices without a yes.
 
-No code may be there that an approved sentence does not justify. This holds for speed, protection and the fix of a hard bug too.
+${words}No code may be there that an approved sentence does not justify. This holds for speed, protection and the fix of a hard bug too.
 
 When a person says something about the product
 - Hold their words against the graph before you answer. The text under their message says how; without it, whycheck prime --message prints it. Take rules only from the graph and sums only from a run, never from your head.
@@ -37,7 +39,7 @@ When a person says something about the product
 
 When they have decided, in this order
 1. Keep their words, exactly, in .whycheck/sources/<date> <who>, <matter>.md, with Who:, When: and Where: on top. Never edit a source; new words are a new file.
-2. Change the sentences: one decision each, with its number, its limit and what happens at the limit. Quote the source under from. Read the whole graph for what else changes. What you decided yourself goes under chosen. Words that lead to no sentence go to .whycheck/cuts/. whycheck check --graph reads what you wrote.
+2. Change the sentences: one decision each, with its number, its limit and what happens at the limit. Quote the source under from. Read the whole graph for what else changes. What you decided yourself goes under chosen. Words that lead to no sentence go to .whycheck/cuts/. A word that somebody could take for something else goes to .whycheck/terms.yaml, with what it means and no rule. whycheck check --graph reads what you wrote.
 3. Show the person what you chose. After their yes: whycheck agree "<who>" "<their words>" <sentence>... For something new, whycheck stories <area> shows it as events; then whycheck accept.
 4. whycheck examples. Two readings mean that a sentence is not exact yet. When it takes out stories, tell the person what ends otherwise now. whycheck holes finds what is open.
 5. Change the code at the places under at, and nothing else.

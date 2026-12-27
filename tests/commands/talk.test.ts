@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agree } from '../../src/commands/agree.ts';
 import { diff } from '../../src/commands/diff.ts';
+import { ended } from '../../src/commands/ended.ts';
 import { examples } from '../../src/commands/examples.ts';
 import { explain } from '../../src/commands/explain.ts';
 import { onMessage, prime } from '../../src/commands/prime.ts';
@@ -78,4 +79,22 @@ test('prime fits on a page', async () => {
 test('the text under a message asks to look before answering, and is not there without a sentence', async () => {
   assert.match((await onMessage(outside({ now: carPark() }))).text, /^Whycheck\. Do this before you answer/);
   assert.equal((await onMessage(outside({ now: { '.whycheck/config.yaml': 'covers: []' } }))).text, '');
+});
+
+test('an answer that is only promised is sent back, and nobody looks without a decision model or with private words', async () => {
+  const look = async (cut: number | undefined, config = 'covers: []\n'): Promise<number> => (await ended(outside({ now: carPark({ '.whycheck/config.yaml': config }), ...(cut === undefined ? {} : { sieve: () => cut }) }), 'The numbers follow.')).exit;
+  assert.deepEqual([await look(0.9), await look(0.1), await look(undefined), await look(0.9, 'covers: []\nprivate: true\n')], [1, 0, 0, 0]);
+});
+
+test('words of the list reach the agent, the builds and the freshness of examples', async () => {
+  const words = { '.whycheck/terms.yaml': 'first hour: { means: The hour that begins with the entry., not: [start] }\nnight: { means: The dark hours. }\n' };
+  assert.match((await prime(outside({ now: carPark(words) }))).text, /- first hour: The hour that begins with the entry\. Not: start\./);
+  const world = outside({ now: carPark({ ...CONTRACT, ...words }), functions: { 'build#fee': () => 600 }, answer: talker });
+  await examples(world, []);
+  const build = world.asked.find(({ prompt }) => prompt.includes('Write one JavaScript ES module'))?.prompt ?? '';
+  assert.match(build, /WHAT WORDS MEAN here:\nfirst hour: The hour/);
+  assert.doesNotMatch(build, /dark hours/);
+  assert.match((await examples(world, [])).text, /fresh/);
+  world.tree['.whycheck/terms.yaml'] = 'first hour: { means: The hour after the barrier opens. }\n';
+  assert.doesNotMatch((await examples(world, [])).text, /fresh/);
 });

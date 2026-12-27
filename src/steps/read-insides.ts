@@ -32,7 +32,7 @@ function questions({ files }: Outside, { now, codeNow, files: changed }: Change)
     const near = behind.map(agreed);
     const others = [...now.graph.values()].filter((one) => !behind.includes(one)).map(agreed);
     const line = verdictLine('inside', JSON.stringify([path, code, near, contracts]));
-    const prompt = insidePrompt({ path, code, near, others, contracts });
+    const prompt = insidePrompt({ path, code, near, others, contracts, terms: now.terms });
     return [{ path, code, prompt, line }];
   });
 }
@@ -49,7 +49,7 @@ function oldLines({ files }: Outside, change: Change, { path, code }: Asked): (l
   const [old, lines] = [before ?? '', code].map((text) => text.split('\n').map(flat));
   const count = (all: readonly string[] | undefined, line: string): number => (all ?? []).filter((one) => one === line).length;
   // A line that stands more often than before may be a new one.
-  return (line) => count(old, line) > 0 && count(lines, line) <= count(old, line);
+  return (line) => line !== '' && count(old, line) > 0 && count(lines, line) <= count(old, line);
 }
 
 async function readOne(outside: Outside, change: Change, asked: Asked): Promise<Judged> {

@@ -107,3 +107,10 @@ test('a sentence agreed as a whole is read again when the one above it changes',
   assert.equal(await asked(more.replace('6.00', '5.00')), 1);
   assert.equal(await asked(`${more}\nnight:\n  text: x\n  from: [lost]\n`), 0);
 });
+
+test('a meaning that decides something is a fault', async () => {
+  const now = carPark({ '.whycheck/terms.yaml': 'hour: { means: Any started hour except at night. }\n' });
+  const said = await look({ now, before: carPark(), answer: only('must not decide anything', '[{"n":0,"why":"nights are left out"}]') });
+  assert.match(said, /term +hour\n +why: +it decides something: nights are left out/);
+  assert.match(await look({ now, before: carPark(), answer: quiet }), /PASS/);
+});

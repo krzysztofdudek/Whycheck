@@ -5,6 +5,7 @@ import { unreadFragments, wrongCuts } from '../core/checks/fates.ts';
 import { missingPlaces, unaskedNames } from '../core/checks/places.ts';
 import { wrongQuotes } from '../core/checks/quotes.ts';
 import { withoutReason } from '../core/checks/reasons.ts';
+import { termNotes, wrongTerms } from '../core/graph/terms.ts';
 import { editedSources } from '../core/checks/sources.ts';
 import type { Answer, Fault } from '../core/report/fault.ts';
 import { faultText } from '../core/report/fault.ts';
@@ -20,6 +21,7 @@ import type { Change } from '../steps/find-change.ts';
 import { findChange } from '../steps/find-change.ts';
 import { readChanges, readKept } from '../steps/read-changes.ts';
 import { readInsides } from '../steps/read-insides.ts';
+import { readTermsChanged } from '../steps/read-terms.ts';
 import { readBackground, readCovers, readWhole } from '../steps/read-whole.ts';
 import { runExamples } from '../steps/run-examples.ts';
 
@@ -37,7 +39,7 @@ function graphFaults({ before, now, touched, full }: Change): Fault[] {
   const fresh = [...now.sources.values()].filter(({ name }) => full || !before.sources.has(name));
   const unread = fresh.flatMap((source) => unreadFragments(source, [...now.graph.values()], now.cuts));
   const old = [...before.sources.values()].flatMap((source) => unreadFragments(source, [...now.graph.values()], now.cuts));
-  return [...editedSources(before.sources, now.sources), ...wrongQuotes(sentences, now.sources), ...wrongCuts(now.cuts, now.sources), ...splitDebt(unread, old).fresh, ...withoutReason(sentences, now.graph)];
+  return [...editedSources(before.sources, now.sources), ...wrongQuotes(sentences, now.sources), ...wrongCuts(now.cuts, now.sources), ...splitDebt(unread, old).fresh, ...withoutReason(sentences, now.graph), ...wrongTerms(now.terms, now.graph)];
 }
 
 function shownFaults(faults: readonly Fault[]): string {
@@ -57,7 +59,7 @@ async function codeFaults(outside: Outside, change: Change): Promise<{ faults: F
 }
 
 type Reader = (outside: Outside, change: Change, verdicts: Verdicts) => Promise<Judged>;
-const OF_GRAPH: readonly Reader[] = [readFaithful, readWhole, readCovers, readBackground];
+const OF_GRAPH: readonly Reader[] = [readFaithful, readWhole, readCovers, readBackground, readTermsChanged];
 const OF_CODE: readonly Reader[] = [readInsides, readChanges, readKept, askAssistant];
 
 async function read(outside: Outside, change: Change, readers: readonly Reader[]): Promise<Judged> {
@@ -99,7 +101,7 @@ export async function check(outside: Outside, { base, full, graph }: CheckOption
   // What a question waits for stands in the list of questions.
   const silent = unanswered(waits ? code.silent : [...said.silent, ...code.silent, ...last.silent]);
   const wait = !graph && first.faults.length > 0 ? ['the code is read once these are mended'] : [];
-  const notes = said.notes.map((one) => `think over  ${one}\n`).join('');
+  const notes = [...termNotes(change.now.terms, change.now.graph, change.touched), ...said.notes].map((one) => `think over  ${one}\n`).join('');
   const old = debt.length === 0 ? '' : `debt, not from this change: ${debt.length}\n\n${shownFaults(debt)}`;
   const shown = [old, shownFaults([...faults, ...silent]), notes].filter((one) => one !== '').join('\n');
   return { text: `${shown}${shown === '' ? '' : '\n'}whycheck: ${verdict(faults.length, waits, silent.length)} ${[`${change.touched.size} sentences`, ...code.counts, ...wait].join(', ')}\n`, exit: faults.length > 0 ? 1 : waits || silent.length > 0 ? 2 : 0 };

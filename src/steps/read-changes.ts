@@ -26,18 +26,17 @@ function codeChanged({ files, now, codeNow }: Change): string[] {
 }
 
 // A change that brings the code to what a build from the graph alone gives was asked for: it mends.
-async function notAsked(outside: Outside, { now }: Change, found: readonly Difference[]): Promise<Difference[]> {
+async function notAsked(outside: Outside, { now }: Change, found: readonly Difference[]): Promise<{ told: Difference[]; unknown: boolean }> {
   const read = await Promise.all(now.areas.map(async (area) => {
     const own = found.filter(({ example }) => example.area === area.name);
     const calls = own.map(({ example }) => ({ name: example.at.name ?? '', args: example.args }));
     const right = proven(outside, area);
     const results = calls.length === 0 ? [] : right === null ? await trialBuild(outside, { area, calls }) : await runOwn(outside, right, calls);
-    return own.filter((one, index) => {
-      const result = results[index] ?? null;
-      return result === null || resultText(result) !== resultText(one.now);
-    });
+    return own.map((one, index) => ({ one, result: results[index] ?? null }));
   }));
-  return read.flat();
+  const all = read.flat();
+  // Without a result of a build nobody knows whether the change was asked for.
+  return { told: all.filter(({ one, result }) => result !== null && resultText(result) !== resultText(one.now)).map(({ one }) => one), unknown: all.some(({ result }) => result === null) };
 }
 
 // A model names calls that a change of code altered, and only those that really give another result are told.
@@ -60,8 +59,8 @@ export async function readChanges(outside: Outside, change: Change, verdicts: Ve
       return at === null ? [] : [{ area: area.name, of: area.name, said: '', graph: area.hash, at, args, result: { gives: null } }];
     }));
     const [was, is] = await Promise.all([outside.product.run(copy, examples, now.settings), outside.product.run('', examples, now.settings)]);
-    const found = await notAsked(outside, change, differences(examples, was, is));
-    return judged({ faults: unaskedDifferences(found, new Set()), passed: found.length === 0 ? [line] : [] });
+    const { told: found, unknown } = await notAsked(outside, change, differences(examples, was, is));
+    return judged({ faults: unaskedDifferences(found, new Set()), passed: found.length === 0 && !unknown ? [line] : [], silent: unknown ? [path] : [] });
   })));
 }
 
@@ -72,7 +71,7 @@ export async function readKept(outside: Outside, change: Change, verdicts: Verdi
     const sentences = sentencesBehind(path, now.graph, codeNow.names).filter(({ at }) => at.some(({ file }) => file === path)).map(({ text }) => flat(text));
     if (sentences.length === 0) return judged({});
     const code = outside.files.read(path) ?? '';
-    const prompt = keptPrompt(path, code, sentences);
+    const prompt = keptPrompt(path, code, sentences, now.terms);
     const line = verdictLine('kept', prompt);
     const before = verdicts.failed.get(line);
     if (isJudged(verdicts, line) || before !== undefined) return judged({ faults: [...(before ?? [])] });

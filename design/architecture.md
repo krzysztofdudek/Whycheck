@@ -29,7 +29,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 
 ### Inside core
 
-`graph/` reads and links sentences. `checks/` has one file for each kind of fault. `places/` tells which names a sentence leads to. `prompts/` writes every question to a model and reads its answer. `sieve/` holds the questions to the decision model and the learnt weights, `screens/` compares two pictures. `verdicts/`, `settings/`, `report/`, `examples/`.
+`graph/` reads and links sentences, and reads the list of words. `checks/` has one file for each kind of fault. `places/` tells which names a sentence leads to. `prompts/` writes every question to a model and reads its answer. `sieve/` holds the questions to the decision model and the learnt weights, `screens/` compares two pictures. `verdicts/`, `settings/`, `report/`, `examples/`.
 
 ### The ports
 

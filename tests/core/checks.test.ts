@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readTerms, termNotes, wrongTerms } from '../../src/core/graph/terms.ts';
 import { readCuts, unreadFragments, wrongCuts } from '../../src/core/checks/fates.ts';
 import { wrongQuotes } from '../../src/core/checks/quotes.ts';
 import { withoutReason } from '../../src/core/checks/reasons.ts';
@@ -100,4 +101,29 @@ test('an answer of one letter reads no letter inside another word', () => {
   const source = readSource('s', 'Who: A\nWhen: b\nWhere: c\n\nThink deeply about the design. d');
   const sentences = [...graph('x:\n  text: t\n  from:\n    - { source: s, quote: d }\n').values()];
   assert.deepEqual(unreadFragments(source, sentences, []).map(({ why }) => why), ['nothing was done with "Think deeply about the design."']);
+});
+
+test('a meaning is short, holds no number and points at a sentence', () => {
+  const graph = readGraph([{ area: 'a', text: 'okres:\n  text: Rozliczamy od dnia rozliczenia, w każdym miesiącu.\n  from: []\n' }]);
+  const faults = (text: string): string[] => wrongTerms(readTerms(text), graph).map(({ why }) => why);
+  assert.deepEqual(faults('okres rozliczeniowy: { means: Czas między dwoma dniami rozliczenia., not: [miesiąc], see: okres }'), []);
+  assert.match(faults(`a: { means: "${'słowo '.repeat(21)}" }`)[0] ?? '', /21 words/);
+  assert.match(faults('doba: { means: 1440 minut od wjazdu. }')[0] ?? '', /a number is a decision/);
+  assert.match(faults('a: { means: b, see: nic }')[0] ?? '', /no sentence/);
+  assert.throws(() => readTerms('a: { means: b, rule: c }'), /other keys/);
+  assert.deepEqual(readTerms(null), []);
+});
+
+test('words are found with their endings, and a word under not is told where it stands alone', () => {
+  const terms = readTerms('miesiąc rozliczeniowy: { means: Czas między dniami rozliczenia., not: [miesiąc] }\nkonto: { means: Rachunek w banku. }');
+  const graph = (text: string): ReturnType<typeof readGraph> => readGraph([{ area: 'a', text: `one:\n  text: ${text}\n  from: []\n` }]);
+  const notes = (text: string): string[] => termNotes(terms, graph(text), new Set(['one']));
+  assert.deepEqual(notes('Saldo konta liczy się od miesiąca rozliczeniowego.'), []);
+  assert.deepEqual(notes('Kontrola konta raz w miesiącu.'), ['term miesiąc rozliczeniowy: no sentence uses it', 'one: it says "miesiąc"; is "miesiąc rozliczeniowy" meant?']);
+  assert.deepEqual(notes('Kontrola co miesiąc rozliczeniowy.'), ['term konto: no sentence uses it']);
+  const near = readTerms('check: { means: A look., not: [checker, check file] }');
+  assert.match(termNotes(near, graph('The checker runs.'), new Set(['one'])).join(), /says "checker"/);
+  assert.match(termNotes(near, graph('The check file is read.'), new Set(['one'])).join(), /says "check file"/);
+  assert.match(termNotes(readTerms('worker: { means: One who builds., not: [work] }'), graph('The work is done.'), new Set(['one'])).join(), /says "work"/);
+  assert.deepEqual(termNotes(near, graph('The checks run.'), new Set(['one'])), []);
 });

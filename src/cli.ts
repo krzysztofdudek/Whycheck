@@ -16,6 +16,7 @@ import { check } from './commands/check.ts';
 import { diff } from './commands/diff.ts';
 import { docs } from './commands/docs.ts';
 import { doctor } from './commands/doctor.ts';
+import { ended } from './commands/ended.ts';
 import { examples } from './commands/examples.ts';
 import { explain } from './commands/explain.ts';
 import { holes } from './commands/holes.ts';
@@ -102,6 +103,7 @@ const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   check: ({ outside, values }) => check(outside, { base: values.base ?? null, full: values.full === true, graph: values.graph === true }),
   init: ({ outside, rest }) => init(outside, rest),
   doctor: ({ outside }) => doctor(outside),
+  ended: ({ outside }) => ended(outside, input()),
   overrule: ({ outside, rest: [where = '', who = '', words = ''] }) => overrule(outside, { where, who, words }),
   prime: ({ outside, values }) => (values.message === true ? onMessage(outside) : prime(outside)),
 };
@@ -123,7 +125,7 @@ async function run(args: string[]): Promise<Answer> {
     const outside = openOutside(found.root, found.scope);
     return withQuestions(outside.models, () => command({ outside, rest, values }));
   }
-  if (name === 'prime') return { text: '', exit: 0 };
+  if (name === 'prime' || name === 'ended') return { text: '', exit: 0 };
   if (name === 'init') throw new Stopped({ kind: 'whycheck', where: process.cwd(), why: 'there is no git repository here', next: 'git init' });
   throw new Stopped({ kind: 'whycheck', where: process.cwd(), why: 'there is no graph here', next: 'whycheck init' });
 }

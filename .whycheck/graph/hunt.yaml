@@ -20,11 +20,11 @@ own builds stay here:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 214c0507}
 
 a change is read:
-  text: A model reads each changed file before and after the change and names up to eight calls that give another result. They are run at the base and now, and only a real difference counts. It is a fault when no sentence behind it changed and builds from the graph do not give the new result either.
+  text: A model reads each changed file before and after the change and names up to eight calls that give another result. They are run at the base and now, and only a real difference counts. It is a fault when no sentence behind it changed and builds from the graph do not give the new result either. When no build gives a result, nobody knows, and the file is not passed.
   from: [nobody asked]
   chosen: The whole sentence. A finding that cannot be run does not exist.
   at: src/steps/read-changes.ts#readChanges
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 97e0602d}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 885b2850}
 
 what no run shows:
   text: A stronger model reads each changed file beside the sentences that have a place in it, above all for two people at once, locks, the order of writes, a stop in the middle and failures. A finding counts when a second reading that follows it step by step confirms that it happens in ordinary use and that somebody would mind.

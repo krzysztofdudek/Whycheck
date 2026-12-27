@@ -1,20 +1,22 @@
 import type { Area } from '../graph/areas.ts';
 import type { Graph, Sentence } from '../graph/sentence.ts';
+import type { Term } from '../graph/terms.ts';
 import { flat } from '../text/words.ts';
 import { FENCE_RULE, fence } from './fence.ts';
+import { termsText } from './terms-text.ts';
 import { areaText } from './graph-text.ts';
 
 export function groundsOf({ quotes, parents }: Sentence, graph: Graph): string[] {
   return [...quotes.map(({ quote }) => flat(quote)), ...parents.map((name) => flat(graph.get(name)?.text ?? ''))];
 }
 
-export function faithfulPrompt(sentences: readonly Sentence[], graph: Graph): string {
+export function faithfulPrompt(sentences: readonly Sentence[], graph: Graph, terms: readonly Term[]): string {
   const list = sentences.map((one, index) => `${index}. WHAT IT FOLLOWS FROM:\n${fence(groundsOf(one, graph).map((ground) => `- ${ground}`).join('\n'))}${one.chosen === null ? '' : `\nWHAT WAS DECIDED BESIDES, and agreed: ${flat(one.chosen)}`}\nSENTENCE: ${flat(one.text)}`).join('\n\n');
-  return `${FENCE_RULE}\n\n${list}\n\nEach sentence was written down from what stands above it. For each one: is there an ordinary situation in which somebody who follows the sentence does something else than somebody who follows what stands above it? Look for a part that nobody said or decided, a rule that was said about this matter and is gone, another number, unit, person or side of a limit, more people or cases than were spoken of, and a date nobody named. When what was decided begins with "The whole sentence", all of the sentence was agreed, also what no ground says: then name only a ground that it contradicts. A sentence need not repeat what its grounds say about other matters. Name only what you are sure of.\n\nAnswer with this JSON array alone: [{"n":0,"situation":"the situation, and how the two differ, in one line"}], and [] when all are right.`;
+  return `${FENCE_RULE}\n\n${termsText(terms, sentences.map(({ text }) => text))}${list}\n\nEach sentence was written down from what stands above it. For each one: is there an ordinary situation in which somebody who follows the sentence does something else than somebody who follows what stands above it? Look for a part that nobody said or decided, a rule that was said about this matter and is gone, another number, unit, person or side of a limit, more people or cases than were spoken of, and a date nobody named. When what was decided begins with "The whole sentence", all of the sentence was agreed, also what no ground says: then name only a ground that it contradicts. A sentence need not repeat what its grounds say about other matters. Name only what you are sure of.\n\nAnswer with this JSON array alone: [{"n":0,"situation":"the situation, and how the two differ, in one line"}], and [] when all are right.`;
 }
 
-export function wholeSystem(graph: Graph): string {
-  return `The sentences below are the only truth about how a product works.\n\n${[...graph.values()].map(({ name, text }) => `[${name}] ${flat(text)}`).join('\n')}`;
+export function wholeSystem(graph: Graph, terms: readonly Term[]): string {
+  return `${termsText(terms, [...graph.values()].map(({ text }) => text))}The sentences below are the only truth about how a product works.\n\n${[...graph.values()].map(({ name, text }) => `[${name}] ${flat(text)}`).join('\n')}`;
 }
 
 export function wholePrompt(sentences: readonly Sentence[]): string {

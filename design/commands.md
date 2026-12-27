@@ -23,6 +23,7 @@ Between the two answers of the agent: her words are saved as a source, the sente
   config.yaml    the files the graph answers for, what runs an example, the decision model
   sources/       one file for each source, word for word, named by its date, its author and its matter
   graph/         the sentences, one file for each area
+  terms.yaml     what words mean here, when somebody could take them for something else
   contracts/     how the places of an area are called: names, arguments, results
   cuts/          one file for each source with fragments that are not taken
   examples/      calls and results, one file for each area of the graph
@@ -77,6 +78,16 @@ An example is one line of JSON in `examples/<area>.jsonl`. `of` names its senten
 A call that throws has `throws`, the message, in place of `gives`. A story is written the same way, with `story`, its words, and `yes`, the source that approved it.
 
 ```yaml
+# terms.yaml
+settlement month:
+  means: The time from one settlement day to the day before the next.
+  not: [month]
+  see: settlement day
+```
+
+`means` is what the word means, at most 20 words and no number, because a number is a decision and belongs in a sentence. `not` lists words that are not used for it, and `see` names the sentence with the rule. A meaning needs no yes, since it decides nothing; a helper reads that. `check` also tells which words no sentence uses, and which changed sentence uses a word from `not`.
+
+```yaml
 # questions/assistant.yaml: a judge holds each answer against the sentences of the area
 at: src/assistant.ts#answer
 questions:
@@ -99,6 +110,10 @@ The program under `run` gets one line of JSON for each call, `{"at":"file#name",
 ## Under every message
 
 The hook puts one text under each message of the person, and `whycheck prime --message` prints it. It has the agent read the graph, hold the words against every sentence, look for harm nobody asked about, count on a copy of the code in `.whycheck/.local/try/`, and propose what was not said, before it answers. Under a command of the harness, without a graph and while the graph is empty, there is nothing.
+
+## At the end of a turn
+
+An agent sometimes ends with "I have counted it, the answer follows", and the person is left with that. The hook gives the last message to `whycheck ended`, which asks the decision model whether it only promises an answer. Then it exits with 1, and the agent is sent back once to write it. Without a decision model, or with `private: true`, nobody looks.
 
 ## Questions
 
@@ -314,6 +329,7 @@ The insides of files are read last, when nothing else is wrong, so the last faul
 | `answer` | an answer of the product's language model breaks a sentence |
 | `not fresh` | an area with a contract has no examples, or they were made before its sentences changed |
 | `differs` | a call gives another result than at the base, and no sentence behind it changed |
+| `term` | a meaning in terms.yaml is too long, holds a number, points nowhere or decides something |
 | `not read` | something could not be looked at, such as a page without a browser; exit 2 |
 | `unasked` | a name, or something inside a place, that no sentence asks for |
 

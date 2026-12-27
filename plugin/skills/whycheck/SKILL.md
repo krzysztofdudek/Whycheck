@@ -30,6 +30,10 @@ A ticket, a mail or a transcript is not the truth. Go through it sentence by sen
 - a wish for some day, or background: into `.whycheck/cuts/<source>.yaml`, with `why: wish` or `why: background`;
 - not taken: into the cuts, with the source that says so.
 
+## Words that mislead
+
+When one word means two things in the graph, or one thing has two names, write the word into `.whycheck/terms.yaml`: `means`, at most 20 words, and beside it `not`, the words not used for it, and `see`, the sentence with the rule. Only words that somebody could take for something else belong there. A meaning explains and never decides: a number, a limit or an exception is a sentence with its source.
+
 ## A new graph
 
 1. Write `.whycheck/config.yaml` with `covers`, the files the graph answers for.

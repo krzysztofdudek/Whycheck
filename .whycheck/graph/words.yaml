@@ -1,0 +1,49 @@
+a list of words:
+  text: The file .whycheck/terms.yaml says what a word means in this product, when somebody could take it for something else. Under not stand words that are not used for it, and under see the sentence that holds the rule behind it.
+  from:
+    - {source: "2026-12-27 Krzysztof, a list of words", quote: "So that it is clear what a given term means, so that the agent does not have to search."}
+    - {source: "2026-12-27 Krzysztof, a list of words", quote: "And maybe, outside the graph, a small dictionary after all? Added in the folder?"}
+    - {source: "2026-12-27 Krzysztof, a yes to the words and the ending", quote: "Yes, I want this."}
+  chosen: The keys, and which words belong there.
+  at: src/core/graph/terms.ts#readTerms
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 4bee1e5e}
+
+a meaning is short:
+  text: A meaning has at most 20 words. A longer one is a fault. More than 40 words in the list are worth a thought.
+  from:
+    - {source: "2026-12-27 Krzysztof, a list of words", quote: "Only the size of one description would have to be watched."}
+    - a list of words
+  chosen: Both limits.
+  at: [src/core/graph/terms.ts#wrongTerms, src/core/graph/terms.ts#termNotes]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 754fa0eb}
+
+a meaning decides nothing:
+  text: A meaning explains a word and decides nothing about the product, so it needs no yes. A digit in it is a fault, and so is a see that names no sentence. A strong model reads every new or changed meaning beside the sentences and names one that decides something, or that says something else than they do.
+  from: [a list of words, only what is approved]
+  chosen: The whole sentence. Otherwise rules that nobody approved would come in by the back door.
+  at: [src/core/graph/terms.ts#wrongTerms, src/steps/read-terms.ts#readTermsChanged]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "92130456"}
+
+words are watched:
+  text: The command check tells, without a fault, which words of the list no sentence uses, and which changed sentence uses a word that stands under not. A word counts also when only its last letters are others, at most three in each of the two words, while the letters before them, three at least and more than half of the longer word, are the same. A word under not is passed over where it is only a part of the longer name that stands there, and one that looks like the name counts only where the text is nearer to it than to the name.
+  from: [a list of words]
+  chosen: The whole sentence. The endings are guessed, so it is no fault.
+  at: src/core/graph/terms.ts#termNotes
+  agreed: {source: "2026-12-27 Krzysztof, a yes to the words and the ending", quote: "Yes, I want this.", of: 3e6fcd3c}
+
+words are at hand:
+  text: At the start of a session the agent gets the whole list, and is told to ask when a person seems to mean something else by a word. A question to a helper about sentences carries the meanings of the words in them. When a meaning changes, the examples of the areas that use the word are made anew.
+  from: [a list of words, prime]
+  chosen: The whole sentence but that the agent need not search.
+  at: [src/commands/prime.ts#prime, src/core/prompts/terms-text.ts#termsText, src/core/graph/areas.ts#areasOf]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 7a275fe0}
+
+the answer is not broken off:
+  text: When the agent ends its turn, the decision model reads its last message. When it is more likely than not that the message only promises an answer, the agent is told to write it. An agent that a hook has just sent back, this one or another, is not sent back again. No list of words and no length decides that. Without the decision model, with private set to true, and in GitHub Copilot CLI nobody looks. Neither does anybody where there is no graph with a sentence.
+  from:
+    - {source: "2026-12-27 Krzysztof, a yes to the words and the ending", quote: "Yes, I want this."}
+    - {source: "2026-12-27 Krzysztof, no words in the code", quote: "But finding the break must not be hardcoded. I mean we do not hardcode words for finding it, or the decision model indeed."}
+    - effects are told
+  chosen: The whole sentence but that no words are hardcoded. In the trials three answers of 81 broke off, and a stricter order did not help.
+  at: [plugin/hooks/whycheck-hook.ts#onEnd, src/commands/ended.ts#ended, src/core/sieve/questions.ts#CUT_SHORT]
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: "72947271"}

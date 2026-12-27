@@ -53,11 +53,11 @@ every name has a reason:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 77527c92}
 
 the inside has a reason:
-  text: A model reads every changed place beside its sentences and names what the code does beyond them. A finding that a stronger model confirms is a fault until a sentence is written or the code goes, unless it lies in a line that stood there before the change while the sentences behind the file stayed the same, which is debt.
+  text: A model reads every changed place beside its sentences and names what the code does beyond them. A finding that a stronger model confirms is a fault until a sentence is written or the code goes, unless it lies in a line that stood there before the change while the sentences behind the file stayed the same, which is debt. A line that was moved within its file stood there before.
   from: [only what is approved, quality is a requirement]
   chosen: The whole sentence. The reader is a small model, and a stronger model confirms, because a finding that is none would stop the work for nothing.
   at: src/steps/read-insides.ts#readInsides
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: b0eb48bc}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: d22f766a}
 
 no trace in the code:
   text: The code holds no ticket number and no name of a sentence.
@@ -67,11 +67,11 @@ no trace in the code:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 19f5d23c}
 
 old code is debt:
-  text: Code without a sentence that was there before the change is counted as debt and stops nothing, and so is a fragment of an older source that nobody has read. With --full every fault that the change did not bring is debt too, and debt is listed as every fault is, with long lists cut. An old name, and a line that stood in an old file, stay debt also when the change edits the code around them, but not when it takes away or changes the sentence behind them. What a change adds is never debt.
+  text: Code without a sentence that was there before the change is counted as debt and stops nothing, and so is a fragment of an older source that nobody has read. With --full every fault that the change did not bring is debt too, and debt is listed as every fault is, with long lists cut. An old name stays debt also when the change edits the code around it, but not when it takes away or changes a sentence behind it. A line that stood in an old file stays debt too, as long as the sentences behind the file stay the same, none added, taken away or changed. What a change adds is never debt.
   from: [every name has a reason, only what is touched]
   chosen: The whole sentence. Otherwise no existing product could begin.
   at: src/core/checks/debt.ts#splitDebt
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 62b10cc3}
+  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5845bc4b}
 
 a contract:
   text: An area whose places can be called has a contract that says their names, arguments and results. Builders who do not see each other's work share only the graph and the contract. examples makes those of all areas, or of the areas that are named.

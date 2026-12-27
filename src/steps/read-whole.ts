@@ -20,7 +20,7 @@ function isWhole(read: unknown): read is { exclude: unknown[]; think: unknown[] 
 // Can every new sentence be kept together with all the others?
 export async function readWhole({ models }: Outside, { before, now, full }: Change, verdicts: Verdicts): Promise<Judged> {
   const changed = full ? new Set(now.graph.keys()) : meaningChanged(before.graph, now.graph);
-  const system = wholeSystem(now.graph);
+  const system = wholeSystem(now.graph, now.terms);
   const line = (one: Sentence): string => verdictLine('whole', JSON.stringify([system, one.name]));
   const { ask, known } = remembered([...now.graph.values()].filter((one) => changed.has(one.name)).map((one) => ({ one, line: line(one) })), verdicts);
   const asked = ask.map(({ one }) => one);

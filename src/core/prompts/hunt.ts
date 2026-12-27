@@ -1,4 +1,6 @@
 import type { Area } from '../graph/areas.ts';
+import type { Term } from '../graph/terms.ts';
+import { termsText } from './terms-text.ts';
 import { FENCE_RULE, fence } from './fence.ts';
 import { areaText } from './graph-text.ts';
 
@@ -16,8 +18,8 @@ export function changedPrompt(contract: string, before: string, after: string): 
   return `${FENCE_RULE}\n\nCONTRACT:\n${fence(contract)}\n\nSomebody changed the code, and you do not know why.\n\nBEFORE:\n${fence(before)}\n\nAFTER:\n${fence(after)}\n\nFind calls, valid by the contract, that give another result after than before. Another way of writing that gives the same result does not count. Give 0 to 8 calls, the surest first, with plain JSON arguments written out in full.\n\nAnswer with this JSON array alone: [${CALL}], and [] when nothing changed.`;
 }
 
-export function keptPrompt(path: string, code: string, sentences: readonly string[]): string {
-  return `${FENCE_RULE}\n\nSENTENCES about how the product works:\n${sentences.map((one, index) => `${index}. ${one}`).join('\n')}\n\nThe file ${path}, which has to keep them, perhaps together with other files:\n${fence(code)}\n\nDoes this code break one of the sentences? Look above all at what a single run does not show: two people or two runs at once, a missing lock, the order of writes, a stop in the middle, a failure on the way, time. A part that another file may do is not broken here. Leave out what ordinary use never meets, such as two starts within the same instant, a full disk or somebody working against themselves, unless a sentence speaks of just that. Name only what you are sure of, each with a concrete situation.\n\nAnswer with this JSON array alone: [{"n":0,"situation":"what happens, one line","line":"one line of the code, copied exactly"}], and [] when nothing is broken.`;
+export function keptPrompt(path: string, code: string, sentences: readonly string[], terms: readonly Term[]): string {
+  return `${FENCE_RULE}\n\n${termsText(terms, sentences)}SENTENCES about how the product works:\n${sentences.map((one, index) => `${index}. ${one}`).join('\n')}\n\nThe file ${path}, which has to keep them, perhaps together with other files:\n${fence(code)}\n\nDoes this code break one of the sentences? Look above all at what a single run does not show: two people or two runs at once, a missing lock, the order of writes, a stop in the middle, a failure on the way, time. A part that another file may do is not broken here. Leave out what ordinary use never meets, such as two starts within the same instant, a full disk or somebody working against themselves, unless a sentence speaks of just that. Name only what you are sure of, each with a concrete situation.\n\nAnswer with this JSON array alone: [{"n":0,"situation":"what happens, one line","line":"one line of the code, copied exactly"}], and [] when nothing is broken.`;
 }
 
 export function geniePrompt(area: Area, code: string, angle: string): string {
