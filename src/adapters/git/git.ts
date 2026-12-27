@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, renameSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
 import { Stopped } from '../../core/report/fault.ts';
@@ -39,8 +39,8 @@ export function openGit(root: string, real: Real, copies: string): Git {
     copyOf: async (from) => {
       const folder = `${copies}/${from}`;
       if (existsSync(real(folder))) return folder;
-      const fresh = real(`${copies}/.${from}.${process.pid}`);
-      mkdirSync(fresh, { recursive: true });
+      mkdirSync(real(copies), { recursive: true });
+      const fresh = mkdtempSync(real(`${copies}/.${from}.`));
       await git('archive', '--format=tar', '-o', `${fresh}.tar`, from);
       // Without a drive letter, which GNU tar on Windows takes for the name of another computer.
       await run('tar', ['-xf', `../${basename(fresh)}.tar`], { cwd: fresh });
