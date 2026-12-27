@@ -56,11 +56,11 @@ no answer is no pass:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 5a162f0a}
 
 cheap:
-  text: A change that touches neither sentences, sources, meanings of words nor covered code asks nobody. Any other change asks everything it can at once, so that the answers come in one round, and in a second one only where a finding has to be confirmed.
+  text: A change that touches neither sentences, sources, meanings of words nor covered code asks nobody. Any other change asks everything it can at once, so that the answers come in one round, and in a later one only where a question needs an earlier answer or a finding has to be confirmed.
   from:
     - {source: "2026-12-25 Krzysztof, cheap checks", quote: "these checks of requirements have to be cheap in general"}
   chosen: How "cheap" is read.
-  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: "58683599"}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: 7183e5bf}
 
 explain:
   text: The command explain goes from a sentence up to the words and down to the code, or from a place to its sentences. It says the state of each sentence and how many examples each place has.
@@ -133,7 +133,7 @@ the base:
   from: [only what is touched]
   chosen: The whole sentence. Compared with itself a commit always looks right, and a gate that checks nothing must not say so.
   at: [src/adapters/git/git.ts#openGit, src/commands/check.ts#check]
-  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 4ebfd115}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: 3372035f}
 
 own files:
   text: The copy of the base, the questions and the versions that helpers wrote lie in .whycheck/.local/, which keeps itself out of git. What lies there is used again and not made twice. A file is replaced whole, so that a command that was stopped leaves no half of one.

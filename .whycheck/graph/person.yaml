@@ -17,7 +17,7 @@ accepted stories guard:
   from: [stories, nobody asked]
   chosen: The whole sentence.
   at: [src/commands/stories.ts#accept, src/steps/compare-areas.ts#storyFaults]
-  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 001cf5f4}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: bd59289d}
 
 what waits:
   text: The command open lists what waits in the graph or in one area. It lists questions, choices and stories without a yes, sentences without a place or not built, wishes, unread fragments and code without a sentence, twenty of each at most, and says which areas need work.

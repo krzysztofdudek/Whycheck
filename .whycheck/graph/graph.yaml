@@ -45,7 +45,7 @@ why a fragment is cut:
   from: [every fragment has a fate]
   chosen: The whole sentence.
   at: src/core/checks/fates.ts#wrongCuts
-  agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: e276a192}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: e122f0a4}
 
 steps in between:
   text: A sentence follows from sources, from other sentences, or from both. Any number of sentences may stand between a source and the code.

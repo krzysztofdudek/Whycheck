@@ -59,4 +59,4 @@ what is put aside is read:
   from: [every fragment has a fate, why a fragment is cut, said so]
   chosen: The whole sentence.
   at: src/core/prompts/words.ts#cutItem
-  agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 03654f80}
+  agreed: {source: "2026-12-27 Krzysztof Dudek, cheap", quote: OK., of: 39fec7dd}
