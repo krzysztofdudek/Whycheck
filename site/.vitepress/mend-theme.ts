@@ -18,6 +18,11 @@ const PATCHES: Patch[] = [
     from: /return url\.pathname \+ url\.search \+ url\.hash;/,
     to: "return url.pathname.replace(/\\/$/, '') + url.search + url.hash;",
   },
+  {
+    file: /[\\/]client[\\/]app[\\/]router\.js$/,
+    from: /(let actualPathname = [\s\S]*?'\$1'\));/,
+    to: "$1; actualPathname = actualPathname.replace(/\\/$/, '');",
+  },
   { file: /[\\/]VPLocalSearchBox\.vue$/, from: /:href="p\.id"/, to: `:href="p.id.replace(/\\/(?=#|$)/, '')"` },
   // The other pages of chrisdudek.com are on the same host, and the script of these pages has none of them.
   {

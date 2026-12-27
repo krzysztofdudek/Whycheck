@@ -58,6 +58,7 @@
 .vp-doc th, .vp-doc td { padding: .7rem 1.4rem .7rem 0; border: 0; border-bottom: 2px solid var(--wash-deep); vertical-align: top; font-size: inherit; text-align: left; }
 .vp-doc th { border-bottom-color: var(--edge); background: none; font: 800 1.05rem/1.2 var(--head); word-spacing: .14em; }
 
+.vp-doc thead td { border-bottom-color: var(--edge); }
 .vp-doc :is(td, th) code { overflow-wrap: break-word; }
 .vp-doc :is(td, th):last-child { padding-right: .3rem; }
 /* The column of the text has no even relation to the screen, because the menu and the list of headings come in beside it. */

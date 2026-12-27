@@ -116,6 +116,12 @@ function nameCells(state: State): void {
   let table: Token | undefined;
   let column = 0;
   tokens.forEach((token, index) => {
+    // A corner without words heads no column, and a screen reader would name it as an empty header.
+    if (token.type === 'th_open' && tokens[index + 1]!.content === '') {
+      [token.type, token.tag, tokens[index + 2]!.type, tokens[index + 2]!.tag] = ['corner_open', 'td', 'corner_close', 'td'];
+      token.attrSet('role', 'cell');
+      columns.push('');
+    }
     if (ROLES[token.type]) token.attrSet('role', ROLES[token.type]!);
     if (token.type === 'table_open') [table, columns] = [token, []];
     if (token.type === 'tr_open') column = 0;

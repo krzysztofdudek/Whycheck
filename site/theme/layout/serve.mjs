@@ -4,13 +4,15 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
 };
-const PACKED = /^(?:text\/|application\/|image\/svg)/;
+const PACKINGS = [{ name: 'br', by: brotliCompressSync }, { name: 'gzip', by: gzipSync }];
+
+const packing = (type, accepted) => (/^(?:text\/|application\/|image\/svg)/.test(type) ? PACKINGS.find(({ name }) => new RegExp(`\\b${name}\\b`).test(accepted)) : undefined);
 
 function fileOf(root, path, rewrites) {
   const asked = join(root, path);
@@ -32,9 +34,9 @@ export function serverOf(root) {
     const found = fileOf(root, path, rewrites);
     const file = found ?? join(root, '404.html');
     const type = TYPES[extname(file)] ?? 'text/plain';
-    const packed = PACKED.test(type) && /\bgzip\b/.test(request.headers['accept-encoding'] ?? '');
-    const body = packed ? gzipSync(readFileSync(file)) : readFileSync(file);
-    return response.writeHead(found === null ? 404 : 200, { ...headersOf(path), 'content-type': type, ...(packed ? { 'content-encoding': 'gzip' } : {}) }).end(body);
+    const pack = packing(type, request.headers['accept-encoding'] ?? '');
+    const body = pack === undefined ? readFileSync(file) : pack.by(readFileSync(file));
+    return response.writeHead(found === null ? 404 : 200, { ...headersOf(path), 'content-type': type, ...(pack && { 'content-encoding': pack.name }) }).end(body);
   });
 }
 
