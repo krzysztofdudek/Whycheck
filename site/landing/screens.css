@@ -144,12 +144,12 @@
 @media (min-width: 560px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
   .refused .big { gap: .4em; font-size: min(2.75vw, calc(7.4 * var(--svh))); }
   .reason { font-size: max(14px, 1.6vw); }
-  h1 { padding-block: calc(3.2 * var(--svh)) calc(4 * var(--svh)); }
+  h1 { padding-block: calc(2 * var(--svh)) calc(2.4 * var(--svh)); }
   .thing { --low: calc(2 * var(--svh)); }
-  .tag { padding-block: .4em; }
+  .tag { padding-block: .25em; }
   .file .line { padding-block: .3em; }
   .story .field { padding-block: calc(4 * var(--svh)) calc(5 * var(--svh)); }
-  .sub { padding-bottom: calc(3 * var(--svh)); }
+  .sub { padding-bottom: calc(2.2 * var(--svh)); }
   .sub { gap: 3vw; }
   .sub p { font-size: max(14px, 1.64vw); }
   .sub .copy { letter-spacing: -.035em; }
@@ -160,10 +160,12 @@
   .sub { grid-template-columns: minmax(0, 1fr); }
   .sub .copy { display: none; }
   .note .big { font-size: min(3.1vw, calc(6.1 * var(--svh))); }
-  .story .field { padding-block: calc(3.6 * var(--svh)) calc(4.2 * var(--svh)); }
+  .story .field { padding-block: calc(2 * var(--svh)); }
+  .refused .big { margin-bottom: .25em; }
+  .sub p { line-height: 1.25; }
 }
 @media (min-width: 800px) and (max-height: 460px) and (min-aspect-ratio: 6/5) {
-  .story .field { padding-block: calc(2.6 * var(--svh)) calc(3.4 * var(--svh)); }
+  .story .field { padding-block: calc(2.2 * var(--svh)) calc(2.8 * var(--svh)); }
 }
 
 @media (min-width: 900px) {

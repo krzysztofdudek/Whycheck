@@ -165,7 +165,7 @@ function look(shape) {
   const faults = [...overlaps(all), ...outside(all, shape.boxes), ...lastLines(within, shape.blocks), ...pressed(within, shape.pressed)];
   faults.push(...empties(all, shape));
   // The shared navigation has 13 px in the narrowest windows.
-  for (const { text, parent, size } of all) if (size < (parent.closest('.cd-row, .cd-foot') === null ? 13.9 : 13)) faults.push({ kind: 'small', what: `${nameOf(text)} has ${size} px` });
+  for (const { text, parent, size } of all) if (size < (parent.closest('.cd-row, .cd-foot, .VPNavBarMenu') === null ? 13.9 : 13)) faults.push({ kind: 'small', what: `${nameOf(text)} has ${size} px` });
   const page = document.scrollingElement;
   if (page.scrollWidth > innerWidth + 1) faults.push({ kind: 'sideways', what: `the page is ${page.scrollWidth} px wide` });
   return [...faults, ...(shape.first === undefined ? [] : firstScreen(shape.first))];
