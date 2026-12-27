@@ -17,7 +17,7 @@ The conversation is led by Sonnet or a stronger model. If you are a weaker one, 
 2. When all are done, run the same command again. A second round only confirms what was found.
 3. Never answer yourself, never tell a helper what you hope for, and never change an answer. A finding you think wrong goes to the person, who may have it set aside with `whycheck overrule`.
 
-Without helpers in your harness, tell the person that nothing can be judged there, and show them the list.
+Without helpers in your harness, tell the person that nothing can be judged there, and show them the list. `whycheck docs questions` says what is asked and what is saved.
 
 ## A long source
 
@@ -37,10 +37,12 @@ When one word means two things in the graph, or one thing has two names, write t
 
 ## A new graph, also in an old product
 
+`whycheck docs begin-in-an-existing-product` tells the whole of it.
+
 1. `whycheck init`, then `whycheck hook`, so that a commit has to pass.
 2. Collect what people have said: tickets, documents, talks. Each becomes a source, word for word. For an old product begin with the words behind the next change, not with all there is.
 3. Write the sentences of one area only, the one that changes next. What the old code does and nobody agreed is a question, not a sentence.
-4. When the functions of the area can be called with plain JSON, write `.whycheck/contracts/<area>.md`: their names as the code has them, arguments and results, and what a valid input is. `whycheck check` then makes the examples from what the code and an independent version both give. Where the two part, ask the person which is right.
+4. When the functions of the area can be called with plain JSON, write `.whycheck/contracts/<area>.md`: their names as the code has them, arguments and results, and what a valid input is. `whycheck check` then makes the examples from what the code and an independent version both give. Where the two part, ask the person which is right. `whycheck docs contracts` shows the form, and how functions in another language are run.
 5. Old code without a sentence is debt, and stops nothing. New names and changed lines need their sentence.
 
 ## Several builders at once
