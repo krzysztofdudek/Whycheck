@@ -98,7 +98,7 @@ You do not have to describe the code you have. What was there before you began i
 
 `whycheck check` does this for a change, before every commit. `whycheck review` reads whole files for hard bugs and hidden behavior, before a release.
 
-A program runs the calls and compares the results. The contract it needs is a short text that your agent writes: how your functions are called, with plain values. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that are given nothing but that question. Whycheck itself needs no key, and you pay only for your agent. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
+A program runs the calls and compares the results. The contract it needs is a short text that your agent writes: how your functions are called, with plain values. Whether words mean the same is judged by helpers: subagents that your own agent starts for one question each, and that are given nothing but that question. Whycheck itself needs no key, and you pay only for your agent, unless you turn an extra on. One extra is optional: with `SUBQ_API_KEY`, a small model notices when the agent ends its turn with only the promise of an answer.
 
 ## When you commit by hand, and in CI
 
@@ -135,7 +135,7 @@ The 3 came from the talk and not from the code: Haiku did not tell the person wh
 - Speed under load, networks and a real database are not tried.
 - It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. Copilot CLI and Antigravity have had no live session yet.
 - It does not look at screens. How a page looks is for you to see.
-- A hook can be skipped with `git commit --no-verify`. Run the check in CI too: [ci.yml](design/ci.yml) is a workflow to copy.
+- A hook can be skipped with `git commit --no-verify`. On a computer where git does not find Whycheck, the hook lets the commit through and says so. Run the check in CI too: [ci.yml](design/ci.yml) is a workflow to copy.
 
 ## More
 

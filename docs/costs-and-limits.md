@@ -37,7 +37,7 @@ On a strong model and a small program the list did as well, in half the time. Wh
 - It was tried live in Claude Code alone ([Supported environments](support.md#agents)).
 - It does not look at screens. How a page looks is for you to see.
 - It cannot see whether the person whose yes was kept said it ([Whose yes counts](whose-yes.md#what-whycheck-cannot-see)).
-- `git commit --no-verify` goes around the commit hook. Run the check in CI too ([The commit hook and CI](ci.md)).
+- `git commit --no-verify` goes around the commit hook, and on a computer where git does not find Whycheck the hook lets the commit through and says so. Run the check in CI too ([The commit hook and CI](ci.md)).
 
 ## Keep your tests and your rules file
 

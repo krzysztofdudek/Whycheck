@@ -63,22 +63,23 @@ export function agentTabs(agents, notes) {
 const CHECK_LOOKS = ['rule', 'script', 'model', 'stop'];
 
 // Who answers each check: a program compares results, and a helper judges words.
-const JUDGES = ['A helper of your agent reads it', 'A helper of your agent reads it', 'A program runs it', 'A helper of your agent reads it'];
+const JUDGES = ['Read by a helper', 'Read by a helper', 'Run by a program', 'Read by a helper'];
 
 export function checkFields(checks) {
   if (checks.length !== CHECK_LOOKS.length) throw new Error(`site/landing: README.md lists ${checks.length} checks, and the page has fields for ${CHECK_LOOKS.length}`);
-  return checks.map(({ name, text }, at) => `<div class="field ${CHECK_LOOKS[at]}"><h3>${escape(name)}</h3><p>${text}</p><p class="when${JUDGES[at].includes('helper') ? ' judged' : ''}">${JUDGES[at]}</p></div>`).join('\n');
+  return checks.map(({ name, text }, at) => `<div class="field ${CHECK_LOOKS[at]}"><h3>${escape(name)}</h3><p>${text}</p><p class="when">${JUDGES[at]}</p></div>`).join('\n');
 }
 
 export const limitItems = (limits) => limits.map(({ name, text }) => `<li><h3>${escape(name)}</h3><p>${text}</p></li>`).join('\n');
 
+// A phone sets each row of the table in two lines, and the roles keep it a table for a screen reader.
 export function trialTable([[, ...heads], ...rows]) {
-  const head = heads.map((text) => `<th scope="col">${escape(text)}</th>`).join('');
+  const head = heads.map((text) => `<th scope="col" role="columnheader">${escape(text)}</th>`).join('');
   const row = ([name, ...cells]) => {
     const [what, model, runs] = name.split(', ');
-    return `<tr${what === 'Whycheck' ? ' class="own"' : ''}><th scope="row">${escape(what)} <span>${escape(model)}, ${escape(runs).replace(' ', '&nbsp;')}</span></th>${cells.map((cell) => `<td>${escape(cell).replace(/^[\d, andto]*\d/, '<span class="keep">$&</span>')}</td>`).join('')}</tr>`;
+    return `<tr role="row"${what === 'Whycheck' ? ' class="own"' : ''}><th scope="row" role="rowheader">${escape(what)} <span>${escape(model)}, ${escape(runs).replace(' ', '&nbsp;')}</span></th>${cells.map((cell) => `<td role="cell">${escape(cell).replace(/^[\d, andto]*\d/, '<span class="keep">$&</span>')}</td>`).join('')}</tr>`;
   };
-  return `<table><thead><tr><td></td>${head}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
+  return `<table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>${head}</tr></thead><tbody role="rowgroup">${rows.map(row).join('')}</tbody></table>`;
 }
 
 const AHEAD = (version) =>
@@ -98,6 +99,8 @@ export function factParts(shown) {
     limits: limitItems(shown.limits),
     'cost:check': shown.cost.check,
     'cost:review': shown.cost.review,
+    'cost:check:most': shown.cost.most,
+    'cost:review:sum': shown.cost.sum,
     table: trialTable(shown.table),
     install: copied(shown.install, 'the install command'),
     agents: agentTabs(shown.agents, shown.notes),

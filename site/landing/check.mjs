@@ -296,6 +296,7 @@ export function phoneProblems(dir) {
   const out = [];
   for (const width of PHONE_WIDTHS) {
     for (const [selector, value] of columnsAt(rules, width)) {
+      if (selector === 'tr') continue; // The cells of one row are compared with each other, so they stay side by side.
       const tracks = trackCount(value);
       if (tracks > 1) out.push(`at ${width} px ${selector} keeps ${tracks} columns (${value}), so its blocks stand side by side on a phone`);
     }

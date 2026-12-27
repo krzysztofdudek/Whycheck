@@ -37,6 +37,7 @@
   </div>
   </div>
   <div class="what" id="what">
+    <h2>What is Whycheck?</h2>
     <p class="is">Whycheck is an open-source command-line tool and a plugin for coding agents. It keeps what people decided about your product beside the code, with their words, and holds requests and commits against it.</p>
   </div>
 </div>
@@ -44,7 +45,7 @@
   <section id="example" aria-labelledby="example-title">
     <div class="open">
       <h2 id="example-title">The same story, file by file.</h2>
-      <p>{{said:story}}</p>
+      <p>The picture above tells it in short. {{said:story}}</p>
     </div>
     <div class="halves">
       <div class="field rule">
@@ -58,19 +59,19 @@
         <figure class="paper"><figcaption>{{example:file}}</figcaption>{{example:code}}</figure>
       </div>
     </div>
-    <div class="field script letter">
-      <h3>Then Mark writes to the agent</h3>
-      <blockquote class="note">{{asked}}</blockquote>
+    <div class="field script printed">
+      <div><h3>Then Mark writes to the agent</h3></div>
+      <blockquote class="note paper">{{asked}}</blockquote>
     </div>
     <div class="field code printed undone">
       <div><h3>Without Whycheck</h3>
       <p>{{said:without}}</p></div>
       <figure class="paper wrong"><figcaption>{{example:file}}</figcaption>{{example:broken}}</figure>
     </div>
-    <div class="field model printed">
+    <div class="field model answer">
       <div><h3>With Whycheck</h3>
       <p>It told Mark who had decided and why, asked one question, and changed nothing.</p></div>
-      <figure class="paper reply"><figcaption>Claude Code answers Mark</figcaption><blockquote><p class="big">{{answered:first}}</p>{{answered}}</blockquote></figure>
+      <figure class="paper reply"><figcaption>Claude Code answers Mark</figcaption><blockquote><p class="big">{{answered:first}}</p><div>{{answered}}</div></blockquote></figure>
     </div>
     <div class="field stop printed">
       <div><h3>The commit</h3>
@@ -105,18 +106,18 @@
   </section>
 
   <section id="checks" aria-labelledby="checks-title">
-    <div class="open"><h2 id="checks-title">What it checks.</h2><p>{{said:when}}</p>
-      <div class="two key"><p class="more told">{{said:runs}}</p><p class="more told judged">{{said:helpers}}</p></div></div>
+    <div class="open"><h2 id="checks-title">What it checks.</h2><p>{{said:when}}</p></div>
     <div class="fourths">
 {{checks}}
     </div>
+    <div class="field plain two judges"><p class="more">{{said:runs}}</p><p class="more">{{said:helpers}}</p></div>
   </section>
 
   <section class="field code" id="yes" aria-labelledby="yes-title">
     <h2 id="yes-title">Whose yes counts?</h2>
     <div class="two">
       <div><p class="big">Whycheck does not decide who may say yes. Your team does.</p>
-      <p>Whycheck writes down who said it and when. Whoever asks for the opposite gets to see that. A new yes is a message to your agent, in plain words.</p>
+      <p>Whycheck writes down who said it and when. The plugin has your agent tell that to whoever asks for the opposite. A new yes is a message to your agent, in plain words.</p>
       <p>Your agent writes the words down, and Whycheck cannot see a yes that the agent made up. So <code>whycheck explain</code> names the person, and you can ask them.</p>
       <p><a href="{{docs}}/whose-yes">How a yes is kept</a></p></div>
       <figure class="paper"><figcaption>Terminal</figcaption>{{explained}}</figure>
@@ -154,10 +155,10 @@
       <div><dt>Before a commit</dt><dd>{{said:waits}}</dd></div>
       <div><dt>In CI</dt><dd>{{said:verdicts}} <a class="keep" href="{{docs}}/ci">The check in CI</a></dd></div>
     </dl>
-    <dl class="facts">
-      <div><dt>The tool is free</dt><dd>It is open source under the {{license}}. {{said:pay}}</dd></div>
-      <div><dt>A check takes tokens</dt><dd>{{cost:check}}</dd></div>
-      <div><dt>A review takes more</dt><dd>{{cost:review}} <a href="{{docs}}/costs-and-limits">All costs and limits</a></dd></div>
+    <dl class="facts sums">
+      <div><dt>Free</dt><dd>The tool is open source under the {{license}}. {{said:pay}}</dd></div>
+      <div><dt>{{cost:check:most}}</dt><dd>{{cost:check}}</dd></div>
+      <div><dt>{{cost:review:sum}}</dt><dd>{{cost:review}} <a href="{{docs}}/costs-and-limits">All costs and limits</a></dd></div>
     </dl>
   </section>
 
@@ -178,7 +179,7 @@
       <details><summary><h3>How is it different from the memory of an AI agent?</h3></summary><p>The memory of an agent is notes that it keeps for itself. Whycheck keeps decisions about your product as files in your repository, each with the words of the person, their name and the date. The whole team has them, any agent can read them, and the code is checked against them.</p></details>
       <details><summary><h3>How do I use architecture decision records (ADR) with Claude Code?</h3></summary><p>Put the records in your repository and name their folder in <code>CLAUDE.md</code>, so that Claude Code reads them. A record is a document, and nothing refuses a commit that goes against it. Whycheck keeps each decision about the product as one sentence, with the words it came from and the place in the code, and checks the code against it.</p></details>
       <details><summary><h3>How do I see who decided a line of code?</h3></summary><p>Run <code>whycheck explain</code> with the place, such as <code>whycheck explain src/parking.mjs#fee</code>. It prints the decisions behind that function, who said each one, when, and in what words. For what your agent chose, it names who said yes, and when. <code>git blame</code> says who changed the line, and not who wanted it so.</p></details>
-      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself calls no model and needs no key. It writes its questions into files, and your agent starts one subagent for each. One extra for Claude Code and Codex is off until you set a key or an address for it: a small model outside notices when the agent ends its turn with only the promise of an answer.</p></details>
+      <details><summary><h3>Does it call an AI model, or need an API key?</h3></summary><p>Whycheck itself calls no model and needs no key, unless you turn its one extra on. It writes its questions into files, and your agent starts one subagent for each. The extra is for Claude Code and Codex, and it is off until you set a key or an address for it: a small model outside notices when the agent ends its turn with only the promise of an answer.</p></details>
       <details><summary><h3>Does my code leave my computer?</h3></summary><p>Whycheck sends your code nowhere. Your agent and its subagents read it, so it goes to the model provider you already use. If you set up the small model outside, the last message of each turn goes to it, and <code>private: true</code> in the settings stops that.</p></details>
       <details><summary><h3>What does Whycheck cost?</h3></summary><p>The tool costs nothing. It is free and open source under the {{license}}. You pay for the tokens of your agent. {{cost:check}}</p></details>
       <details><summary><h3>Which coding agents does it work with?</h3></summary><p>Claude Code, Codex, GitHub Copilot CLI and Google Antigravity have a plugin. It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. The documentation says <a href="{{docs}}/other-agents">what differs in each agent</a>.</p></details>
@@ -198,9 +199,8 @@
     <li><a href="{{docs}}">Read the documentation</a></li>
     <li><a href="{{ci}}">Copy the CI workflow</a></li>
   </ul></div>
-  <div><h3>Look further</h3>
+  <div><h3>Hold how the code is built</h3>
   <ul class="tasks">
-    <li><a href="{{github}}">See the code on GitHub</a></li>
     <li><a href="{{lawcheck}}">Look at Lawcheck, its sibling</a></li>
   </ul>
   <p class="aside">Lawcheck holds how the code is built. Whycheck holds what the product does.</p></div></div>

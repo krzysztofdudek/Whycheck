@@ -110,7 +110,10 @@ export function limitsOf(items: string[]) {
 function costOf(items: string[]) {
   const [, check, review] = sentencesOf(items.find((item) => item.startsWith(COST)) ?? '');
   if (!check?.includes('one small change') || !review?.includes('whole review')) throw new Error('site/landing: README.md no longer says what a check and a review cost');
-  return { check: inline(check), review: inline(review) };
+  const [, most] = / (up to \d+ dollars) at list prices/.exec(check) ?? [];
+  const [, sum] = / (\d+ dollars)\.$/.exec(review) ?? [];
+  if (!most || !sum) throw new Error('site/landing: README.md no longer gives the price of a check and of a review in dollars');
+  return { check: inline(check), review: inline(review), most: most.replace('up', 'Up'), sum };
 }
 
 function checksOf(items: string[]) {
