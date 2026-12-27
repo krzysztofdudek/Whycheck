@@ -106,7 +106,7 @@ What the helpers passed is saved in `.whycheck/verdicts` and committed with the 
 
 ## Why not `CLAUDE.md`?
 
-Your agent reads it. Nobody checks the code against it, and it does not say who decided a line, when, and what it replaced. Keep it for the way your agent works.
+Your agent reads it. By itself nothing checks the code against it, and it seldom says who decided a line, when, and what it replaced. Keep it for the way your agent works.
 
 ## Why not tests?
 
@@ -135,7 +135,7 @@ The 3 came from the talk and not from the code: Haiku did not tell the person wh
 - Speed under load, networks and a real database are not tried.
 - It was tried live in Claude Code alone, helpers included. The hooks for Codex were tried with a stand-in for the model. Copilot CLI and Antigravity have had no live session yet.
 - It does not look at screens. How a page looks is for you to see.
-- A hook can be skipped with `git commit --no-verify`. On a computer where git does not find Whycheck, the hook lets the commit through and says so. Run the check in CI too: [ci.yml](design/ci.yml) is a workflow to copy.
+- A hook can be skipped with `git commit --no-verify`, and git does not run it for a merge without conflicts. On a computer where git does not find Whycheck, the hook lets the commit through and says so. Run the check in CI too: [ci.yml](design/ci.yml) is a workflow to copy.
 
 ## More
 

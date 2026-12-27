@@ -56,7 +56,7 @@ h1 b { display: inline-block; font-weight: 900; line-height: .86; padding: .03em
 
 .view { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(max-content, 1fr) auto; min-height: calc(100svh - var(--bar)); }
 .sub { order: 1; display: grid; gap: .9rem; padding: .9rem var(--side) .4rem; }
-.sub p { font-size: clamp(1.05rem, 4.6vw, 1.25rem); font-weight: 550; line-height: 1.35; text-wrap: balance; }
+.sub p { font-size: clamp(1rem, 4.4vw, 1.25rem); font-weight: 550; line-height: 1.35; text-wrap: balance; }
 .story { display: grid; }
 .field { position: relative; padding: clamp(3.2rem, 7vw, 8.5rem) var(--side); }
 .rule { background: var(--yellow); }
