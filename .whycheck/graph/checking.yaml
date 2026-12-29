@@ -5,6 +5,25 @@ one program:
   at: src/cli.ts#main
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 1ae44522}
 
+version and help:
+  text: Asked for its version, the program prints it, and asked for help, it prints the list of the commands. Both succeed without a repository and without a graph, and work behind a command too.
+  from:
+    - one program
+    - {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release."}
+  chosen: The whole sentence.
+  at: src/cli.ts#run
+  agreed: {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release.", of: dc56bae7}
+
+an unknown option stops:
+  text: An option that a command does not know stops it with an error that names the option, and nothing is written.
+  from:
+    - one program
+    - errors help
+    - {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release."}
+  chosen: The whole sentence.
+  at: src/cli.ts#refuseUnknownOptions
+  agreed: {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release.", of: 9976b41e}
+
 check:
   text: The command check says where the code or the graph is not as agreed, and what to do about it. It exits with 0 when nothing stops, 1 when something does and 2 when it could not check.
   from:
@@ -78,14 +97,15 @@ diff:
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: a2ff9d70}
 
 agree:
-  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. The source gets the date of the day, and the same words of the same person about one matter are kept once. A yes stands on a source that is there already only when it is of the same day, and the sentences it approves follow from it or nothing uses it yet. Otherwise a new source is written, which says what the person was shown. A sentence with nothing under chosen is refused.
+  text: The command agree keeps a person's words as a source and marks the named sentences as approved by them. It has to be told what the person was shown, writes that down as it was given, and adds nothing of its own. The source gets the date of the day. The same words of the same person about one matter are kept once, but words that come after other words about that matter are kept anew, so the last file holds the last word. A sentence with nothing under chosen is refused.
   from:
     - what counts as a yes
     - a yes is for this text
     - {source: "2026-12-27 Krzysztof, the same words", quote: "Yes."}
-  chosen: The whole sentence. It is a command, so that the hash is written by a program. A short yes means something else each time it is said.
-  at: [src/commands/agree.ts#agree, src/core/graph/kept.ts#keptYes, src/core/graph/kept.ts#keptWords]
-  agreed: {source: "2026-12-27 Krzysztof, the same words", quote: Yes., of: 6e70891b}
+    - {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release."}
+  chosen: The whole sentence.
+  at: [src/commands/agree.ts#agree, src/core/graph/kept.ts#keptAlready, src/core/graph/kept.ts#nameAfter, src/steps/keep-source.ts#keepSource]
+  agreed: {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release.", of: 979c4cfc}
 
 prime:
   text: At the start of a session the agent is told how to work with the graph and in what order, how to answer a person, and how many sentences, areas with a contract, questions and choices without a yes there are.
@@ -191,6 +211,15 @@ the gate before a commit:
   chosen: The whole sentence. A hook of git holds for every harness and for people.
   at: [src/commands/hook.ts#hook, src/commands/check.ts#unsaved]
   agreed: {source: "2026-12-27 Krzysztof, a yes to the light core", quote: "Yes, and test it.", of: 48078d71}
+
+the gate stands elsewhere:
+  text: The settings can say that the repository runs whycheck check from a hook of its own. Then no command and no text for the agent asks to run whycheck hook, and doctor says where the gate stands.
+  from:
+    - the gate before a commit
+    - {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release."}
+  chosen: The whole sentence.
+  at: [src/core/settings/settings.ts#readSettings, src/commands/doctor.ts#doctor, src/commands/prime.ts#prime]
+  agreed: {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release.", of: a556357a}
 
 code without a decision is sent back:
   text: When the agent ends its turn, a program runs the examples whose sentences are as they were and looks for new names without a sentence, in the work since the last commit. When it finds something, the agent is told once to take it back or to finish what the person decided. Nobody is asked for this.

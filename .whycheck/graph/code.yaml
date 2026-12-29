@@ -33,6 +33,15 @@ an answer says to what:
   at: [src/core/graph/read-source.ts#readSource, src/core/prompts/words.ts#sentenceItem]
   agreed: {source: "2026-12-27 Krzysztof, answers with their questions", quote: Yes, of: 2bafecbc}
 
+a short answer carries its question:
+  text: When a source says under Answers what the person was shown or asked, whoever judges whether a sentence follows from a quote of that source reads both together. So a short yes stands for what was shown.
+  from:
+    - an answer says to what
+    - {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release."}
+  chosen: The whole sentence.
+  at: [src/core/prompts/words.ts#sentenceItem, src/core/prompts/words.ts#cutItem]
+  agreed: {source: "2026-12-29 Krzysztof, five sentences for the next version", quote: "Yes, all of them, and release.", of: 92dbb015}
+
 a yes is for this text:
   text: When the text or the chosen of a sentence changes, the yes given before no longer counts.
   from: [what counts as a yes]
