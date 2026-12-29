@@ -2,7 +2,7 @@
 // Run: node site/theme/layout/serve.mjs <built folder> <port>
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, posix, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
@@ -28,7 +28,7 @@ export function serverOf(root) {
     .filter(({ source }) => new RegExp(`^${source}$`).test(path))
     .flatMap(({ headers }) => headers.map(({ key, value }) => [key, value])));
   return createServer((request, response) => {
-    const path = normalize(new URL(request.url, 'http://localhost').pathname);
+    const path = posix.normalize(new URL(request.url, 'http://localhost').pathname);
     const away = redirects.find(({ source }) => source === path);
     if (away !== undefined) return response.writeHead(307, { location: away.destination }).end();
     const found = fileOf(root, path, rewrites);

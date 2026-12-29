@@ -19,8 +19,9 @@ const folder = (name: string): string => {
 
 function run(program: string, args: string[], cwd = product): { out: string; exit: number | null } {
   // Each commit stands alone: no settings of this machine, and no graph named by the environment.
-  const { WHYCHECK_SCOPE: _, ...env } = process.env;
-  const { stdout, stderr, status } = spawnSync(program, args, { cwd, encoding: 'utf8', env: { ...env, PATH: `${top}${delimiter}${env.PATH}`, GIT_CONFIG_GLOBAL: join(top, 'none'), GIT_CONFIG_NOSYSTEM: '1' } });
+  // Windows calls the variable Path, and a second one spelled PATH would hide it.
+  const { WHYCHECK_SCOPE: _, PATH, Path, ...env } = process.env;
+  const { stdout, stderr, status } = spawnSync(program, args, { cwd, encoding: 'utf8', env: { ...env, PATH: `${top}${delimiter}${PATH ?? Path}`, GIT_CONFIG_GLOBAL: join(top, 'none'), GIT_CONFIG_NOSYSTEM: '1' } });
   return { out: stdout + stderr, exit: status };
 }
 
