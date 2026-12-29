@@ -36,7 +36,8 @@ import type { Outside } from './ports/outside.ts';
 const USAGE = `When somebody speaks
   whycheck add "<who>" "<matter>" --where "<where>" [--answers "<what they were shown>"]
                                                         keeps words from standard input as a source
-  whycheck agree "<who>" "<words>" <sentence>...        their yes to what the agent chose
+  whycheck agree "<who>" "<words>" <sentence>... --answers "<what they were shown>"
+                                                        their yes to what the agent chose
   whycheck stories <area>                               how it works in life, to show them
   whycheck accept <set> "<who>" "<words>" [--except 2,5]
   whycheck owner                                        what waits for a person, as JSON
@@ -53,6 +54,7 @@ When you write
   whycheck hook                                         a commit has to pass check from now on
 
   whycheck init [<files>...]    whycheck doctor    whycheck docs [<topic>]    whycheck prime
+  whycheck --version            whycheck --help
 
 With --scope <folder>, or WHYCHECK_SCOPE, the graph lies in that folder and not in the repository.
 `;
@@ -60,7 +62,15 @@ With --scope <folder>, or WHYCHECK_SCOPE, the graph lies in that folder and not 
 const OPTIONS = {
   base: { type: 'string' }, full: { type: 'boolean' }, graph: { type: 'boolean' }, all: { type: 'boolean' },
   message: { type: 'boolean' }, commit: { type: 'boolean' }, where: { type: 'string' }, answers: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
+  version: { type: 'boolean' }, help: { type: 'boolean' },
 } as const;
+
+const EVERYWHERE = ['scope', 'version', 'help'];
+
+// What each command takes besides what every command takes.
+const TAKES: Readonly<Record<string, readonly string[]>> = {
+  add: ['where', 'answers'], agree: ['answers'], accept: ['except'], diff: ['base', 'all'], check: ['base', 'full', 'graph', 'commit'], review: ['base', 'full'], prime: ['message'],
+};
 
 function openOutside(root: string, scope: string | null): Outside {
   const real = realPaths(root, scope);
@@ -86,13 +96,30 @@ interface Asked {
   values: ReturnType<typeof readArguments>['values'];
 }
 
+function ofPackage(path: string): string {
+  return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+}
+
+// The arguments are read loosely first, so that an option nobody takes stops the command by its name, before anything is done.
+function refuseUnknownOptions(args: string[]): void {
+  const { tokens, positionals: [name = ''] } = parseArgs({ args, options: OPTIONS, allowPositionals: true, strict: false, tokens: true });
+  const isCommand = name === 'docs' || Object.hasOwn(COMMANDS, name);
+  // With a command nobody knows, the command is what is wrong, unless nobody knows the option either.
+  const own = isCommand ? (TAKES[name] ?? []) : name === '' ? [] : Object.keys(OPTIONS);
+  const taken = [...own, ...EVERYWHERE];
+  const unknown = tokens.find((token) => token.kind === 'option' && !taken.includes(token.name));
+  if (unknown === undefined || unknown.kind !== 'option') return;
+  const command = isCommand ? name : 'whycheck';
+  throw new Stopped({ kind: command, where: unknown.rawName, why: `${command} has no option ${unknown.rawName}`, next: `leave it out; ${command} takes ${taken.map((one) => `--${one}`).join(', ')}` });
+}
+
 function input(): string {
   return readFileSync(0, 'utf8');
 }
 
 const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? '', answers: values.answers ?? '', words: input() }),
-  agree: ({ outside, rest: [who = '', words = '', ...names] }) => agree(outside, { who, words, names }),
+  agree: ({ outside, rest: [who = '', words = '', ...names], values }) => agree(outside, { who, words, answers: values.answers ?? '', names }),
   stories: ({ outside, rest }) => stories(outside, rest.join(' ')),
   accept: ({ outside, rest: [set = '', who = '', words = ''], values }) => accept(outside, { set, who, words, except: (values.except ?? '').split(',').map(Number) }),
   owner: ({ outside }) => owner(outside),
@@ -119,8 +146,11 @@ function place(name: string, given: string | undefined): { root: string; scope: 
 }
 
 async function run(args: string[]): Promise<Answer> {
+  refuseUnknownOptions(args);
   const { values, positionals: [name = '', ...rest] } = readArguments(args);
-  if (name === 'docs') return docs((file) => readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8'), rest.join(' '));
+  if (values.help === true) return { text: USAGE, exit: 0 };
+  if (values.version === true) return { text: `${(JSON.parse(ofPackage('package.json')) as { version: string }).version}\n`, exit: 0 };
+  if (name === 'docs') return docs((file) => ofPackage(`docs/${file}`), rest.join(' '));
   const command = COMMANDS[name];
   if (command === undefined) return { text: `${name === '' ? '' : `whycheck: there is no command ${name}\n\n`}${USAGE}`, exit: 2 };
   const found = place(name, values.scope || process.env.WHYCHECK_SCOPE || undefined);

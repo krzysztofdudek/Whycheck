@@ -14,6 +14,7 @@ import { readSettings } from '../../src/core/settings/settings.ts';
 import { GRAPH, carPark } from '../doubles/outside.ts';
 
 const CLI = fileURLToPath(new URL('../../src/cli.ts', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const HOOK = fileURLToPath(new URL('../../plugin/hooks/whycheck-hook.ts', import.meta.url));
 let [root, programs] = ['', ''];
 
@@ -49,6 +50,32 @@ test('check compares the files with the last commit of main', () => {
   rmSync(join(root, 'src/spare.js'));
   assert.equal(exit, 1);
   assert.match(out, /unasked +src\/spare\.js#spare/);
+});
+
+test('an option that a command does not know stops it, and nothing is written', () => {
+  const written = (): string => execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8' });
+  const before = written();
+  for (const args of [['add', 'Ania', 'night', '--where', 'a call', '--ful'], ['open', '--full'], ['agree', 'Ania', 'Yes.', 'price', '--where', 'x'], ['hook', '--commit'], ['init', '--all'], ['docs', '--all'], ['check', '-x'], ['chek', '--ful'], ['--bogus']]) {
+    const { out, exit } = run(CLI, args, 'The night is free.');
+    const option = args.filter((one) => one.startsWith('-')).at(-1) ?? '';
+    assert.equal(exit, 2, args.join(' '));
+    assert.match(out, new RegExp(`\n +why: +.*has no option ${option}\n +next: `), args.join(' '));
+  }
+  assert.equal(written(), before);
+  assert.equal(existsSync(join(root, '.git/hooks/pre-commit')), false);
+  assert.equal(run(CLI, ['open', '--scope', join(root, '.whycheck')]).exit, 0);
+  assert.equal(run(CLI, ['prime', '--message']).exit, 0);
+});
+
+test('the version and the help need no repository, also behind a command', () => {
+  const at = (...args: string[]): { stdout: string; status: number | null } => spawnSync(process.execPath, [CLI, ...args], { cwd: tmpdir(), encoding: 'utf8' });
+  const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string };
+  for (const args of [['--version'], ['check', '--version'], ['add', '--version']]) assert.deepEqual([at(...args).stdout, at(...args).status], [`${version}\n`, 0]);
+  for (const args of [['--help'], ['check', '--help'], ['add', '--help'], ['docs', '--help']]) {
+    assert.match(at(...args).stdout, /^When somebody speaks\n/);
+    assert.equal(at(...args).status, 0);
+  }
+  assert.equal(at().status, 2);
 });
 
 test('init has git keep the verdicts of both branches, in the folder of the graph', () => {
