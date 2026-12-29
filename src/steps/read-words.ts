@@ -14,7 +14,6 @@ import type { Change } from './find-change.ts';
 
 const AT_ONCE = 12;
 
-// A short yes says nothing without what it answered.
 function whyText({ why }: Cut, { graph, sources }: Change['now']): string {
   if (typeof why === 'object' && why !== null && 'asks' in why) return `waiting for the answer to this question: ${flat(graph.get(why.asks)?.asks?.text ?? '')}`;
   return typeof why === 'object' && why !== null ? `taken back by newer words: ${why.quote}, an answer to: ${flat(sources.get(why.source)?.answers ?? 'nothing that is written down')}` : (why ?? '');
@@ -28,7 +27,7 @@ function itemsOf({ before, now, touched, full }: Change): Item[] {
   const dropped = now.settings.agreed;
   return [
     ...[...now.graph.values()].filter(own).map((one) => sentenceItem(one, now.graph, now.sources)),
-    ...now.cuts.filter(fresh).map((one) => cutItem(one.source, one.quote, whyText(one, now))),
+    ...now.cuts.filter(fresh).map((one) => cutItem(one.source, one.quote, whyText(one, now), one.why === 'answer' ? null : (now.sources.get(one.source)?.answers ?? null))),
     ...stories.map((one) => yesItem(`story of ${one.of}`, one.story, now.sources.get(one.yes ?? '')?.words ?? '')),
     ...(dropped === null || JSON.stringify(dropped) === JSON.stringify(before.settings.agreed) ? [] : [yesItem('covers', `From now on only these files are held against what was agreed: ${now.settings.covers.join(', ')}. Before: ${before.settings.covers.join(', ')}`, dropped.quote)]),
   ];
