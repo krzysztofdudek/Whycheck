@@ -10,6 +10,8 @@ Whycheck is free. You pay for your agent and its [helpers](concepts.md#helper), 
 | a check of one small change, in my trials | half a minute to three minutes | up to 2 dollars |
 | a whole review of 211 files, with 266 questions | ten minutes, with 12 helpers at a time | 19 dollars |
 
+While the rules are still changing, much is asked again. In one day of that, one area of some twenty sentences took about 250 helpers.
+
 What was judged once is not asked again until it changes. So a commit after a passed check starts no helper, and neither does CI.
 
 `whycheck check` is made for each change. `whycheck review` is made for the time before a release.

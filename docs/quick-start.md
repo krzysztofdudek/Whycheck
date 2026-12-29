@@ -113,7 +113,7 @@ $ whycheck check --graph
 whycheck: NOT YET, questions wait; 2 sentences
 
 questions wait: 2
-  strong  .whycheck/.local/ask/fab17911.md
+  strong  .whycheck/.local/ask/e61d86da.md
   strong  .whycheck/.local/ask/5a7110e2.md
    next: start one helper for each, all at the same time, with the words "Read <file> and do what it says." strong is a model as strong as Sonnet, small the cheapest one. Answer none yourself. Then run the same command again.
 needed later: 1
@@ -127,7 +127,7 @@ Here you play the three helpers yourself. Open the questions to see what a helpe
 
 The first question asks whether the sentences say what Ania said. They do, so nothing is wrong.
 
-Write `.whycheck/.local/ask/fab17911.answer.md`:
+Write `.whycheck/.local/ask/e61d86da.answer.md`:
 
 ```json
 []

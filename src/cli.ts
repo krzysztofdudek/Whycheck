@@ -39,7 +39,7 @@ const USAGE = `When somebody speaks
   whycheck agree "<who>" "<words>" <sentence>... --answers "<what they were shown>"
                                                         their yes to what the agent chose
   whycheck stories <area>                               how it works in life, to show them
-  whycheck accept <set> "<who>" "<words>" [--except 2,5]
+  whycheck accept <set> "<who>" "<words>" [--shown 2,5,7] [--except 2,5]
   whycheck owner                                        what waits for a person, as JSON
   whycheck say <sentence> "<who>" "<words>"             their answer to a question
   whycheck overrule <place> "<who>" "<words>"           a finding of a model that is none
@@ -61,7 +61,7 @@ With --scope <folder>, or WHYCHECK_SCOPE, the graph lies in that folder and not 
 
 const OPTIONS = {
   base: { type: 'string' }, full: { type: 'boolean' }, graph: { type: 'boolean' }, all: { type: 'boolean' },
-  message: { type: 'boolean' }, commit: { type: 'boolean' }, where: { type: 'string' }, answers: { type: 'string' }, except: { type: 'string' }, scope: { type: 'string' },
+  message: { type: 'boolean' }, commit: { type: 'boolean' }, where: { type: 'string' }, answers: { type: 'string' }, except: { type: 'string' }, shown: { type: 'string' }, scope: { type: 'string' },
   version: { type: 'boolean' }, help: { type: 'boolean' },
 } as const;
 
@@ -69,7 +69,7 @@ const EVERYWHERE = ['scope', 'version', 'help'];
 
 // What each command takes besides what every command takes.
 const TAKES: Readonly<Record<string, readonly string[]>> = {
-  add: ['where', 'answers'], agree: ['answers'], accept: ['except'], diff: ['base', 'all'], check: ['base', 'full', 'graph', 'commit'], review: ['base', 'full'], prime: ['message'],
+  add: ['where', 'answers'], agree: ['answers'], accept: ['except', 'shown'], diff: ['base', 'all'], check: ['base', 'full', 'graph', 'commit'], review: ['base', 'full'], prime: ['message'],
 };
 
 function openOutside(root: string, scope: string | null): Outside {
@@ -121,7 +121,7 @@ const COMMANDS: Readonly<Record<string, (asked: Asked) => Promise<Answer>>> = {
   add: ({ outside, rest: [who = '', matter = ''], values }) => add(outside, { who, matter, where: values.where ?? '', answers: values.answers ?? '', words: input() }),
   agree: ({ outside, rest: [who = '', words = '', ...names], values }) => agree(outside, { who, words, answers: values.answers ?? '', names }),
   stories: ({ outside, rest }) => stories(outside, rest.join(' ')),
-  accept: ({ outside, rest: [set = '', who = '', words = ''], values }) => accept(outside, { set, who, words, except: (values.except ?? '').split(',').map(Number) }),
+  accept: ({ outside, rest: [set = '', who = '', words = ''], values }) => accept(outside, { set, who, words, except: values.except ?? null, shown: values.shown ?? null }),
   owner: ({ outside }) => owner(outside),
   say: ({ outside, rest: [sentence = '', who = '', words = ''] }) => say(outside, { sentence, who, words }),
   explain: ({ outside, rest }) => explain(outside, rest.join(' ')),

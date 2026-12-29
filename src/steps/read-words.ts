@@ -2,7 +2,7 @@ import type { Cut } from '../core/checks/fates.ts';
 import type { Sentence } from '../core/graph/sentence.ts';
 import { jsonIn, pointsAt, word } from '../core/prompts/answer.ts';
 import type { Item } from '../core/prompts/words.ts';
-import { cutItem, sentenceItem, wordsPrompt, yesItem } from '../core/prompts/words.ts';
+import { cutItem, sentenceItem, takenBackItem, wordsPrompt, yesItem } from '../core/prompts/words.ts';
 import { flat } from '../core/text/words.ts';
 import type { Judged } from '../core/verdicts/judged.ts';
 import { groupsOf, judged, remembered, together } from '../core/verdicts/judged.ts';
@@ -13,6 +13,14 @@ import { confirmed } from './confirmed.ts';
 import type { Change } from './find-change.ts';
 
 const AT_ONCE = 12;
+
+// Which words are old and which are newer has to show, or a helper takes one for the other.
+function asideItem(one: Cut, now: Change['now']): Item {
+  const shown = one.why === 'answer' ? null : (now.sources.get(one.source)?.answers ?? null);
+  const { why } = one;
+  if (typeof why !== 'object' || why === null || 'asks' in why) return cutItem(one.source, one.quote, whyText(one, now), shown);
+  return takenBackItem(one.source, { quote: one.quote, shown }, { quote: why.quote, shown: now.sources.get(why.source)?.answers ?? 'nothing that is written down' });
+}
 
 function whyText({ why }: Cut, { graph, sources }: Change['now']): string {
   if (typeof why === 'object' && why !== null && 'asks' in why) return `waiting for the answer to this question: ${flat(graph.get(why.asks)?.asks?.text ?? '')}`;
@@ -27,7 +35,7 @@ function itemsOf({ before, now, touched, full }: Change): Item[] {
   const dropped = now.settings.agreed;
   return [
     ...[...now.graph.values()].filter(own).map((one) => sentenceItem(one, now.graph, now.sources)),
-    ...now.cuts.filter(fresh).map((one) => cutItem(one.source, one.quote, whyText(one, now), one.why === 'answer' ? null : (now.sources.get(one.source)?.answers ?? null))),
+    ...now.cuts.filter(fresh).map((one) => asideItem(one, now)),
     ...stories.map((one) => yesItem(`story of ${one.of}`, one.story, now.sources.get(one.yes ?? '')?.words ?? '')),
     ...(dropped === null || JSON.stringify(dropped) === JSON.stringify(before.settings.agreed) ? [] : [yesItem('covers', `From now on only these files are held against what was agreed: ${now.settings.covers.join(', ')}. Before: ${before.settings.covers.join(', ')}`, dropped.quote)]),
   ];

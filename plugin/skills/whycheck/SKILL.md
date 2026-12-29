@@ -13,6 +13,10 @@ The conversation is led by Sonnet or a stronger model. If you are a weaker one, 
 
 After a person's yes: `whycheck agree "<who>" "<their words>" <sentence>... --answers "<what they were shown>"`. Put under `--answers` what they were really shown or asked, in the words they saw and in their language, the whole of it. Never put there the sentences of the graph in place of what you said, and never add to it.
 
+## Stories
+
+Show a person as many stories of `whycheck stories` as they can take in, and say which they saw: `whycheck accept <set> "<who>" "<their words>" --shown 2,5,7`, by the numbers that `stories` printed. `--except` counts by the same numbers. Without `--shown` they saw every story that waits. The stories you did not show go on waiting.
+
 ## Questions that wait
 
 `whycheck check`, `review`, `stories` and `overrule` need judgement, and Whycheck asks no model itself. They print `questions wait` with a list of files.

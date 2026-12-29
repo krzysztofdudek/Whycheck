@@ -34,8 +34,21 @@ export function sentenceItem(one: Sentence, graph: Graph, sources: Sources): Ite
   return { where: one.name, text: `SENTENCE: ${flat(one.text)}\nIT FOLLOWS FROM:\n${fence(grounds.map((ground) => `- ${ground}`).join('\n'))}${chosen}` };
 }
 
+interface Words {
+  quote: string;
+  shown: string | null;
+}
+
+function withAnswered({ quote, shown }: Words): string {
+  return fence(`${flat(quote)}${shown === null ? '' : `\nAnswers: ${flat(shown)}`}`);
+}
+
 export function cutItem(source: string, quote: string, why: string, shown: string | null): Item {
-  return { where: source, text: `PUT ASIDE as ${why}: ${fence(`${flat(quote)}${shown === null ? '' : `\nAnswers: ${flat(shown)}`}`)}` };
+  return { where: source, text: `PUT ASIDE as ${why}: ${withAnswered({ quote, shown })}` };
+}
+
+export function takenBackItem(source: string, old: Words, newer: Words): Item {
+  return { where: source, text: `PUT ASIDE as taken back by newer words:\nOLD: ${withAnswered(old)}\nNEWER: ${withAnswered(newer)}` };
 }
 
 export function yesItem(where: string, shown: string, words: string): Item {
@@ -48,7 +61,7 @@ export function wordsPrompt(items: readonly Item[], terms: readonly Term[]): str
 Each of these was written down from what people said. Which are wrong? Where Answers: stands with a quote, it is what the person was shown or asked when they said it: read both together, so a short yes, such as "Yes.", stands for what was shown.
 - A SENTENCE is wrong when there is an ordinary situation in which somebody who follows it does something else than somebody who follows what it follows from and what was decided and approved: another number, unit, person or side of a limit, a lost exception, a rule that nobody said or decided. When what the agent decided begins with "The whole sentence", all of the sentence was the agent's: then it is wrong only where it contradicts what it follows from.
 - What the agent decided is wrong when the person's answer is no yes to it: a refusal, an objection, another wish, or words about another matter. It is wrong too when what the person was shown is about another matter than this sentence, and when the answer is so short that it says nothing by itself and nobody wrote down what it answers. A general yes, such as "go ahead" or "do as you proposed", is a yes to what was shown.
-- PUT ASIDE as background or answer is wrong when the words claim or wish something about how the product is to work. As a wish it is wrong when the person demands it now. As waiting for the answer to a question it is right, also when the person wants it now, unless the question leaves out what the words ask for. With the words of a newer source it is wrong when those do not take it back.
+- PUT ASIDE as background or answer is wrong when the words claim or wish something about how the product is to work. As a wish it is wrong when the person demands it now. As waiting for the answer to a question it is right, also when the person wants it now, unless the question leaves out what the words ask for. As taken back by newer words it is wrong when the words under NEWER: do not take back those under OLD:.
 - SHOWN TO A PERSON is wrong when what the person said does not accept it.
 Name only what you are sure of, each with the concrete difference.
 

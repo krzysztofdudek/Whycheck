@@ -178,11 +178,56 @@ test('stories come from an independent version, wait for a yes, and a refusal is
   const { text } = await stories(world, 'parking');
   assert.match(text, /1\. Ania stays an hour and pays 6 zł\.\n2\. Two hours/);
   const set = /accept (parking-\w+)/.exec(text)?.[1] ?? '';
-  await assert.rejects(accept(world, { set: 'parking-0', who: 'Ania', words: 'Yes.', except: [] }), /another set of stories waits/);
-  assert.match((await accept(world, { set, who: 'Ania', words: 'The second is wrong.', except: [2] })).text, /accepted +1 of 2/);
+  await assert.rejects(accept(world, { set: 'parking-0', who: 'Ania', words: 'Yes.', except: null, shown: null }), /another set of stories waits/);
+  assert.match((await accept(world, { set, who: 'Ania', words: 'The second is wrong.', except: '2', shown: null })).text, /accepted +1 of 2/);
   world.tree['.whycheck/cuts/2026-12-26 Ania, stories of parking.yaml'] = '- { quote: The second is wrong., why: wish }\n';
   await check(world, graph);
   assert.match(promptOf(world.asked, 'words'), /SHOWN TO A PERSON:[\s\S]*Ania stays an hour[\s\S]*THE PERSON SAID:[\s\S]*The second is wrong/);
+});
+
+const FOUR = '.whycheck/stories/parking.jsonl';
+const fourStories = (): { world: ReturnType<typeof outside>; set: () => Promise<string> } => {
+  const told = ['One.', 'Two.', 'Three.', 'Four.'].map((story, index) => `${JSON.stringify({ of: 'price', story, at: 'src/fee.js#fee', args: [index], gives: index * 600 })}\n`).join('');
+  const world = outside({ now: carPark({ '.whycheck/contracts/parking.md': 'fee(hours) -> grosze', [FOUR]: told }) });
+  return { world, set: async () => /accept (parking-\w+)/.exec((await stories(world, 'parking')).text)?.[1] ?? '' };
+};
+const sourceOf = (world: ReturnType<typeof outside>, part: string): string => Object.entries(world.tree).find(([path, text]) => path.startsWith('.whycheck/sources/') && text.includes(part))?.[1] ?? '';
+
+test('only the stories a person saw are listed and accepted, and the others go on waiting', async () => {
+  const { world, set } = fourStories();
+  const unseen = (world.tree[FOUR] ?? '').split('\n').filter((line) => /One|Three/.test(line));
+  const { text } = await accept(world, { set: await set(), who: 'Ania', words: 'Four is wrong.', except: '4', shown: '4, 2' });
+  assert.match(text, /accepted +1 of 2 stories of parking\nwaiting +2 stories that were not shown: whycheck stories parking/);
+  assert.match(sourceOf(world, 'Four is wrong.'), /^Answers: 2\. Two\. 4\. Four\.$/m);
+  const kept = (world.tree[FOUR] ?? '').split('\n').filter((line) => line !== '');
+  assert.deepEqual(kept.filter((line) => !line.includes('"yes"')), unseen);
+  assert.deepEqual(kept.filter((line) => line.includes('"yes"')).map((line) => (JSON.parse(line) as { story: string }).story), ['Two.']);
+  assert.match((await stories(world, 'parking')).text, /^1\. One\.\n2\. Three\.\n\n/);
+  assert.match((await accept(world, { set: await set(), who: 'Ania', words: 'Yes.', except: null, shown: null })).text, /accepted +2 of 2 stories of parking\n$/);
+});
+
+test('a number that is no story, or an exception that was not shown, stops accept before anything is written', async () => {
+  const { world, set } = fourStories();
+  const name = await set();
+  const before = JSON.stringify(world.tree);
+  const wrong: [string | null, string | null, RegExp][] = [
+    [null, '5', /--shown 5/], [null, '0', /--shown 0/], [null, '', /--shown/], [null, 'two', /--shown two/], [null, '1,,2', /--shown/], [null, '1.5', /--shown 1\.5/],
+    ['5', null, /--except 5/], ['', null, /--except/], ['two', null, /--except two/], ['1,', null, /--except/], ['3', '1,2', /--except 3/],
+  ];
+  for (const [except, shown, names] of wrong) {
+    await assert.rejects(accept(world, { set: name, who: 'Ania', words: 'Yes.', except, shown }), (error: Stopped) => names.test(error.fault.where), `${except} ${shown}`);
+  }
+  assert.equal(JSON.stringify(world.tree), before);
+});
+
+test('words that newer words took back stand under OLD, and those that take them back under NEWER', async () => {
+  const said = (asked: string, words: string): string => `Who: Director\nWhen: 2026-10-05\nWhere: a letter\nAnswers: ${asked}\n\n${words}\n`;
+  const sources = { '.whycheck/sources/night.md': said('And at night?', 'At night it is free.'), '.whycheck/sources/later.md': said('Is the night still free?', 'No, not any more.') };
+  const now = carPark({ ...sources, '.whycheck/cuts/night.yaml': '- { quote: At night it is free., why: { source: later, quote: "No, not any more." } }\n' });
+  const world = outside({ now, answer: answers() });
+  await check(world, graph);
+  const prompt = promptOf(world.asked, 'words');
+  assert.match(prompt, /PUT ASIDE as taken back by newer words:\nOLD: <<<[^\n]*\nAt night it is free\.\nAnswers: And at night\?\n[^\n]*>>>[^\n]*\nNEWER: <<<[^\n]*\nNo, not any more\.\nAnswers: Is the night still free\?\n[^\n]*>>>/);
 });
 
 test('diff names the changed sentence behind a call, or nobody', async () => {

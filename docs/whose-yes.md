@@ -50,6 +50,16 @@ A [helper](concepts.md#helper) reads the words beside what was shown.
 - A yes counts for one text. When the text or `chosen` of the sentence changes, the finding `no yes` comes back.
 - A commit does not count, because agents commit under a person's name.
 
+## A sentence that only loses a part
+
+When a sentence with something under `chosen` loses a part, it needs a yes too. Leaving out one word, such as "not", can turn a rule around, and Whycheck cannot tell that from a harmless cut.
+
+When your newer words ask for the part to go, those words are that yes. The agent keeps them with what you were shown, in `--answers`, and `whycheck agree` names them for the sentence:
+
+```text
+$ whycheck agree "Ania" "Drop the part about discounts." "lost ticket" --answers "A lost ticket costs the whole stay and 50 dollars on top, and no discount applies to it. Is that right?"
+```
+
 ## What Whycheck cannot see
 
 The agent writes your words down. An agent that made a yes up, or put another name under it, would not be found out by a check. Two things help:

@@ -210,12 +210,23 @@ $ whycheck stories parking
 1. A driver comes at 10:00 and leaves at 10:20, but has lost the ticket. He pays 50 zł.
 2. A motorcyclist with a card stays from 10:00 to 10:50. He pays 3 zł in place of 6 zł.
 
-whycheck: show them to the person as they are, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking-3f9a01c7 "<who>" "<their words>" [--except <numbers>]
+whycheck: show them to the person as they are, as many as they can take in, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking-3f9a01c7 "<who>" "<their words>" [--shown <numbers>] [--except <numbers>], where --shown says which they saw, when not all.
 ```
 
-## whycheck accept <set> "<who>" "<their words>" [--except 2,5]
+## whycheck accept <set> "<who>" "<their words>" [--shown 2,5,7] [--except 2,5]
 
 The set is named by `stories`, so a yes counts only for what was shown. Keeps the words, and the stories nobody objected to: `accepted  13 of 14 stories of parking`. From then on `check` runs them.
+
+A person who saw only some of the stories accepts only those. `--shown` names them by the numbers `stories` printed, the source lists them with those numbers, and `--except` counts by the same numbers. The others go on waiting:
+
+```
+$ whycheck accept parking-3f9a01c7 "Ania" "Yes, but not 5." --shown 2,5,7 --except 5
+kept as   sources/2026-12-26 Ania, stories of parking.md
+accepted  2 of 3 stories of parking
+waiting   11 stories that were not shown: whycheck stories parking
+```
+
+A number that is no waiting story, something that is no number, and an exception that was not shown stop the command with exit 2, and nothing is written.
 
 ## whycheck open [<area>]
 

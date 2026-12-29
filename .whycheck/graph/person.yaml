@@ -44,3 +44,11 @@ add:
   chosen: A command of its own, so that the words are kept as they came.
   at: src/commands/add.ts#add
   agreed: {source: "2026-12-26 Krzysztof, a yes to all", quote: "Go, you do not have to ask about anything. Do it according to the design you prepared.", of: 2713b103}
+
+only the stories they saw:
+  text: When a person was shown only some of the stories that wait, the command accept is told which ones by their numbers. The source lists only those, only those can be accepted, and the others go on waiting.
+  from:
+    - {source: "2026-12-29 Krzysztof, only the stories they saw", quote: "Yes, mend it and release."}
+  chosen: The whole sentence.
+  at: src/commands/stories.ts#accept
+  agreed: {source: "2026-12-29 Krzysztof, only the stories they saw", quote: "Yes, mend it and release.", of: bf305b6b}

@@ -180,14 +180,14 @@ Tells how an area with a [contract](contracts.md) works, as up to fourteen event
 2. A driver parks for two hours and has the ticket. They pay 12 dollars.
 3. A driver parks for twelve hours and has the ticket. They pay 60 dollars.
 
-whycheck: show them to the person as they are, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking-fe8a4c5e "<who>" "<their words>" [--except <numbers>]
+whycheck: show them to the person as they are, as many as they can take in, and ask where it should be otherwise. What they object to is a new source. Then whycheck accept parking-fe8a4c5e "<who>" "<their words>" [--shown <numbers>] [--except <numbers>], where --shown says which they saw, when not all.
 ```
 
 While stories wait for a yes, the command shows the same ones again.
 
 ## whycheck accept
 
-`whycheck accept <set> "<who>" "<their words>" [--except <numbers>]`
+`whycheck accept <set> "<who>" "<their words>" [--shown <numbers>] [--except <numbers>]`
 
 Keeps the yes to a set of stories, without those a person objected to, such as `--except 2,5`. The name of the set stands in the output of `whycheck stories`, so a yes counts only for what was shown.
 
@@ -195,6 +195,10 @@ Keeps the yes to a set of stories, without those a person objected to, such as `
 kept as   sources/2026-12-27 Ania, stories of parking.md
 accepted  3 of 3 stories of parking
 ```
+
+Show a person as many stories as they can take in, and say which with `--shown`, such as `--shown 2,5,7`. The numbers are those that `whycheck stories` printed. The source lists only those stories, only those can be accepted, and `--except` counts by the same numbers. The others go on waiting, and `whycheck stories` shows them next. Without `--shown`, the person saw every waiting story.
+
+A number that is no waiting story, something that is no number, and an exception that was not shown stop the command with exit 2, and nothing is written.
 
 ## whycheck overrule
 
