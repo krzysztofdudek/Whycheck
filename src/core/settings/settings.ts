@@ -11,9 +11,11 @@ export interface Settings {
   agreed: { source: string; quote: string; of: string } | null;
   // The words of the sources never go to the decision model.
   private: boolean;
+  // Where the repository runs check before a commit by itself, so that nobody asks for whycheck hook.
+  gate: string | null;
 }
 
-const KEYS = ['covers', 'run', 'decisions', 'private', 'agreed'];
+const KEYS = ['covers', 'run', 'decisions', 'private', 'agreed', 'gate'];
 
 function agreedIn(value: unknown): Settings['agreed'] {
   const all = record(value, 'agreed');
@@ -43,5 +45,6 @@ export function readSettings(text: string | null): Settings {
   const covers = all.covers;
   if (!Array.isArray(covers) || covers.some((one) => typeof one !== 'string')) throw wrong('covers is not a list of patterns', 'write covers: ["src/**"]');
   if (all.private !== undefined && typeof all.private !== 'boolean') throw wrong('private is neither true nor false', 'write private: true, or leave it out');
-  return { covers: covers as string[], run: record(all.run, 'run'), decisions: readDecisions(all.decisions), private: all.private === true, agreed: agreedIn(all.agreed) };
+  if (all.gate !== undefined && (typeof all.gate !== 'string' || all.gate.trim() === '')) throw wrong('gate does not name a place', 'write gate: .husky/pre-commit, or leave it out');
+  return { covers: covers as string[], run: record(all.run, 'run'), decisions: readDecisions(all.decisions), private: all.private === true, agreed: agreedIn(all.agreed), gate: all.gate === undefined ? null : all.gate.trim() };
 }

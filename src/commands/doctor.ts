@@ -17,7 +17,7 @@ export async function doctor(outside: Outside): Promise<Answer> {
     ['graph', `${counted(graph.size, 'sentence')}, ${counted(areas.length, 'area')} with a contract`],
     ['git', base === null ? 'no commit yet, so everything counts as new' : `a change is measured from ${base.slice(0, 8)}`],
     ['decision model', settings.private ? 'not asked, the product is private' : settings.decisions.provider === 'none' ? 'none is set, so nobody sees when an answer is only promised' : decision === null ? `no answer from ${settings.decisions.provider}, so nobody sees when an answer is only promised; it takes SUBQ_API_KEY, or WHYCHECK_DECISIONS_ENDPOINT with the address of a gateway` : `${settings.decisions.provider} answers`],
-    ['gate', gate.text?.includes('whycheck check --commit') ? 'a commit passes only when check does' : 'NOT SET: whycheck hook sets it'],
+    ['gate', settings.gate !== null ? `${settings.gate}, where the repository runs check itself` : gate.text?.includes('whycheck check --commit') ? 'a commit passes only when check does' : 'NOT SET: whycheck hook sets it'],
   ];
   return { text: `${columns(rows)}\n`, exit: 0 };
 }

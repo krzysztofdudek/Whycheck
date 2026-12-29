@@ -11,6 +11,9 @@ covers: ${JSON.stringify(covers)}
 
 # The words of the sources never go to the decision model. For a client's product.
 # private: true
+
+# Where this repository runs "whycheck check --commit" from a hook of its own, in place of the one of "whycheck hook".
+# gate: .husky/pre-commit
 `;
 
 export async function init({ files }: Outside, covers: readonly string[]): Promise<Answer> {

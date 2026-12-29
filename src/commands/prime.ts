@@ -21,7 +21,8 @@ export async function onMessage({ files }: Outside): Promise<Answer> {
 }
 
 export async function prime({ files }: Outside): Promise<Answer> {
-  const { graph, areas, terms } = openWorld(files, TOP);
+  const { graph, areas, terms, settings } = openWorld(files, TOP);
+  const gate = settings.gate === null ? 'when the gate is not set, whycheck hook sets it' : `this repository runs it from ${settings.gate}`;
   const all = [...graph.values()];
   const questions = all.filter(({ asks }) => asks !== null).length;
   const waiting = all.filter((one) => !hasConsent(one)).length;
@@ -42,10 +43,10 @@ When they have decided, in this order
 1. Keep their words, exactly, in .whycheck/sources/<date> <who>, <matter>.md, with Who:, When: and Where: on top, and Answers: when their words answer something: what they were shown or asked, whole. A yes that does not say to what is none. Never edit a source; new words are a new file.
 2. Change the sentences: one decision each, with its number, its limit and what happens at the limit. Quote the source under from. Read the whole graph for what else changes. What you decided yourself goes under chosen. Words that lead to no sentence go to .whycheck/cuts/. A word that somebody could take for something else goes to .whycheck/terms.yaml, with what it means and no rule.
 3. whycheck check --graph, before any code: does it say what the person said, does it clash with another sentence, does it leave something open? Mend the sentences, or ask the person. What it lists as needed later is the version that step 6 compares with: start it now, in the background.
-4. Show the person what you chose. After their yes: whycheck agree "<who>" "<their words>" <sentence>... For something new, whycheck stories <area> shows it as events; then whycheck accept.
+4. Show the person what you chose. After their yes: whycheck agree "<who>" "<their words>" <sentence>... --answers "<what they were shown>". Give there what they were really shown or asked, in the words they saw, never the sentences in place of them. For something new, whycheck stories <area> shows it as events; then whycheck accept.
 5. Change the code at the places under at, and nothing else.
 6. whycheck check. It runs the code beside a version that a helper writes from the sentences alone, makes the examples, and reads the changed lines for what nobody asked for. Mend until it passes. whycheck diff shows what comes out differently.
-7. Commit all of it together, .whycheck/ too. A commit has to pass whycheck check; when the gate is not set, whycheck hook sets it. Never go around it. No ticket numbers and no names of sentences in the code.
+7. Commit all of it together, .whycheck/ too. A commit has to pass whycheck check; ${gate}. Never go around it. No ticket numbers and no names of sentences in the code.
 8. Tell the person in one or two sentences what happens from now on, with an example.
 Before a release, or when somebody asks for it: whycheck review. It reads whole files for hard bugs and hidden behaviour.
 
