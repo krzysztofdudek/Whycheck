@@ -1,12 +1,12 @@
 name: CI
 
-# Linux runs for every change. macOS and Windows run before a release, which is a tag, and by hand.
+# Linux runs for every change. macOS and Windows run before a release, which is a tag, and by hand. A tag starts release.yml, which calls this file.
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

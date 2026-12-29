@@ -23,7 +23,7 @@ What Whycheck decides stands inside, in `core`, and knows only data. Everything 
 | `skill` | What the plugin tells the agent. |
 | `test` | Tests, beside a double of every port. |
 | `page` | `site/`: the page on the web, its words, its look, and the scripts and tests that build and check it. It uses nothing of the program. |
-| `script` | `scripts/`: what whoever works on Whycheck runs by hand. |
+| `script` | `scripts/`: what whoever works on Whycheck runs by hand, and the gate that the release workflow runs, each with its test. |
 | `command-page` | [commands.md](commands.md): the drawing of what the user meets, for whoever builds Whycheck. |
 | `docs-page` | `docs/`: the docs for the user, with `docs/topics.json`, the list of its pages. The command `docs` prints them. |
 | `law-document` | This page and the law, which name the same things. |
@@ -75,11 +75,17 @@ What the law cannot see: that a command's output is the drawing. The tests hold 
 
 ## Tests
 
-`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model. It also runs `site/tests/`, which builds the page with stand-ins for the fonts and opens no browser.
+`npm test` runs `tests/` with Node's own runner, with doubles for every port, and calls no model. It also runs the tests of the scripts, in `scripts/`. It also runs `site/tests/`, which builds the page with stand-ins for the fonts and opens no browser.
 
 ## The plugin
 
 Whycheck comes in two parts. The package `whycheck` on npm is the program: `npm run build` turns `src/` into `dist/`, because Node runs no TypeScript below `node_modules`. The plugin in `plugin/` holds the hooks and the skill, and starts the `whycheck` it finds on `PATH`. CI and the gate before a commit use the same command: [ci.yml](ci.yml) is a workflow to copy.
+
+## A release
+
+A pushed tag `vX.Y.Z` starts `.github/workflows/release.yml`. It runs the jobs of `ci.yml` on Linux, macOS and Windows. Then `scripts/release.ts` stops unless the tag is `v` and the version in `package.json`, the commit is on `origin/main` and `CHANGELOG.md` has a part for the version, and the package is packed once. A job that has no checkout publishes that package to npm by trusted publishing, and passes by a version that npm holds already. The last job makes the GitHub release, with that part of the changelog as its notes.
+
+The page and its docs are deployed by hand after it, because a release made with the workflow's own token does not start `landing.yml`: `gh workflow run landing.yml --ref vX.Y.Z -f production=true`.
 
 ## The docs
 
@@ -95,7 +101,7 @@ chrisdudek.com is the hub of the tools, a site with a repository of its own. The
 
 - Its source lives here, in `site/`, so that it changes with a release and says what the program does. The build takes every fact, the example and the limits from the [README](../README.md) and stops when a sentence it needs is gone. [site/landing/README.md](../site/landing/README.md) says how to change it.
 - The documentation is made by VitePress from the files of `docs/`, which `whycheck docs` prints, so the web and the terminal have one text. It is built after the page, into the same folder, and has the look of Lawcheck's documentation. `site/` holds a title, a description and the links between the pages, and no text of a page.
-- Both are built for that path, with every file they ask for below it, and `.github/workflows/landing.yml` deploys them at a release to a project of its own on Vercel.
+- Both are built for that path, with every file they ask for below it, and `.github/workflows/landing.yml` deploys them to a project of its own on Vercel, as [A release](#a-release) says.
 - chrisdudek.com serves the path from that project by a rewrite, so the reader stays there. The list of tools on its home page, the rewrite and its `robots.txt` change there. The sitemap of everything below the path is built here, with the documentation in it.
 - The look is the one that chrisdudek.com and Lawcheck share: the colors of `brand/tokens.json` in Lawcheck, Archivo, Inter and JetBrains Mono. The page is light only. The documentation is light until a reader turns its switch.
 - Its tests lie in `site/tests/` and run with `npm test`, because the tests of the program may use nothing outside it.

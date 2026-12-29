@@ -1,0 +1,94 @@
+name: Release
+
+# Publishes whycheck to npm when a vX.Y.Z tag is pushed on a commit of main. Nothing else publishes: no job here creates a tag.
+# npm trusted publishing is set on npmjs.com for this repository and this workflow file, release.yml, with no environment: the file keeps that name, and the job publish keeps id-token: write and no environment.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: the tests on the three systems
+    uses: ./.github/workflows/ci.yml
+
+  # It runs code of the repository with a read-only token and no id-token, so that code cannot mint the publishing token.
+  pack:
+    name: the package and its notes
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.gate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag, the branch and the changelog
+        id: gate
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/release.ts
+      - run: npm ci
+      - run: npm pack --pack-destination release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+  # Publishes that tarball and runs nothing of the repository: no checkout, no install, and --ignore-scripts. The OIDC token this job can mint is the only publishing credential.
+  publish:
+    name: publish
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      # OIDC trusted publishing needs npm >= 11.5.1. Pinned, so a new npm release cannot change how a tag publishes.
+      - name: Use OIDC-capable npm
+        run: npm install --global --ignore-scripts npm@11.6.2
+      - name: Publish to npm
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          if [ "$(npm view "whycheck@${VERSION}" version 2>/dev/null)" = "${VERSION}" ]; then
+            echo "npm holds whycheck ${VERSION} already."
+          else
+            npm publish "./release/whycheck-${VERSION}.tgz" --ignore-scripts --provenance --access public
+          fi
+
+  github-release:
+    name: GitHub release
+    needs: [pack, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Whycheck ${{ needs.pack.outputs.version }}
+          body_path: release/notes.md
