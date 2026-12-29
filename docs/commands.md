@@ -196,7 +196,7 @@ kept as   sources/2026-12-27 Ania, stories of parking.md
 accepted  3 of 3 stories of parking
 ```
 
-Show a person as many stories as they can take in, and say which with `--shown`, such as `--shown 2,5,7`. The numbers are those that `whycheck stories` printed. The source lists only those stories, only those can be accepted, and `--except` counts by the same numbers. The others go on waiting, and `whycheck stories` shows them next. Without `--shown`, the person saw every waiting story.
+Show a person as many stories as they can take in, and say which with `--shown`, such as `--shown 2,5,7`. The numbers are those that `whycheck stories` printed. The source lists only those stories, only those can be accepted, and `--except` counts by the same numbers. The others go on waiting, and `whycheck stories` shows them next. Without `--shown`, Whycheck writes down that the person saw every waiting story, so leave it out only when they did.
 
 A number that is no waiting story, something that is no number, and an exception that was not shown stop the command with exit 2, and nothing is written.
 

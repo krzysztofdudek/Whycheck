@@ -15,7 +15,7 @@ After a person's yes: `whycheck agree "<who>" "<their words>" <sentence>... --an
 
 ## Stories
 
-Show a person as many stories of `whycheck stories` as they can take in, and say which they saw: `whycheck accept <set> "<who>" "<their words>" --shown 2,5,7`, by the numbers that `stories` printed. `--except` counts by the same numbers. Without `--shown` they saw every story that waits. The stories you did not show go on waiting.
+Show a person as many stories of `whycheck stories` as they can take in, and say which they saw: `whycheck accept <set> "<who>" "<their words>" --shown 2,5,7`, by the numbers that `stories` printed. `--except` counts by the same numbers. Without `--shown`, Whycheck writes down that they saw every story that waits, so leave it out only when they did. The stories you did not show go on waiting.
 
 ## Questions that wait
 
