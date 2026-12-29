@@ -35,6 +35,7 @@ decisions: { provider: subq, model: subq-snap-1.3 }
 | `covers` | the files that are held against the sentences. `!` leaves files out, `*` stands for any part of a name, `**` for any folders, and `{a,b}` for either of two. This key is required |
 | `run` | the program that runs calls in files of another language ([Have your functions run](contracts.md#languages-other-than-javascript-and-typescript)) |
 | `private` | with `true`, nothing goes to the [decision model](questions.md#the-decision-model) |
+| `gate` | where your repository runs `whycheck check --commit` from a hook of its own, such as `.husky/pre-commit`. Then nothing asks you to run `whycheck hook`, and `whycheck doctor` names that place |
 | `decisions` | the decision model: `provider` is `subq` or `none`, and `model` its name |
 | `agreed` | the yes to a shorter `covers`. `whycheck agree` writes it |
 

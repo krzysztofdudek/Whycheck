@@ -1,6 +1,6 @@
 # The commands
 
-Each command works in the nearest folder above that holds `.whycheck/`. In daily work your agent runs them. `whycheck` without arguments prints a short list.
+Each command works in the nearest folder above that holds `.whycheck/`. In daily work your agent runs them. `whycheck --help` prints a short list, and `whycheck --version` the version you have. Both work behind a command too, and need no repository. An option that a command does not take stops it with exit 2, and nothing is written.
 
 | Command | What it answers |
 |---|---|
@@ -142,11 +142,13 @@ Give each fragment a fate: quote it in a sentence, or cut it in .whycheck/cuts/2
 
 If the words answer something, say under `--answers` what the person was shown. A short yes means nothing without it.
 
+The same words of the same person about one matter are kept once. Words that come after other words about that matter are a new file, so that the last file holds the last word. `agree` and `say` keep words the same way.
+
 ## whycheck agree
 
-`whycheck agree "<who>" "<their words>" <sentence>...`
+`whycheck agree "<who>" "<their words>" <sentence>... --answers "<what they were shown>"`
 
-Keeps a person's yes to what the agent chose, and writes `agreed` into each named sentence:
+Keeps a person's yes to what the agent chose, and writes `agreed` into each named sentence. Under `--answers` goes what the person was shown or asked, in the words they saw. It is written down as given, and nothing is added. Without it the command stops and writes nothing.
 
 ```output
 kept as   sources/2026-12-27 Ania, most for a stay.md
@@ -253,7 +255,7 @@ Prints what waits for a person as a JSON list, for a program that shows it to th
 ]
 ```
 
-`kind` is `question`, `choice` for something chosen without a yes, or `stories`. `answer` is the command that takes the answer, in parts, with `<who>` and `<words>` to fill in.
+`kind` is `question`, `choice` for something chosen without a yes, or `stories`. `answer` is the command that takes the answer, in parts, with `<who>`, `<words>` and, for a choice, `<what they were shown>` to fill in.
 
 ## whycheck init
 
@@ -265,7 +267,7 @@ Writes `.whycheck/config.yaml` and `.whycheck/.gitattributes`. The names you giv
 
 `whycheck hook`
 
-Puts `whycheck check --commit` before each commit of this clone ([The commit hook and CI](ci.md)). With `--scope` the hook keeps the folder of the graph ([A graph outside the repository](#a-graph-outside-the-repository)). It writes over no other hook.
+Puts `whycheck check --commit` before each commit of this clone ([The commit hook and CI](ci.md)). With `--scope` the hook keeps the folder of the graph ([A graph outside the repository](#a-graph-outside-the-repository)). It writes over no other hook. When your repository runs the check from a hook of its own, say so with [`gate`](files.md#the-settings).
 
 ## whycheck doctor
 

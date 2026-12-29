@@ -4,15 +4,22 @@
 
 ### Before you upgrade
 
+- `whycheck agree` needs `--answers "<what they were shown>"` and stops without it. Add it to every script or instruction of your own that calls `agree`.
+- An option that a command does not take now stops the command with exit 2. Before, an option of another command was ignored. Remove such options from your scripts.
+- The `answer` of a choice in `whycheck owner` ends with `--answers` and `<what they were shown>`. A program that fills in this command has to fill that in too.
 - `whycheck docs <command>`, such as `whycheck docs check`, no longer prints the part about one command. Use `whycheck docs commands`, which has all of them.
 
 ### Added
 
+- The setting `gate` in `.whycheck/config.yaml` names the hook in which your repository runs `whycheck check --commit` itself. Then Whycheck does not ask you to run `whycheck hook`, and `whycheck doctor` names that place.
+- `whycheck --version` prints the version, and `whycheck --help` the list of commands. Both work behind a command and without a repository.
 - Whycheck has docs: how to install it, a quick start by hand, how to begin in a product you already have, how to talk with your agent, every command, every file and every finding. `whycheck docs` lists the pages by section, and `whycheck docs <topic>` prints one. The pages come with the package, so they fit the version you have and need no network.
 - The same pages are on the web, with a search, at [chrisdudek.com/toolbox/whycheck/docs](https://chrisdudek.com/toolbox/whycheck/docs).
 
 ### Changed
 
+- The source that `whycheck agree` writes holds under `Answers:` only what you passed. Before, it held the text of each sentence.
+- When Whycheck has a model judge whether a sentence follows from a quote, the model now sees what the quoted words answered, so a short yes counts for what was shown.
 - `whycheck docs` without a topic prints the list of pages in place of one long page.
 - `whycheck init`, and the errors about a missing contract or a wrong setting, name the page that shows the form.
 - `whycheck review` has a second helper confirm what it finds in an answer of your product's assistant, as with every other finding. The finding names the question, and `whycheck overrule` can set it aside.
@@ -20,6 +27,7 @@
 
 ### Fixed
 
+- A "No." said again after a "Yes." about the same matter was not kept as a new source, so the last file held the "Yes.". `whycheck add`, `say` and `agree` now keep it anew.
 - With `--scope`, the hook that `whycheck hook` wrote refused every commit with "there is no graph here", unless `WHYCHECK_SCOPE` was set too. It now keeps the folder of the graph. Run `whycheck --scope <folder> hook` again in each clone that has the old hook.
 - The first `whycheck check` of a new area printed `no example` while the question that brings the examples was still waiting.
 - Counts of one read "1 faults" or "1 sentences".

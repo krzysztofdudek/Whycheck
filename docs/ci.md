@@ -41,7 +41,7 @@ fi
 
 If your graph lies in [a folder outside the repository](commands.md#a-graph-outside-the-repository), run `whycheck --scope <folder> hook`. The lines then name that folder.
 
-If a tool keeps your hooks in the repository, add the lines to its `pre-commit` file. Then each clone has them.
+If a tool keeps your hooks in the repository, add the lines to its `pre-commit` file. Then each clone has them. Name that file under `gate` in `.whycheck/config.yaml`, such as `gate: .husky/pre-commit`, and Whycheck stops asking for `whycheck hook` ([The files in .whycheck](files.md#the-settings)).
 
 ## When you commit by hand
 

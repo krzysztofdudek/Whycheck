@@ -13,7 +13,7 @@ Whycheck does not decide who may say yes. It keeps who said it, in which words, 
 The agent shows the sentence and what it chose. You answer in the talk, and the agent keeps your words:
 
 ```text
-$ whycheck agree "Ania" "Yes, the 50 on top is fine." "most for a stay"
+$ whycheck agree "Ania" "Yes, the 50 on top is fine." "most for a stay" --answers "A stay costs at most 60 dollars, and a lost ticket comes on top of that. All right?"
 ```
 
 ```output
@@ -21,13 +21,13 @@ kept as   sources/2026-12-27 Ania, most for a stay.md
 approved  most for a stay
 ```
 
-The source says under `Answers` what you were shown:
+The source says under `Answers` what you were shown, as the agent passed it with `--answers`:
 
 ```text
 Who: Ania
 When: 2026-12-27
 Where: a talk with an agent
-Answers: most for a stay: A stay costs at most 60 dollars, and a lost ticket comes on top of that.
+Answers: A stay costs at most 60 dollars, and a lost ticket comes on top of that. All right?
 
 Yes, the 50 on top is fine.
 ```
@@ -82,7 +82,7 @@ The newer decision wins when it was made knowingly: the person knew what it repl
 `covers` in `.whycheck/config.yaml` says which files are held against the sentences. When a change leaves files out that were in it, a person has to approve that. The word `covers` stands in place of a sentence:
 
 ```text
-$ whycheck agree "Ania" "Yes, leave the old reports out." covers
+$ whycheck agree "Ania" "Yes, leave the old reports out." covers --answers "May the old reports stay out of the check?"
 ```
 
 A yes to an earlier list does not count for a later one.

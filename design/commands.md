@@ -33,7 +33,7 @@ Between the two answers of the agent: her words are saved as a source, the sente
   .local/        trial builds and copies of the base; not committed
 ```
 
-A source begins with `Who:`, `When:` and `Where:`, then an empty line and the words. When the words answer something, `Answers:` stands under `Where:` and says what the person was shown or asked.
+A source begins with `Who:`, `When:` and `Where:`, then an empty line and the words. When the words answer something, `Answers:` stands under `Where:` and says what the person was shown or asked, on one line. Whoever judges a quote of such a source reads both together.
 
 ```yaml
 # graph/parking.yaml
@@ -101,6 +101,7 @@ questions:
 covers: ["src/**", "!src/**/*.test.ts"]
 run: { "**/*.py": "python3 tools/run_calls.py" }
 private: true          # the words of the sources never go to the decision model
+gate: .husky/pre-commit # where the repository runs check before a commit itself
 decisions: { provider: subq, model: subq-snap-1.3 }
 ```
 
@@ -172,15 +173,22 @@ $ whycheck diff
 
 The last column is the changed sentence behind the call, or `nobody asked`. No difference: `whycheck: 163 calls give the same as at 3703f4d2`. It exits with 0 in both cases; only `check` judges.
 
-## whycheck agree "<who>" "<their words>" <sentence>...
+## whycheck agree "<who>" "<their words>" <sentence>... --answers "<what they were shown>"
 
 ```
-$ whycheck agree "Ania" "No discounts then either." "lost ticket"
+$ whycheck agree "Ania" "No discounts then either." "lost ticket" --answers "No discounts on a lost ticket, then?"
 kept as   sources/2026-12-26 Ania, lost ticket 2.md
 approved  lost ticket
 ```
 
-The source says under `Answers:` what the person was shown: the text of each named sentence. A helper reads the yes beside it, and a yes to another matter is none. A yes stands on a source that is there already only when it is of the same day, and the sentences follow from it or nothing uses it yet. Other words of the same person about the same matter are kept once. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words as they were said; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
+The source says under `Answers:` what stands under `--answers`, as it was given, and the program adds nothing to it. A helper reads the yes beside it, and a yes to another matter is none. The same words of the same person about one matter, with the same `--answers`, are kept once. Words that come after other words about that matter are a new file, so the last file holds the last word; `add` and `say` keep words the same way. It refuses a sentence with nothing under `chosen` (`lost ticket: there is nothing to approve`). The agent gives the words and what was shown as they were; a yes it made up is a fault nobody can see here, so `explain` always prints whose yes it was.
+
+```
+$ whycheck agree "Ania" "Yes." "lost ticket"
+agree       Ania
+   why:  what the person was shown is missing, and nothing was written
+   next: whycheck agree "<who>" "<their words>" <sentence>... --answers "<what they were shown, in the words they saw>"
+```
 
 ## whycheck add "<who>" "<matter>" --where "<where>" [--answers "<what they were shown>"]
 
@@ -251,6 +259,12 @@ It is for a finding that is none. When the person wants what the code does, that
 ## whycheck init, doctor, docs
 
 `init [<files>...]` writes `.whycheck/config.yaml`. `doctor` tries git, the gate before a commit and the decision model, and says what is missing without each.
+
+With `gate` in the settings, `prime`, `init`, `doctor` and the skill do not ask for `whycheck hook`, and `doctor` says where the gate stands:
+
+```
+  gate            .husky/pre-commit, where the repository runs check itself
+```
 
 `docs` lists the pages of `docs/` by section, and `docs <topic>` prints one as its file is. A link to another page, `[CI](ci.md)`, is printed as `CI (whycheck docs ci)`. Neither needs a graph.
 
@@ -363,6 +377,10 @@ Prints for the agent, in under 40 lines: that the graph is the truth and the cod
 
 With `--scope <folder>` or `WHYCHECK_SCOPE` everything that stands in `.whycheck/` lies in that folder instead, and the repository of the product holds no trace of it. The folder lies in a git repository of its own.
 
+## whycheck --version, --help
+
+`whycheck --version` prints the version alone, and `whycheck --help` the list of the commands. Both exit with 0, need no repository and no graph, and work behind a command too.
+
 ## Errors
 
 An error has the same three parts as a fault, and exits with 2:
@@ -371,4 +389,13 @@ An error has the same three parts as a fault, and exits with 2:
 graph       parking.yaml
    why:  line 12: "aprooved" is not a key of a sentence (did you mean "agreed"?)
    next: correct the key
+```
+
+An option that a command does not take stops it before anything is written:
+
+```
+$ whycheck open --full
+open        --full
+   why:  open has no option --full
+   next: leave it out; open takes --scope, --version, --help
 ```

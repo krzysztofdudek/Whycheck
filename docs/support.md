@@ -50,6 +50,6 @@ Think of who reads the repository before you keep a mail in it. A source holds p
 
 ## Help
 
-Questions and faults go to the [issues of Whycheck on GitHub](https://github.com/krzysztofdudek/Whycheck/issues). Write which version you have (`npm list --global whycheck`), the command, and what it printed. Leave out words of people that are not yours to show.
+Questions and faults go to the [issues of Whycheck on GitHub](https://github.com/krzysztofdudek/Whycheck/issues). Write which version you have (`whycheck --version`), the command, and what it printed. Leave out words of people that are not yours to show.
 
 Next: [Changelog](changelog.md)

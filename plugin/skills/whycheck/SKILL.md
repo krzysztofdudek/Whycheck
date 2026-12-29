@@ -9,6 +9,10 @@ The graph in `.whycheck/graph/` is the truth about the product, and the code fol
 
 The conversation is led by Sonnet or a stronger model. If you are a weaker one, say so and stop.
 
+## A yes
+
+After a person's yes: `whycheck agree "<who>" "<their words>" <sentence>... --answers "<what they were shown>"`. Put under `--answers` what they were really shown or asked, in the words they saw and in their language, the whole of it. Never put there the sentences of the graph in place of what you said, and never add to it.
+
 ## Questions that wait
 
 `whycheck check`, `review`, `stories` and `overrule` need judgement, and Whycheck asks no model itself. They print `questions wait` with a list of files.
@@ -39,7 +43,7 @@ When one word means two things in the graph, or one thing has two names, write t
 
 `whycheck docs begin-in-an-existing-product` tells the whole of it.
 
-1. `whycheck init`, then `whycheck hook`, so that a commit has to pass.
+1. `whycheck init`, then `whycheck hook`, so that a commit has to pass. Where the repository runs `whycheck check --commit` from a hook of its own, name it under `gate` in `.whycheck/config.yaml` and leave `whycheck hook` out.
 2. Collect what people have said: tickets, documents, talks. Each becomes a source, word for word. For an old product begin with the words behind the next change, not with all there is.
 3. Write the sentences of one area only, the one that changes next. What the old code does and nobody agreed is a question, not a sentence.
 4. When the functions of the area can be called with plain JSON, write `.whycheck/contracts/<area>.md`: their names as the code has them, arguments and results, and what a valid input is. `whycheck check` then makes the examples from what the code and an independent version both give. Where the two part, ask the person which is right. `whycheck docs contracts` shows the form, and how functions in another language are run.

@@ -59,6 +59,8 @@ A git hook lies in one clone and git does not commit it. So each person runs `wh
 
 ## Check the install
 
+`whycheck --version` prints the version you have. In a repository with a graph, `whycheck doctor` tries what Whycheck needs from outside:
+
 ```text
 $ whycheck doctor
 ```
