@@ -1,6 +1,6 @@
 {
   "name": "whycheck",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Your AI agent forgets what you decided. Whycheck remembers. It keeps what people decided about your product, with their words, and holds every request and every commit against it.",
   "license": "MIT",
   "author": "Krzysztof Dudek",

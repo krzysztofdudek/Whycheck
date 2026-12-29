@@ -76,7 +76,7 @@ jobs:
       - name: Is the product what was agreed?
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: npx --yes whycheck@0.2.0 check --base "$BASE"
+        run: npx --yes whycheck@0.2.1 check --base "$BASE"
 ```
 
 If your functions need packages, add a step that installs them before the check. Whycheck runs the functions of your product, so it needs what they import.

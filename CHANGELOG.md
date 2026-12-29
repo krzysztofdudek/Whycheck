@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.1 (2026-12-29)
+
+### Before you upgrade
+
+- `whycheck accept --except` now stops with exit 2 and writes nothing when you give it a word, an empty value or a number of no waiting story. Before, it passed over them and accepted the rest. Remove them from your scripts.
+
+### Added
+
+- `whycheck accept` takes `--shown 2,5,7`, the numbers of the stories you saw, as `whycheck stories` printed them. Only those are accepted, and the source that keeps your yes lists them with their numbers. `--except` counts by the same numbers. The other stories go on waiting.
+- The docs say that a sentence which only loses a part needs a yes too, and which of your words can be that yes (`whycheck docs whose-yes`). They also say how many helpers a day of changing rules took (`whycheck docs costs-and-limits`).
+
+### Changed
+
+- `whycheck stories`, `whycheck prime` and the skill ask your agent to show you as many stories as you can take in, and to say which.
+
+### Fixed
+
+- When you accepted stories, the source listed every waiting story as shown to you, also those you never saw.
+- When newer words took back older ones, the question Whycheck asked about it did not mark which were which, and the model could take the newer words for the ones put aside.
+
 ## 0.2.0 (2026-12-29)
 
 ### Before you upgrade
