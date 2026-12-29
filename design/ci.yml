@@ -20,4 +20,4 @@ jobs:
       - name: Is the product what was agreed?
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: npx --yes whycheck@0.1.0 check --base "$BASE"
+        run: npx --yes whycheck@0.2.0 check --base "$BASE"

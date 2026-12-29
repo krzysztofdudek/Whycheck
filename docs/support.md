@@ -1,6 +1,6 @@
 # Supported environments
 
-Whycheck 0.1.0 runs on Node 24 or later with git, on Linux, macOS and Windows.
+Whycheck 0.2.0 runs on Node 24 or later with git, on Linux, macOS and Windows.
 
 ## Node, git and the systems
 
