@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { coversHash, leftOut } from '../../src/core/checks/covered.ts';
 import { lostFragments } from '../../src/core/checks/fates.ts';
 import { variations } from '../../src/core/examples/vary.ts';
-import { keptYes } from '../../src/core/graph/kept.ts';
+import { keptAlready } from '../../src/core/graph/kept.ts';
 import { readGraph } from '../../src/core/graph/read-graph.ts';
 import { readSource } from '../../src/core/graph/read-source.ts';
 import { usesBetween } from '../../src/core/places/reached.ts';
@@ -13,10 +13,13 @@ import { placesOfQuote } from '../../src/core/text/words.ts';
 const source = (name: string, words: string): ReturnType<typeof readSource> => readSource(name, `Who: Ania\nWhen: 2026-12-26\nWhere: a talk\n\n${words}\n`);
 const graph = (text: string): ReturnType<typeof readGraph> => readGraph([{ area: 'a', text }]);
 
-test('a yes stands on words that all of the approved sentences follow from, or that nothing uses', () => {
-  const kept = { graph: graph('a:\n  text: a\n  from: [{ source: s, quote: Yes. }]\nb:\n  text: b\n  from: [a]\n'), sources: new Map([['s', source('s', 'Yes.')]]), cuts: [], stories: [], settings: { agreed: null } };
-  const yes = (names: string[], today = '2026-12-26'): string | null => keptYes(kept, { who: 'Ania', matter: 'a', where: 'a talk', words: 'Yes.' }, { today, names });
-  assert.deepEqual([yes(['a']), yes(['a', 'b']), yes(['b']), yes(['a'], '2026-12-27')], ['s', null, null, null]);
+test('words are kept already only when they were the last said about their matter today', () => {
+  const said = (words: string, answers?: string): Parameters<typeof keptAlready>[1] => ({ who: 'Ania', matter: 'a', where: 'a talk', words, ...(answers === undefined ? {} : { answers }) });
+  const of = (name: string, words: string): [string, ReturnType<typeof readSource>] => [name, source(name, words)];
+  const sources = new Map([of('2026-12-26 Ania, a', 'No.'), of('2026-12-26 Ania, a 10', 'No.'), of('2026-12-26 Ania, a 2', 'Yes.')]);
+  assert.equal(keptAlready(sources, said('No.'), '2026-12-26'), '2026-12-26 Ania, a 10');
+  assert.deepEqual([said('Yes.'), said('No.', 'Why?')].map((one) => keptAlready(sources, one, '2026-12-26')), [null, null]);
+  assert.equal(keptAlready(sources, said('No.'), '2026-12-27'), null);
 });
 
 test('an old yes to the same list of files is none', () => {

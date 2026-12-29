@@ -169,7 +169,7 @@ test('files leave covers only with a yes, and are judged by this change anyway',
   const now = { ...old, '.whycheck/config.yaml': 'covers: ["lib/**"]\n', 'src/fee.js': code(7) };
   const world = outside({ now, before: old, functions: rate(700), answer: answers() });
   assert.match((await check(world, plain)).text, /no yes +covers\n +why: +nobody approved that these files are no longer held against the graph: src\/fee\.js/);
-  await agree(world, { who: 'Ania', words: 'Leave src out.', names: ['covers'] });
+  await agree(world, { who: 'Ania', words: 'Leave src out.', answers: 'Leave src out?', names: ['covers'] });
   assert.match((await check(world, plain)).text, /broken +price/);
   assert.match(world.asked.find((one) => kindOf(one) === 'words')?.prompt ?? '', /From now on only these files/);
 });

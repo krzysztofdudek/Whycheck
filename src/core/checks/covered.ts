@@ -14,5 +14,5 @@ export function leftOut(files: Iterable<string>, before: Settings, now: Settings
   // The yes to an earlier change is none to this one, also when the list is the same again.
   const isNew = JSON.stringify(now.agreed) !== JSON.stringify(before.agreed);
   if (left.length === 0 || (isNew && now.agreed?.of === coversHash(now.covers))) return [];
-  return [{ kind: 'no yes', where: 'covers', why: `nobody approved that these files are no longer held against the graph: ${cut(left.join(', '), 200)}`, next: 'bring them back into covers, or show it to a person, then whycheck agree "<who>" "<their words>" covers' }];
+  return [{ kind: 'no yes', where: 'covers', why: `nobody approved that these files are no longer held against the graph: ${cut(left.join(', '), 200)}`, next: 'bring them back into covers, or show it to a person, then whycheck agree "<who>" "<their words>" covers --answers "<what they were shown>"' }];
 }

@@ -1,7 +1,5 @@
-import type { Cut } from '../checks/fates.ts';
-import type { Story } from '../examples/story.ts';
 import { flat } from '../text/words.ts';
-import type { Graph, Source } from './sentence.ts';
+import type { Source } from './sentence.ts';
 
 export interface Said {
   who: string;
@@ -13,37 +11,32 @@ export interface Said {
 }
 
 export interface Kept {
-  graph: Graph;
   sources: ReadonlyMap<string, Source>;
-  cuts: readonly Cut[];
-  stories: readonly Story[];
-  settings: { agreed: { source: string } | null };
 }
 
 export function nameOf(today: string, { who, matter }: Said): string {
   return `${today} ${who}, ${matter}`.replace(/[\\/:*?"<>|]/g, ' ');
 }
 
-function same({ sources }: Kept, { who, words }: Said): Source[] {
-  return [...sources.values()].filter((one) => one.who === who && flat(one.words) === flat(words));
+// The last source of today about this matter, with its number. The first has none.
+function lastOf(sources: Kept['sources'], wanted: string): { source: Source; number: number } | null {
+  const numbered = [...sources.values()].flatMap((source) => {
+    if (source.name === wanted) return [{ source, number: 1 }];
+    const rest = source.name.startsWith(`${wanted} `) ? source.name.slice(wanted.length + 1) : '';
+    return /^\d+$/.test(rest) ? [{ source, number: Number(rest) }] : [];
+  });
+  return numbered.sort((a, b) => b.number - a.number)[0] ?? null;
 }
 
-// The same words about the same matter, kept already.
-export function keptWords(kept: Kept, said: Said, today: string): string | null {
+// Words are kept already only when nothing else was said about their matter since, so that the last source holds the last word.
+export function keptAlready(sources: Kept['sources'], said: Said, today: string): string | null {
+  const last = lastOf(sources, nameOf(today, said))?.source;
+  if (last === undefined || flat(last.words) !== flat(said.words)) return null;
+  return flat(last.answers ?? '') === flat(said.answers ?? '') ? last.name : null;
+}
+
+export function nameAfter(sources: Kept['sources'], said: Said, today: string): string {
   const wanted = nameOf(today, said);
-  return same(kept, said).find(({ name }) => name === wanted || (name.startsWith(`${wanted} `) && /^\d+$/.test(name.slice(wanted.length + 1))))?.name ?? null;
-}
-
-// A short yes is said many times and means something else each time, so a yes may only stand on words of today that nothing else stands on.
-export function keptYes(kept: Kept, said: Said, { today, names }: { today: string; names: readonly string[] }): string | null {
-  const all = [...kept.graph.values()];
-  const used = new Set([
-    ...all.flatMap(({ quotes, agreed }) => [...quotes, ...(agreed === null ? [] : [agreed])].map(({ source }) => source)),
-    ...kept.stories.flatMap(({ yes }) => (yes === null ? [] : [yes])), ...kept.cuts.filter(({ why }) => why === 'answer').map(({ source }) => source),
-    ...(kept.settings.agreed === null ? [] : [kept.settings.agreed.source]),
-  ]);
-  const approved = all.filter(({ name }) => names.includes(name));
-  const isTheirs = (name: string): boolean => approved.length > 0 && approved.every(({ quotes }) => quotes.some(({ source }) => source === name));
-  const fits = ({ name, when }: Source): boolean => when === today && (isTheirs(name) || !used.has(name));
-  return same(kept, said).find(fits)?.name ?? null;
+  const last = lastOf(sources, wanted);
+  return last === null ? wanted : `${wanted} ${last.number + 1}`;
 }
